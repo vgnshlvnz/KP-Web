@@ -175,7 +175,7 @@ describe('Birth Data Validation & Integrity', () => {
         ayanamsa: 'kp_old',
       });
       expect(res.valid).toBe(false);
-      expect(res.errors.time).toContain('spring-forward');
+      expect(res.errors.time).toContain('the clocks were set forward');
     });
 
     it('rejects incomplete or invalid birth input without guessing', () => {

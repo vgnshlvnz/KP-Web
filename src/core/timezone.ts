@@ -164,8 +164,9 @@ export function computeTimezoneOffset(
 
   if (valid.length === 0) {
     throw new NonexistentLocalTimeError(
-      `The local time ${localDateTimeString} does not exist in timezone "${timeZone}" due to a daylight saving time spring-forward transition ` +
-        `(the clocks skipped from ${fmt(before)} to ${fmt(after)}).`
+      // Not every gap is daylight saving: Malaya's 1933, 1941, 1942 and 1982 changes moved standard time.
+      `The local time ${localDateTimeString} does not exist in timezone "${timeZone}": ` +
+        `the clocks were set forward from ${fmt(before)} to ${fmt(after)} and skipped it.`
     );
   }
 
@@ -185,7 +186,7 @@ export function computeTimezoneOffset(
     offsetSeconds = choice === 'later' ? later : earlier;
     warnings.push(
       options.ambiguous === undefined
-        ? `Ambiguous local time: This wall-clock time occurs twice in timezone "${timeZone}" due to a daylight saving fall-back transition. The earlier occurrence (${fmt(earlier)}) was used.`
+        ? `Ambiguous local time: This wall-clock time occurs twice in timezone "${timeZone}" because the clocks were set back. The earlier occurrence (${fmt(earlier)}) was used.`
         : `Ambiguous local time: This wall-clock time occurs twice in timezone "${timeZone}"; the ${choice} occurrence (${fmt(offsetSeconds)}) was used, as chosen.`
     );
   }
