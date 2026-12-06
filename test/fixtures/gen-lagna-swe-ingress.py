@@ -29,8 +29,6 @@ Output times are seconds since the local midnight that starts the day.
 import json, sys, math, datetime
 import swisseph as swe
 
-EPH = '/home/y2kpoochi/KPAstro/KPAstro/Bin/EPH'
-swe.set_ephe_path(EPH)
 
 PLACES = [
     ('Kuala Lumpur', 3.0 + 10.0 / 60.0, 101.0 + 42.0 / 60.0, 8.0),
@@ -140,7 +138,7 @@ def main(path):
         'provenance': {
             'tool': 'pyswisseph %s (Swiss Ephemeris %s), oracle only, AGPL, not a dependency' % (swe.__version__, swe.version),
             'command': 'uv run --offline --with pyswisseph python -I test/fixtures/gen-lagna-swe-ingress.py test/fixtures/lagna-transit-swe-ingress.json',
-            'ephemeris': 'Moshier/SE built-in for houses (no planets needed); ephe path ' + EPH,
+            'ephemeris': 'no ephemeris file is read: houses and the ayanamsas used need none',
             'units': 'seconds after the local midnight that starts the civil day (UTC offset fixed per place)',
             'places': [{'name': p[0], 'latitude': p[1], 'longitude': p[2], 'utcOffsetHours': p[3]} for p in PLACES],
         },

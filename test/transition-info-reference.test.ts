@@ -3,19 +3,19 @@
  * Transition Information against independent references (work package `lagna-transit`, #148, part of #143).
  * Everything goes through `POST /api/transition-info` (the public contract). Sources of expected values:
  *
- *  1. VENDOR TABLE: KP-Qt `tests/transition-info/main.cpp` lines 22-39 (the original software's 17 rows: Moon,
+ *  1. VENDOR TABLE: KP-Qt `tests/transition-info/main.cpp` lines 20-38 (the original software's 17 rows: Moon,
  *     KP Straight Line (Adjusted), Kuala Lumpur 3 deg 10' N 101 deg 42' E, UTC+8, 2026-11-21 12:50:52-13:05:52,
  *     geocentric, nutation on). The 17 lord stacks must match exactly and in order. A match of the DISPLAYED second is
  *     unreachable by design (KP-Web's KPSTLA is the owner's formula, #29, not KP-Qt's 15-April fractional year, and
  *     it uses astronomy-engine's Delta T, not KP-Qt's fitted one; both are KP-Qt `transitioninfo.cpp` 72-90 and
- *     `livedata/kpAyanamsa.cpp` 55-78). So the TIMES are checked as: (exact root) - (vendor second) - (shift predicted
+ *     `livedata/kpAyanamsa.cpp` 23-77). So the TIMES are checked as: (exact root) - (vendor second) - (shift predicted
  *     inside this test from the two KPSTLA formulas and the two Delta T formulas), within 6 arcsec of Moon motion.
  *  2. EXACT LORD GRID: `test/fixtures/transit-oracle.ts` (BigInt, the double is taken as the exact rational it is;
  *     unit 1/(9 x 120^3) degree), compared with `getPositionLords` at 10 000 seeded random longitudes.
  *  3. ROW COUNT ORACLE: the number of rows over a window is the number of shown-stack boundaries between the
  *     longitude at the start and at the end (no sampling), for forward and for always-retrograde bodies.
  *  4. DENSE SAMPLING (0.05 s steps over 15 min, five and six levels) with the public chart pieces.
- *  5. INVARIANTS from KP-Qt `main.cpp` 111-150: times do not go backwards and at least one shown level changes
+ *  5. INVARIANTS from KP-Qt `tests/transition-info/main.cpp` 113-150: times do not go backwards and at least one shown level changes
  *     between consecutive rows, for every ayanamsa x body; plus the stack just before / after every root.
  */
 import { describe, expect, it } from 'vitest';
@@ -274,7 +274,7 @@ describe('src/engine/lord-path.ts against the exact BigInt oracle (all depths) a
 // 1. Vendor table
 // ---------------------------------------------------------------------------------------------------------
 
-/** [12-hour clock text, sign, star, sub, sub-sub, sub-sub-sub], KP-Qt tests/transition-info/main.cpp 22-39. */
+/** [12-hour clock text, sign, star, sub, sub-sub, sub-sub-sub], KP-Qt tests/transition-info/main.cpp 20-38. */
 const VENDOR_ROWS = [
   '12:50:52 Ju Me Ke Ve Ju',
   '12:51:32 Ju Me Ke Ve Sa',
@@ -319,7 +319,7 @@ const kpstlaOwner = (utcMs: number) => {
   return (((jdTt - 1827345.5) / 365.25) * 50.2388475) / 3600;
 };
 /**
- * KP-Qt's KPSTLA (`kpAyanamsa.cpp` 55-77): (frac - 291) x 50.2388475" / 3600, frac = the civil year plus the days since
+ * KP-Qt's KPSTLA (`kpAyanamsa.cpp` 23-77, `kpFracYear` 55): (frac - 291) x 50.2388475" / 3600, frac = the civil year plus the days since
  * 15 April 00:00 over the days of that year (the previous year before 15 April), on the LOCAL civil clock.
  */
 const kpstlaKpQt = (localCivil: { year: number; month: number; day: number; hour: number; minute: number; second: number }) => {

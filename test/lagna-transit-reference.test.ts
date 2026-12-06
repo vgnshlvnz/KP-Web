@@ -4,18 +4,18 @@
  * Everything goes through `POST /api/lagna-transit` (the public contract), so the tests do not depend on how the
  * writer names its engine exports. Expected values and their sources:
  *
- *  1. VENDOR TABLE: KP-Qt `tests/lagna-transit/main.cpp` lines 29-48 (the original software's lagna ingress list,
+ *  1. VENDOR TABLE: KP-Qt `tests/lagna-transit/main.cpp` lines 28-50 (the original software's lagna ingress list,
  *     Kuala Lumpur 3 deg 10' N 101 deg 42' E, UTC+8, 2026-11-21, Fagan/Bradley, 12 signs + 27 stars). The
- *     vendor's own gate, 100 ms per row (`main.cpp` 109-123), is the acceptance bound. The residuals measured on
+ *     vendor's own gate, 100 ms per row (`main.cpp` 105, 111-112), is the acceptance bound. The residuals measured on
  *     this implementation are in REGRESSION_PIN_MS below (separately labelled; the 100 ms gate is not replaced).
  *  2. SWISS EPHEMERIS: `test/fixtures/lagna-transit-swe-ingress.json` (pyswisseph 2.10.03, local oracle only;
  *     generator and provenance in `test/fixtures/gen-lagna-swe-ingress.py`): the instants at which the sidereal
  *     Placidus ascendant enters each sign and star, 12 ayanamsas x 5 latitudes (-33.9 to 64.1) x 3 dates.
  *     Per-mode time tolerances are SWE_TOLERANCE_S below: measured maximum plus a stated margin.
- *  3. DENSE SAMPLING (0.05 s steps over 15 min) and a SAMPLED-BISECTION oracle (KP-Qt `lagnatransit.cpp` 77-95
- *     method, written here from scratch: 2 min steps, halve when the ascendant moves >= 20 deg, bisect), both built
+ *  3. DENSE SAMPLING (0.05 s steps over 15 min) and a SAMPLED-BISECTION oracle (KP-Qt `lagnatransit.cpp` `bisect` 50-71,
+ *     `emitSpan` 73-120, `crossings` 122-149 method, written here from scratch: 2 min steps, halve when the ascendant moves >= 20 deg, bisect), both built
  *     on the public chart pieces through `test/fixtures/transit-oracle.ts`, not on the work package's modules.
- *  4. INVARIANTS from `main.cpp` 130-210: times increase, the sign / star index steps by one, 1 ms before the row
+ *  4. INVARIANTS from `main.cpp` 143-211: times increase, the sign / star index steps by one, 1 ms before the row
  *     the ascendant has not entered and 1 ms after it has, shared boundaries agree within 2 ms; plus
  *     `calculateChart` cusp 1 at each root.
  */
@@ -26,6 +26,9 @@ import app from '../src/index.js';
 import { calculateChart } from '../src/engine/index.js';
 import { AYANAMSA_MODES } from '../src/engine/ayanamsa-defs.js';
 import type { AyanamsaMode } from '../src/engine/types.js';
+import * as Astronomy from 'astronomy-engine';
+import { calculateAyanamsa, calculateNutation, calculateObliquity, calculateSiderealTime } from '../src/engine/astronomy.js';
+import { calculatePlacidusCusps } from '../src/engine/placidus.js';
 import { ascendantAt, wrap180, type BodyName, type CivilDate } from './fixtures/transit-oracle.js';
 import { ascendantStateAt, planetSiderealLongitudeAt } from '../src/engine/body-longitude.js';
 
@@ -82,14 +85,14 @@ const civilMidnight = (d: [number, number, number]): CivilDate => ({
   year: d[0], month: d[1], day: d[2], hour: 0, minute: 0, second: 0,
 });
 
-/** KP-Qt `reached()` (`main.cpp` 123-129): the ascendant is at or past the boundary (within 180 deg ahead of it). */
+/** KP-Qt `reached()` (`main.cpp` 135-141): the ascendant is at or past the boundary (within 180 deg ahead of it). */
 const reached = (asc: number, target: number) => {
   const ahead = (((target - asc) % 360) + 360) % 360;
   return ahead === 0 || ahead > 180;
 };
 
 // ---------------------------------------------------------------------------------------------------------
-// 1. Vendor table (KP-Qt tests/lagna-transit/main.cpp 29-48)
+// 1. Vendor table (KP-Qt tests/lagna-transit/main.cpp 28-50)
 // ---------------------------------------------------------------------------------------------------------
 
 const hms = (t: string): number => {
@@ -97,14 +100,14 @@ const hms = (t: string): number => {
   return ((Number(m[1]) * 60 + Number(m[2])) * 60 + Number(m[3])) * 1000 + Number(m[4]);
 };
 
-/** [sign index entered, local time]. Sign order Aries = 0. main.cpp 29-35. */
+/** [sign index entered, local time]. Sign order Aries = 0. main.cpp 28-34. */
 const VENDOR_SIGNS: Array<[string, number, string]> = [
   ['Leo', 4, '01:00:55.218'], ['Virgo', 5, '02:55:37.828'], ['Libra', 6, '04:48:56.572'],
   ['Scorpio', 7, '06:48:48.430'], ['Sagittarius', 8, '08:57:11.593'], ['Capricorn', 9, '11:05:48.061'],
   ['Aquarius', 10, '13:04:51.730'], ['Pisces', 11, '14:54:31.288'], ['Aries', 0, '16:42:38.685'],
   ['Taurus', 1, '18:38:06.661'], ['Gemini', 2, '20:44:18.598'], ['Cancer', 3, '22:54:04.306'],
 ];
-/** [star, index entered (Aswini = 0), local time]. main.cpp 37-48. */
+/** [star, index entered (Aswini = 0), local time]. main.cpp 36-50. */
 const VENDOR_STARS: Array<[string, number, string]> = [
   ['Ashlesha', 8, '00:07:29.155'], ['Magha', 9, '01:00:55.220'], ['P.Phalguni', 10, '01:52:37.200'],
   ['U.Phalguni', 11, '02:43:06.825'], ['Hasta', 12, '03:33:07.328'], ['Chitra', 13, '04:23:26.072'],
@@ -117,14 +120,15 @@ const VENDOR_STARS: Array<[string, number, string]> = [
   ['Aridra', 5, '21:13:15.889'], ['Punarvasu', 6, '22:11:10.540'], ['Pushyami', 7, '23:08:11.569'],
 ];
 
-/** The vendor's gate: every row within 100 ms (main.cpp 109, 118-123). This is the acceptance bound. */
+/** The vendor's gate: every row within 100 ms (main.cpp 105, 111-112). This is the acceptance bound. */
 const VENDOR_GATE_MS = 100;
 /**
  * REGRESSION PIN (not the acceptance bound, which stays 100 ms): the largest |error| in ms measured on this
  * implementation against the vendor table on 2026-12-07 (signs 22 ms, stars 26 ms; mean about +7 ms), plus a 3 ms margin
- * for the millisecond rounding of the root and of the vendor's own three-decimal table. The residual is Delta T (the
- * vendor's fitted Delta T differs from astronomy-engine's by about 17 s) and the vendor's ephemeris; it is not solver error,
- * which is under 1 ms (see SWE_TOLERANCE_S).
+ * for the millisecond rounding of the root and of the vendor's own three-decimal table. The cause of the 22-26 ms was
+ * NOT isolated (docs/lagna-transit.md says the same). It is not solver error (under 1 ms, see SWE_TOLERANCE_S) and it
+ * cannot be Delta T: the ascendant comes from UT sidereal time, and a Delta T difference of 17 s moves the TT-based
+ * obliquity, nutation and ayanamsa by under 1e-5 arcsec, while 22 ms at about 15 arcsec/s is about 0.33 arcsec.
  */
 const REGRESSION_PIN_MS = { signs: 25, stars: 29 };
 
@@ -167,7 +171,7 @@ describe('Lagna Transit vs the vendor table (KL 2026-11-21, Fagan-Bradley)', () 
 });
 
 // ---------------------------------------------------------------------------------------------------------
-// 4. Invariants for every ayanamsa (KP-Qt main.cpp 130-210), plus calculateChart parity
+// 4. Invariants for every ayanamsa (KP-Qt main.cpp 143-211), plus calculateChart parity
 // ---------------------------------------------------------------------------------------------------------
 
 const CHART_OPTIONS = {
@@ -468,7 +472,7 @@ interface Root {
 }
 
 /**
- * Sampled-bisection oracle, written from the method description in KP-Qt `lagnatransit.cpp` 77-95 (every 2 min,
+ * Sampled-bisection oracle, written from the method description in KP-Qt `lagnatransit.cpp` `crossings` 122-149 with `emitSpan` 73-120 and `bisect` 50-71 (every 2 min,
  * halve the step while the ascendant moves 20 deg or more, bisect): every boundary the ascendant reaches between
  * local midnight (inclusive) and the next one, to the millisecond. Non-polar latitudes only (the ascendant is then
  * monotonic).
@@ -652,4 +656,88 @@ describe('Lagna Transit edge cases', () => {
       }
     }
   });
+});
+
+// ---------------------------------------------------------------------------------------------------------
+// Inside the polar circle: the signed-arc sampler against a dense 1 s walk of the ascendant
+// ---------------------------------------------------------------------------------------------------------
+
+/**
+ * The polar ascendant is not monotonic: for part of the day it runs BACKWARD, and near the horizon flips it jumps. The
+ * route follows KP-Qt's sampled method (`lagnatransit.cpp` 73-120) with a signed arc (owner-flagged decision in the work
+ * package notes): a forward crossing of boundary k enters span k, a backward crossing enters the span below (k - 1), and a
+ * step that still moves 20 degrees or more at 1 s is a jump that lists nothing. This oracle walks the ascendant every 1 s
+ * with the engine's public pieces (nutation, obliquity, sidereal time, ayanamsa, Placidus cusp 1 with its Porphyry
+ * fallback), NOT the work package's evaluator, and counts the crossings both ways.
+ */
+function polarAscendant(utcMs: number, place: Place, mode: AyanamsaMode): number {
+  const time = Astronomy.MakeTime(new Date(utcMs));
+  const jdUt = time.ut + 2451545.0;
+  const nut = calculateNutation(jdUt);
+  const obl = calculateObliquity(jdUt, nut.dEps);
+  const st = calculateSiderealTime(jdUt, place.longitude, nut.dPsi, obl.trueObliquity);
+  const aya = calculateAyanamsa(time.tt + 2451545.0, mode, nut.dPsi).trueAyanamsa; // kp_new: TT, true ayanamsa
+  return calculatePlacidusCusps(st.armc, place.latitude, obl.trueObliquity, aya).ascendantSidereal;
+}
+
+interface WalkEvent {
+  index: number;
+  ms: number;
+  backward: boolean;
+}
+
+function polarWalk(place: Place, d: [number, number, number], mode: AyanamsaMode, span: number, count: number): WalkEvent[] {
+  const start = midnightUtcMs(d, place);
+  const out: WalkEvent[] = [];
+  let prev = polarAscendant(start, place, mode);
+  for (let t = start + 1000; t < start + 86_400_000; t += 1000) {
+    const cur = polarAscendant(t, place, mode);
+    const arc = wrap180(cur - prev);
+    if (Math.abs(arc) < 20) {
+      const a = Math.floor(prev / span);
+      const b = Math.floor((prev + arc) / span);
+      if (b > a) for (let k = a + 1; k <= b; k++) out.push({ index: (((k % count) + count) % count), ms: t, backward: false });
+      if (b < a) for (let k = a; k > b; k--) out.push({ index: ((((k - 1) % count) + count) % count), ms: t, backward: true });
+    }
+    prev = cur;
+  }
+  return out;
+}
+
+describe('Lagna Transit inside the polar circle vs a dense 1 s walk (forward and backward crossings)', () => {
+  it('the walk oracle is the same ascendant as the chart pieces used elsewhere', () => {
+    const place: Place = { latitude: 69.6492, longitude: 18.9553, utcOffsetHours: 1 };
+    const civil = civilMidnight([2026, 11, 21]);
+    for (const t of [Date.UTC(2026, 10, 21, 3), Date.UTC(2026, 10, 21, 11, 12, 13), Date.UTC(2026, 10, 21, 20, 45)]) {
+      expect(Math.abs(wrap180(polarAscendant(t, place, 'kp_new') - ascendantAt(t, place.latitude, place.longitude, 'kp_new', civil)))).toBeLessThan(1e-9);
+    }
+  });
+
+  it.each([
+    ['Tromso 69.65 N', { latitude: 69.6492, longitude: 18.9553, utcOffsetHours: 1 }, 8],
+    ['80 N', { latitude: 80, longitude: 10, utcOffsetHours: 1 }, 4],
+    ['70 S', { latitude: -70, longitude: -60, utcOffsetHours: -3 }, 8],
+  ] as Array<[string, Place, number]>)('%s: same entries (count, index, 1 s) as the walk', async (_name, place, expectedSigns) => {
+    const D: [number, number, number] = [2026, 11, 21];
+    const r = await lagna('kp_new', D, place);
+    expect(r.warnings.map((w) => w.code)).toContain('polar_fallback');
+    for (const [rows, span, count, kind] of [[r.signs, SIGN_SPAN, 12, 'sign'], [r.stars, STAR_SPAN, 27, 'star']] as const) {
+      const walk = polarWalk(place, D, 'kp_new', span, count);
+      expect(rows.length, `${kind} count`).toBe(walk.length);
+      const base = toMs(r.dayStartUtc);
+      const ours = rows.map((e) => ({ index: e.index, ms: toMs(e.utc) }));
+      const sortedWalk = [...walk].sort((a, b) => a.ms - b.ms || a.index - b.index);
+      ours.sort((a, b) => a.ms - b.ms || a.index - b.index);
+      sortedWalk.forEach((w, i) => {
+        expect(ours[i].index, `${kind} ${i} index (${w.backward ? 'backward' : 'forward'} crossing)`).toBe(w.index);
+        expect(Math.abs(ours[i].ms - w.ms), `${kind} ${i} time`).toBeLessThanOrEqual(1000);
+        expect(ours[i].ms).toBeGreaterThanOrEqual(base);
+      });
+      if (kind === 'sign') {
+        expect(walk.length, 'sign entries at this latitude').toBe(expectedSigns);
+        expect(walk.filter((w) => w.backward).length, 'a backward crossing exists').toBeGreaterThan(0);
+        expect(walk.filter((w) => !w.backward).length).toBe(walk.filter((w) => w.backward).length);
+      }
+    }
+  }, 60_000);
 });
