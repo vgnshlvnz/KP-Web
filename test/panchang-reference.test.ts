@@ -3,7 +3,8 @@
  * Panchang against independent references (work package `panchang-rise-set`, #145; tracking #143).
  *
  * Reference sources (each expected value carries one):
- *  (1) KP-Qt `tests/kp-golden/panchref.json` @443649f: Swiss Ephemeris sidereal Sun and Moon and the tithi /
+ *  (1) KP-Qt `tests/kp-golden/panchref.json` @443649f, trimmed to the fields used by `test/fixtures/kpqt-panchref-trim.py`
+ *      into `test/fixtures/kpqt-panchref-trimmed.json` (values unchanged): Swiss Ephemeris sidereal Sun and Moon and the tithi /
  *      nakshatra / yoga / karana indices at 1,500 instants (lahiri and kp = kp_old; the "@tropical" and other
  *      charts are not mapped).
  *  (2) `test/fixtures/panchang-oracle.json` and `panchang-rise-set-oracle.json`: element boundary instants,
@@ -119,7 +120,7 @@ const arcsecDiff = (a: number, b: number): number => Math.abs(((a - b + 540) % 3
 // ---------------------------------------------------------------------------
 
 describe('KP-Qt panchref.json: Sun, Moon and the four indices at 1,500 Swiss Ephemeris instants', () => {
-  const ref = JSON.parse(readFileSync('/home/y2kpoochi/projects/KP-Qt/tests/kp-golden/panchref.json', 'utf8'));
+  const ref = readJson('kpqt-panchref-trimmed.json');
   const points: Array<{ aya: AyanamsaMode; chart: string; p: any }> = [];
   for (const c of ref.charts) {
     if (c.tropical) continue;
@@ -583,6 +584,9 @@ describe('internal consistency', () => {
     }
   });
 
+  // The two are exactly equal when queried from the same instant. The 89 ms spread comes from this test querying
+  // calculateDayLord at sunrise + 1 h: its backward search then starts elsewhere and lands at a different point
+  // inside astronomy-engine's 0.1 s SearchRiseSet tolerance. The tolerance is that 0.1 s (measured 0.089 s).
   it(`the engine sunrise is the instant ruling-planets.ts uses for the day lord, within ${SEARCH_RISE_SET_S} s (the search tolerance)`, () => {
     for (const c of sample) {
       const r = calculatePanchang(inputOf(c), { ayanamsa: 'kp_new' });
