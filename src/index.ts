@@ -15,6 +15,9 @@
  *   POST /api/calculate        natal chart, `calculateChart`, bare result
  *   POST /api/horary           horary chart, `calculateHoraryChart`, bare result
  *   POST /api/match            KP Dasavidha Porutham, `calculateMatch`, bare result (rules 1,3,4,6,7,8,10 only)
+ *   POST /api/retrograde       retrograde windows of Mercury..Saturn, exact stations (UTC calendar days)
+ *   POST /api/eclipses         solar and lunar eclipses in a range of local civil days at `utcOffsetHours`
+ *   POST /api/panchang         panchang of one civil date: sunrise, sunset, tithi, nakshatra, yoga, karana, bare result
  *
  * `public/index.html` asks `POST /api/calculate` for the nine sidereal longitudes, then posts those
  * `{ name, longitude }` rows to `POST /api/chart/calculate` and reads `data`: `julianDateUT`,
@@ -50,14 +53,19 @@ import {
   calculateHoraryChart,
   calculateKPChart,
   calculateMatch,
+  calculatePanchang,
   calculateNutation,
+  calculateRetrograde,
+  civilToUtc,
   formatDms,
   getHorary249Table,
   getHoraryEntry,
+  locateDasha,
   MATCH_RULE4_ORB_DEG,
   MatchingDateOutOfRangeError,
   PolarLatitudeError,
   RulingMotionLimitError,
+  searchEclipses,
   toJulianDate,
 } from './engine/index.js';
 import type {
@@ -360,6 +368,10 @@ app.get('/api/health', (c) => {
       'POST /api/ruling-planets',
       'POST /api/ruling-planets/motion',
       'POST /api/match',
+      'POST /api/retrograde',
+      'POST /api/eclipses',
+      'POST /api/panchang',
+      'POST /api/dasha/locate',
     ],
   });
 });
@@ -654,6 +666,95 @@ function parseCheckingDate(
   return { year, month, day, utcOffsetHours, offsetSource: 'request' };
 }
 
+/** How the target instant's UTC offset was found, echoed back in `target.offsetSource`. */
+type TargetOffsetSource = 'birth_location_at_target_time' | 'request';
+
+/**
+ * The target instant of `POST /api/dasha/locate`: `target: { year, month, day, hour?, minute?, second?, utcOffsetHours?,
+ * ambiguousTime? }`. The date is required; the time defaults to 00:00:00 local (KP-Qt `smalldialogs.cpp:466`).
+ * The offset follows `parseCheckingDate`:
+ * - birth by `locationId`: the offset is resolved for that zone AT THE TARGET's local time (KP-Qt uses the birth zone;
+ *   owner question Q5 default). A DST gap, or an overlap with no `target.ambiguousTime`, is 400 (the top-level
+ *   `ambiguousTime` is for the birth only). `target.utcOffsetHours` alongside it is 400.
+ * - birth by coordinates: there is no zone, so `target.utcOffsetHours` is required (never copied from the birth).
+ */
+function parseTargetInstant(
+  body: Body,
+  birthLocation: { timezone: string } | null
+): {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+  utcOffsetHours: number;
+  offsetSource: TargetOffsetSource;
+  utcMs: number;
+} {
+  const raw = body.target;
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new BadRequestError('"target" is required and must be an object with year, month and day.');
+  }
+  const t = raw as Body;
+  const year = numberField(t, 'year', undefined);
+  const month = numberField(t, 'month', undefined);
+  const day = numberField(t, 'day', undefined);
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+    throw new BadRequestError('"target.year", "target.month" and "target.day" must be integers.');
+  }
+  if (year < 1 || year > 9999) {
+    throw new BadRequestError(`"target.year" must be between 1 and 9999, got ${year}.`);
+  }
+  const dt = new Date(0);
+  dt.setUTCFullYear(year, month - 1, day);
+  if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day) {
+    throw new BadRequestError(`"target" is not a calendar date: ${year}-${month}-${day}.`);
+  }
+  const hour = numberField(t, 'hour', 0);
+  const minute = numberField(t, 'minute', 0);
+  const second = numberField(t, 'second', 0);
+  if (hour < 0 || hour >= 24 || minute < 0 || minute >= 60 || second < 0 || second >= 60) {
+    throw new BadRequestError(`"target" is not a clock time: ${hour}:${minute}:${second}.`);
+  }
+  let utcOffsetHours: number;
+  let offsetSource: TargetOffsetSource;
+  if (birthLocation) {
+    if (t.utcOffsetHours !== undefined) {
+      throw new BadRequestError(
+        'Send "target.utcOffsetHours" only when the birth is given by latitude, longitude and utcOffsetHours; with "locationId" the offset is resolved for the target date and time.'
+      );
+    }
+    if (!Number.isInteger(hour) || !Number.isInteger(minute) || !Number.isInteger(second)) {
+      throw new BadRequestError('"target.hour", "target.minute" and "target.second" must be integers when "locationId" is used.');
+    }
+    utcOffsetHours = historicalOffsetHours(t, birthLocation.timezone, year, month, day, hour, minute, second);
+    offsetSource = 'birth_location_at_target_time';
+  } else {
+    if (t.utcOffsetHours === undefined) {
+      throw new BadRequestError(
+        '"target.utcOffsetHours" is required when the birth is given by latitude, longitude and utcOffsetHours (the offset at the target is not taken from the birth).'
+      );
+    }
+    utcOffsetHours = numberField(t, 'utcOffsetHours', undefined);
+    offsetSource = 'request';
+  }
+  if (Math.abs(utcOffsetHours) > 24) {
+    throw new BadRequestError(`"target.utcOffsetHours" must be between -24 and 24, got ${utcOffsetHours}.`);
+  }
+  return {
+    year,
+    month,
+    day,
+    hour,
+    minute,
+    second,
+    utcOffsetHours,
+    offsetSource,
+    utcMs: civilToUtc(year, month, day, hour, minute, second, utcOffsetHours).getTime(),
+  };
+}
+
 /**
  * KP Dasavidha Porutham (owner, 2026-11-22: rules 2, 5 and 9 omitted; see `engine/matching.ts`).
  * Body:
@@ -684,6 +785,133 @@ app.post('/api/match', async (c) => {
     boy: { ...result.boy, location: boyLocation },
     girl: { ...result.girl, location: girlLocation },
     checking: { ...checking, offsetSource },
+  });
+});
+
+/**
+ * `POST /api/retrograde` (signed-in, work package `retro-eclipse`, #146): retrograde windows of Mercury, Venus, Mars,
+ * Jupiter and Saturn (`calculateRetrograde`). `{ year }` OR `{ startDate, endDate }` (UTC calendar days, inclusive,
+ * at most `RETROGRADE_MAX_RANGE_DAYS`), optional `planets`. Stations are exact and not clipped to the range. The
+ * result does not depend on the ayanamsa, so none is asked for.
+ */
+app.post('/api/retrograde', async (c) => {
+  const body = await readJsonBody(c.req);
+  return c.json(
+    calculateRetrograde({
+      year: body.year === undefined ? undefined : numberField(body, 'year', undefined),
+      startDate: body.startDate as string | undefined,
+      endDate: body.endDate as string | undefined,
+      planets: body.planets as string[] | undefined,
+    })
+  );
+});
+
+/**
+ * `POST /api/eclipses` (signed-in, `retro-eclipse`, #146): solar and lunar eclipses in `[startDate, endDate]` (local
+ * civil days at `utcOffsetHours`, at most `ECLIPSE_MAX_RANGE_YEARS` years). `utcOffsetHours` is required (fixed offset for
+ * `peakLocal`, no silent UTC). `ayanamsa` is required if and only if `includePositions` is true; a given
+ * `ayanamsa` is validated even when it is not needed.
+ */
+app.post('/api/eclipses', async (c) => {
+  const body = await readJsonBody(c.req);
+  const utcOffsetHours = numberField(body, 'utcOffsetHours', undefined);
+  const includePositions = body.includePositions;
+  if (includePositions !== undefined && typeof includePositions !== 'boolean') {
+    throw new BadRequestError('"includePositions" must be true or false.');
+  }
+  const ayanamsa = includePositions === true || body.ayanamsa !== undefined ? requireAyanamsa(body) : undefined;
+  return c.json(
+    searchEclipses({
+      startDate: body.startDate as string,
+      endDate: body.endDate as string,
+      utcOffsetHours,
+      kinds: body.kinds === undefined ? undefined : (body.kinds as Array<'solar' | 'lunar'>),
+      includePositions: includePositions === true,
+      ayanamsa,
+    })
+  );
+});
+
+/**
+ * Panchang of one civil date: `calculatePanchang`. Flat body: `ayanamsa` (REQUIRED, no default), `year`, `month`,
+ * `day`, and the place as EITHER `locationId` OR `latitude` + `longitude` + `utcOffsetHours` (never both), plus
+ * `ambiguousTime` when `locationId` is used. There is no time of day: the UTC offset is the one in force at local
+ * noon of the date (a DST gap or an unchosen overlap at noon is 400, as for a birth time), so `hour`, `minute`
+ * and `second` are 400 if sent. Sunrise is the Sun's upper limb with standard refraction; with no sunrise (polar)
+ * the answer is 200 with `sunriseStatus` set and the four lists empty (TODO(#29 Q8)). Single date only.
+ */
+app.post('/api/panchang', async (c) => {
+  const body = await readJsonBody(c.req);
+  const ayanamsa = requireAyanamsa(body);
+  for (const k of ['hour', 'minute', 'second']) {
+    if (body[k] !== undefined) {
+      throw new BadRequestError(`"${k}" is not accepted: the panchang is for a whole date (the offset used is the one at local noon).`);
+    }
+  }
+  const { input, location } = parseDateTimeLocation({ ...body, hour: 12, minute: 0, second: 0 }, 'required');
+  const result = calculatePanchang(
+    {
+      year: input.year,
+      month: input.month,
+      day: input.day,
+      latitude: input.latitude,
+      longitude: input.longitude,
+      utcOffsetHours: input.utcOffsetHours ?? 0,
+    },
+    { ayanamsa }
+  );
+  return c.json(location ? { ...result, location } : result);
+});
+
+/**
+ * Locate Dasa (KP-Qt `livedata.cpp` `locateDasa`): the running dasha, bhukti, antara and sookshma at a target instant
+ * and the sookshma window, for the birth Moon. Body: `ayanamsa` (required), the birth fields of `/api/calculate`
+ * (`locationId` or latitude/longitude/utcOffsetHours; `ambiguousTime` is for the birth), and `target` (see
+ * `parseTargetInstant`). A target outside the 120-year sequence is 200 with `status` and `current: null`.
+ */
+app.post('/api/dasha/locate', async (c) => {
+  const body = await readJsonBody(c.req);
+  const ayanamsa = requireAyanamsa(body);
+  const { input, location } = parseDateTimeLocation(body, 'required');
+  const target = parseTargetInstant(body, location);
+  const chart = calculateChart(input, engineOptions(ayanamsa));
+  const moon = chart.planets.find((p) => p.name === 'Moon');
+  if (!moon) throw new Error('Chart has no Moon'); // cannot happen
+  const birthUtcMs = civilToUtc(
+    input.year,
+    input.month,
+    input.day,
+    input.hour,
+    input.minute,
+    input.second,
+    input.utcOffsetHours as number
+  ).getTime();
+  const located = locateDasha(moon.longitude, new Date(birthUtcMs), new Date(target.utcMs));
+  const iso = (ms: number): string => new Date(ms).toISOString();
+  const periods = located.windows
+    ? Object.fromEntries(
+        Object.entries(located.windows).map(([level, w]) => [
+          level,
+          { lord: w.lord, startUtc: iso(w.startMs), endUtc: iso(w.endMs) },
+        ])
+      )
+    : null;
+  return c.json({
+    ayanamsa,
+    birth: { utc: iso(birthUtcMs), ...(location ? { location } : {}) },
+    moonSiderealLongitude: moon.longitude,
+    birthStar: located.birthStar,
+    target: { utc: iso(target.utcMs), utcOffsetHours: target.utcOffsetHours, offsetSource: target.offsetSource },
+    status: located.status,
+    beforeBirth: located.beforeBirth,
+    sequence: {
+      startUtc: iso(located.sequence.startMs),
+      endUtc: iso(located.sequence.endMs),
+      yearDays: located.sequence.yearDays,
+    },
+    current: located.current,
+    periods,
+    warnings: located.warnings,
   });
 });
 
