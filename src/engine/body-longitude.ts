@@ -15,10 +15,10 @@
  *   the others; KPSTLA and Nil take no dPsi (`astronomy.ts`). See `ephemeris.ts`.
  * - Planets: `tropicalCoordinates` (astronomy-engine moved to the engine's IAU 2000B nutation) minus the same
  *   ayanamsa. Mean node; Ketu = Rahu + 180 deg. No fitted delta-T: time scales are astronomy-engine's
- *   (Espenak-Meeus), unlike KP-Qt `transitioninfo.cpp` 85-100 (mean ayanamsa, fitted delta-T, boundary
- *   alignment constant), which are deliberately not reproduced (#148 owner questions Q2, Q3).
- * - `kp_straight_line` and `kp_ayanamsa` are date-based (KP-Qt `setKpDate`, `lagnatransit.cpp` 169-170 and
- *   `transitioninfo.cpp` 245-247): the caller freezes `civilDate` (local midnight for Lagna Transit, the window
+ *   (Espenak-Meeus), unlike KP-Qt `transitioninfo.cpp` (fitted delta-T and boundary alignment constant
+ *   71-92, mean ayanamsa in `longitude` 97-116), which are deliberately not reproduced (#148 owner questions Q2, Q3).
+ * - `kp_straight_line` and `kp_ayanamsa` are date-based (KP-Qt `setKpDate`, `lagnatransit.cpp` 178-179 and
+ *   `transitioninfo.cpp` 208-210): the caller freezes `civilDate` (local midnight for Lagna Transit, the window
  *   start for Transition Information), so the ayanamsa mean does not step at midnight or New Year inside one
  *   table. The `calculateChart` parity invariant holds for these two modes only when the chart is given the same
  *   `civilDate`; nutation (dPsi) still follows the instant. The freeze is KP-Qt's rule, not an owner decision
@@ -61,6 +61,26 @@ export type TransitBody = (typeof TRANSIT_BODIES)[number];
 
 export function isTransitBody(value: unknown): value is TransitBody {
   return typeof value === 'string' && (TRANSIT_BODIES as readonly string[]).includes(value);
+}
+
+/**
+ * UTC epoch milliseconds of a civil clock time at a UTC offset (hours east of Greenwich), rounded to the
+ * millisecond. Plain `Date` arithmetic, so that the engine modules need not import `matching.ts` (which would
+ * make an import cycle through `index.ts`). Years 0 to 99 are handled (`setUTCFullYear`, not `Date.UTC`).
+ */
+export function civilToUtcMs(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  second: number,
+  utcOffsetHours: number
+): number {
+  const d = new Date(0);
+  d.setUTCFullYear(year, month - 1, day);
+  d.setUTCHours(0, 0, 0, 0);
+  return Math.round(d.getTime() + ((hour * 60 + minute) * 60 + second) * 1000 - utcOffsetHours * 3_600_000);
 }
 
 /** Julian Day of the J2000.0 epoch. */

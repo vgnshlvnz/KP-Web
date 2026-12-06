@@ -4,16 +4,20 @@
  *
  * Behaviour specified by KP-Qt (@443649f, reimplemented here, no code copied):
  * - The day is one local civil day, midnight-inclusive to the next midnight-exclusive: `src/lagnatransit.cpp`
- *   `compute` 143-175 (`jd0 = julday(y, m, d, 0, true) - tz / 24`, `jd1 = jd0 + 1`) and the `ms >= 0 && ms < 86400000`
- *   test in `emitSpan` (lines 117-127). An entry is at the ascendant crossing of a multiple of 30 deg (signs) or
+ *   `compute` 168-196 (`jd0 = julday(y, m, d, 0, true) - tz / 24`, `jd1 = jd0 + 1`, 181-182) and the
+ *   `ms >= 0 && ms < 86400000` test in `emitSpan` (line 110). An entry is at the ascendant crossing of a multiple of 30 deg (signs) or
  *   of 360/27 deg (stars); a boundary near midnight can occur twice in a day, so 13 signs or 28 stars are legal.
- * - Times are rounded to the millisecond (`std::llround` of the day fraction, `lagnatransit.cpp:124`).
+ * - Times are rounded to the millisecond (`std::llround` of the day fraction, `lagnatransit.cpp:109`).
  * - Date-based ayanamsa modes (`kp_straight_line`, `kp_ayanamsa`) use the civil date of the day, frozen
- *   (`lagnatransit.cpp:169-170`, `setKpDate`).
- * - Polar circle: KP-Qt walks the day in 2 minute steps, halves a step where the ascendant moves 20 degrees or
- *   more, and bisects each crossing to 1e-4 s (`lagnatransit.cpp` 94-132, 134-159). That sampled method is the
- *   fallback here, with a `polar_fallback` warning (owner question Q4 default), adapted to backward motion of the
- *   ascendant (see `sampledAscendantCrossings`).
+ *   (`lagnatransit.cpp:178-179`, `setKpDate`).
+ * - KP-Qt finds the crossings by sampling at EVERY latitude: 2 minute steps (`crossings`, `lagnatransit.cpp`
+ *   122-149), a step halved where the ascendant moves 20 degrees or more (`emitSpan` 73-120, halving at 83-98), each
+ *   crossing bisected to 1e-4 s (`bisect` 50-71).
+ * - Polar circle: KP-Qt does NOT produce a table there. `engine.houses` fails, `siderealAsc` reports it (41-46) and
+ *   `compute` returns the error "The ascendant could not be computed for this latitude" (188-193). The polar table of
+ *   this module is therefore a KP-Web fallback, built on the sampler adapted to backward motion of the ascendant
+ *   (see `sampledAscendantCrossings`), with a `polar_fallback` warning (owner question Q4 default). The Q4
+ *   alternative, an error (422), is what KP-Qt does.
  *
  * KP-Web differences (decisions already made, not changed here):
  * - Non-polar latitudes are solved by INVERSION, not sampling: each boundary B gives a tropical target
@@ -29,8 +33,7 @@
  * the API refuses it (400) rather than returning a 23 or 25 hour day silently.
  */
 
-import { civilToUtc } from './matching.js';
-import { ascendantStateAt, trueObliquityAt, type ObserverPlace } from './body-longitude.js';
+import { ascendantStateAt, civilToUtcMs, trueObliquityAt, type ObserverPlace } from './body-longitude.js';
 import { NAKSHATRAS, ZODIAC_SIGNS } from './kp-lords.js';
 import { ascendantToArmc, isPolarLatitude } from './placidus.js';
 import { normalizeDegrees } from './astronomy.js';
@@ -221,7 +224,7 @@ export interface SampledCrossingsOptions {
 
 /**
  * Crossings of multiples of `spanDeg` by the sidereal ascendant in `[startMs, endMs]`, by sampling (KP-Qt's polar
- * method, `lagnatransit.cpp` 77-159): steps of `POLAR_SAMPLE_STEP_MS`, a step is halved while the ascendant moves
+ * method, `lagnatransit.cpp` 50-149, which KP-Qt applies at every latitude): steps of `POLAR_SAMPLE_STEP_MS`, a step is halved while the ascendant moves
  * `POLAR_MAX_STEP_TRAVEL_DEG` or more in it (down to `POLAR_MIN_STEP_MS`), each crossing is bisected to
  * `POLAR_BISECT_TOLERANCE_MS`. Returns `{ index, ms }` with `index` the span entered and `ms` the exact instant.
  *
@@ -300,7 +303,7 @@ export function calculateLagnaTransit(input: LagnaTransitInput): LagnaTransitRes
   validateInput(input);
   const { year, month, day, utcOffsetHours, latitude, longitude, ayanamsa } = input;
   const place: ObserverPlace = { latitude, longitude };
-  const dayStartMs = civilToUtc(year, month, day, 0, 0, 0, utcOffsetHours).getTime();
+  const dayStartMs = civilToUtcMs(year, month, day, 0, 0, 0, utcOffsetHours);
   const dayEndMs = dayStartMs + LAGNA_DAY_MS;
   // KP-Qt freezes the KP date at the day's local midnight (the route passes 0:00:00).
   const civilDate: KpCivilDate = { year, month, day, hour: 0, minute: 0, second: 0 };
@@ -314,12 +317,16 @@ export function calculateLagnaTransit(input: LagnaTransitInput): LagnaTransitRes
   const warnings: ChartWarning[] = [];
 
   if (polar) {
+    const atPole = Math.abs(Math.abs(latitude) - 90) < 1e-10;
     warnings.push({
       code: 'polar_fallback',
       subject: 'ascendant',
       message:
+        (atPole
+          ? `Latitude ${latitude} is the pole: the ascendant is undefined there (it does not move), so the table is empty: no signs and no stars. `
+          : '') +
         `Latitude ${latitude} is inside the polar circle (|latitude| >= 90 - true obliquity): Placidus houses are ` +
-        'undefined and the ascendant is not a one-to-one function of the sidereal time. The ingress times were found by ' +
+        'undefined and the ascendant is not a one-to-one function of the sidereal time. KP-Qt gives no table here (it stops with an error); this one is a KP-Web fallback. The ingress times were found by ' +
         `sampling every ${POLAR_SAMPLE_STEP_MS / 60000} minutes, halving the step where the ascendant jumps ` +
         `${POLAR_MAX_STEP_TRAVEL_DEG} degrees or more, so entries can repeat where the ascendant moves backwards and can be missing where it jumps.`,
     });

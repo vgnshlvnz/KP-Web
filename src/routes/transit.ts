@@ -31,8 +31,7 @@
  */
 import { Hono } from 'hono';
 import { calculateLagnaTransit, formatLocalMs } from '../engine/lagna-transit.js';
-import { civilToUtc } from '../engine/matching.js';
-import { isTransitBody, TRANSIT_BODIES } from '../engine/body-longitude.js';
+import { civilToUtcMs, isTransitBody, TRANSIT_BODIES } from '../engine/body-longitude.js';
 import {
   calculateTransitionInfo,
   TRANSITION_MAX_DURATION_SECONDS,
@@ -91,7 +90,7 @@ export function createTransitRoutes(deps: TransitRouteDeps): Hono {
     const utcOffsetHours = input.utcOffsetHours as number;
 
     if (location) {
-      const startMs = civilToUtc(input.year, input.month, input.day, 0, 0, 0, utcOffsetHours).getTime();
+      const startMs = civilToUtcMs(input.year, input.month, input.day, 0, 0, 0, utcOffsetHours);
       const lastSecondOffset = zoneOffsetSecondsAt(location.timezone, startMs + 86_400_000 - 1000);
       if (lastSecondOffset !== Math.round(utcOffsetHours * 3600)) {
         throw new BadRequestError(
@@ -162,7 +161,7 @@ export function createTransitRoutes(deps: TransitRouteDeps): Hono {
     const utcOffsetHours = input.utcOffsetHours as number;
 
     if (location) {
-      const startMs = civilToUtc(input.year, input.month, input.day, input.hour, input.minute, input.second, utcOffsetHours).getTime();
+      const startMs = civilToUtcMs(input.year, input.month, input.day, input.hour, input.minute, input.second, utcOffsetHours);
       const endOffset = zoneOffsetSecondsAt(location.timezone, startMs + duration * 1000);
       if (endOffset !== Math.round(utcOffsetHours * 3600)) {
         throw new BadRequestError(

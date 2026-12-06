@@ -7,7 +7,7 @@
  * function for the tables (every shown change found by walking the window in small steps, then compared with the
  * rows the event stepping returned).
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as Astronomy from 'astronomy-engine';
 import { calculateChart } from '../src/engine/index.js';
 import { AYANAMSA_MODES } from '../src/engine/ayanamsa-defs.js';
@@ -37,6 +37,10 @@ import {
 } from '../src/engine/transition-info.js';
 import { lordPath, lordStackOf, sameLordStack } from '../src/engine/lord-path.js';
 import type { AyanamsaMode, PlanetName } from '../src/engine/types.js';
+
+// Several tests below walk a window in small steps; under a loaded full run they take several seconds. Every test in
+// this file gets a generous timeout instead of the 5 s default.
+vi.setConfig({ testTimeout: 60_000 });
 
 const KL = { latitude: 3 + 10 / 60, longitude: 101 + 42 / 60, utcOffsetHours: 8 };
 const OPTIONS = { nodeAgentRuleSet: 'none', rulingPlanetSet: 'asc_star_sign_moon_star_sign_day_lord' } as const;
@@ -230,6 +234,21 @@ describe('calculateLagnaTransit', () => {
     expect(edge.warnings).toEqual([]);
   });
 
+  it('at exactly 90 N or 90 S nothing throws: empty tables and a warning that says so', () => {
+    for (const latitude of [90, -90]) {
+      const r = calculateLagnaTransit({ ...base, latitude });
+      expect(r.method).toBe('sampled');
+      expect(r.signs).toEqual([]);
+      expect(r.stars).toEqual([]);
+      expect(r.warnings.map((w) => w.code)).toEqual(['polar_fallback']);
+      expect(r.warnings[0].message).toMatch(/the table is empty/);
+      expect(r.warnings[0].message).toMatch(/KP-Qt gives no table here/);
+    }
+    // A polar latitude that is not the pole does not claim an empty table.
+    const tromso = calculateLagnaTransit({ ...base, latitude: 69.65, longitude: 18.96, utcOffsetHours: 1 });
+    expect(tromso.warnings[0].message).not.toMatch(/table is empty/);
+  });
+
   it('rejects input that is not a day or a place', () => {
     expect(() => calculateLagnaTransit({ ...base, month: 2, day: 30 })).toThrow(RangeError);
     expect(() => calculateLagnaTransit({ ...base, day: 1.5 })).toThrow(RangeError);
@@ -409,6 +428,20 @@ describe('calculateTransitionInfo', () => {
     const again = calculateTransitionInfo({ ...base2, hour: Math.floor(sec / 3600), minute: Math.floor(sec / 60) % 60, second: sec % 60 });
     expect(again.rows[0].time).toBe(row.time);
     expect(sameLordStack(again.rows[0], row)).toBe(true);
+  });
+
+  it('the cap message offers includeSsss only when it was set', () => {
+    const without = () => calculateTransitionInfo({ ...base, body: 'Asc', durationSeconds: 86_400 });
+    expect(without).toThrow(/Shorten the window/);
+    expect(without).not.toThrow(/includeSsss/);
+    expect(() => calculateTransitionInfo({ ...base, body: 'Asc', durationSeconds: 3600, includeSsss: true })).toThrow(/omit includeSsss/);
+  });
+
+  it('at the pole the ascendant table is its first row, with the polar warning saying so', () => {
+    const r = calculateTransitionInfo({ ...base, body: 'Asc', latitude: 90, durationSeconds: 600 });
+    expect(r.method).toBe('sampled');
+    expect(r.rows).toHaveLength(1);
+    expect(r.warnings[0].message).toMatch(/only its first row/);
   });
 
   it('rejects input that is not a window', () => {

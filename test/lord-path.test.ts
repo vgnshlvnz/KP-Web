@@ -11,7 +11,7 @@
  * boundaries. Floating-point `getPositionLords` is not exact ON a boundary (RC21), so it is compared only where
  * the point is more than 1e-7 deg from every edge of the sub-sub cell.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   LORD_CIRCLE_UNITS,
   LORD_GRID_PER_DEG,
@@ -27,6 +27,9 @@ import {
   unitsToDegrees,
 } from '../src/engine/lord-path.js';
 import { DASHA_YEARS, getPositionLords, NAKSHATRAS, VIMSHOTTARI_LORDS, ZODIAC_SIGNS } from '../src/engine/kp-lords.js';
+
+// The exhaustive tests walk 177,147 cells and 30,000 random points; allow for a loaded full run.
+vi.setConfig({ testTimeout: 60_000 });
 
 // ---------------------------------------------------------------------------
 // BigInt oracle

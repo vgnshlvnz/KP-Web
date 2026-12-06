@@ -5,37 +5,40 @@
  *
  * Behaviour specified by KP-Qt (@443649f, reimplemented here, no code copied):
  * - Bodies: Asc, Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu (mean node; Ketu = Rahu + 180):
- *   `src/transitioninfo.cpp` `bodies` 197-202 and `longitude` 85-107.
- * - The first row is the stack at the window start (`transitioninfo.cpp` 253-256). A later row is the stack from
+ *   `src/transitioninfo.cpp` `bodies` 188-193 and `longitude` 97-116.
+ * - The first row is the stack at the window start (`transitioninfo.cpp` 236-239). A later row is the stack from
  *   the instant the shown stack changes, at the first whole local second at or after it: shown second =
- *   `ceil(seconds since local midnight - 1e-9)` (`ceilSec` 164-168), kept when it is not after the window end
- *   second (`shown <= endSec`, 303-311); time of day `HH:MM:SS` and a day offset of whole days (`clockOf`, 296-310).
- * - A row is dropped only when its time AND every shown lord equal the previous row (`transitioninfo.cpp:306-313`).
+ *   `ceil(seconds since local midnight - 1e-9)` (`ceilSec` 163-167), kept when it is not after the window end
+ *   second (`shown <= endSec`, 303-304); time of day `HH:MM:SS` and a day offset of whole days (`clockOf` 154-161, `makeRow` use 305-306).
+ * - A row is dropped only when its time AND every shown lord equal the previous row (`transitioninfo.cpp` 307-312).
  * - Only the shown levels count: a change of the fourth sub lord is not an event without `includeSsss`
  *   (`Lords::sameShown`, 27-35).
  * - Date-based ayanamsa modes (`kp_straight_line`, `kp_ayanamsa`) use the civil date of the window start, frozen
- *   (`transitioninfo.cpp:245-247`, `setKpDate`).
+ *   (`transitioninfo.cpp` 208-210, `setKpDate`).
  * - The lords of a longitude come from the exact integer-grid path (`lord-path.ts`, `kp::lordPath`).
  *
  * KP-Web differences (decisions already made, not changed here; see `docs/lagna-transit.md`):
  * - Longitudes are `calculateChart`'s (true ayanamsa, astronomy-engine time scales, no fitted delta-T and no
  *   boundary-alignment constant). KP-Qt subtracts the MEAN ayanamsa for every mode and uses `90.08 + 1.185 * (Y - 2025)`
- *   seconds for delta-T (`transitioninfo.cpp` 61-107); neither is reproduced, so times differ from the original
+ *   seconds for delta-T (`transitioninfo.cpp` 71-92, 97-116); neither is reproduced, so times differ from the original
  *   program by seconds (the Moon: tens of seconds) while every lord stack matches.
- * - Event stepping, not fixed-step sampling (KP-Qt 255-318): from the current cell of the shown stack
+ * - Event stepping, not fixed-step sampling (KP-Qt `compute` 255-318): from the current cell of the shown stack
  *   (`lord-path.ts` `stackCell`) the next edge in the direction of motion is predicted from the current rate,
  *   bracketed and refined by an Illinois secant search to 1 microsecond; the new cell is read from the grid, not
  *   from the longitude at the root. The step is capped where the rate is about zero (a station) and where it
- *   changes sign. At the polar circle the ascendant is not monotonic, so the sampled method of KP-Qt is used (a
- *   step that is a fifth of the shallowest shown cell at the current speed, 10 ms to 30 s, bisected to 0.1 ms)
- *   with a `polar_fallback` warning.
+ *   changes sign. KP-Qt steps this way for every body (a step of a fifth of the shallowest shown cell at the
+ *   current speed, 10 ms to 30 s, bisected to 0.1 ms), and for the ascendant inside the polar circle that sampled
+ *   method is kept, with a `polar_fallback` warning. KP-Qt itself stops with an error there: `longitude` returns
+ *   false when `engine.houses` fails (103) and `compute` answers "The position could not be computed for this place"
+ *   (`fail`, 251-256). The polar table is a KP-Web fallback, not KP-Qt behaviour; the Q4 alternative (422) would match
+ *   KP-Qt.
  * - The table is refused (RangeError) beyond `TRANSITION_MAX_ROWS` rows or `TRANSITION_MAX_EVALS` longitude
  *   evaluations; no partial table is returned.
  *
  * The caller resolves the UTC offset (constant over the window) and refuses a window across a zone change.
  */
 
-import { makeSiderealLongitude, trueObliquityAt, type TransitBody } from './body-longitude.js';
+import { civilToUtcMs, makeSiderealLongitude, trueObliquityAt, type TransitBody } from './body-longitude.js';
 import {
   LORD_GRID_PER_DEG,
   lordPath,
@@ -47,7 +50,6 @@ import {
   type LordDepth,
   type LordStack,
 } from './lord-path.js';
-import { civilToUtc } from './matching.js';
 import { isPolarLatitude } from './placidus.js';
 import type { KpCivilDate } from './ayanamsa-defs.js';
 import type { AyanamsaMode, ChartWarning } from './types.js';
@@ -195,11 +197,18 @@ class TableBuilder {
     private readonly describe: string
   ) {}
 
+  /** The remedy sentence: `includeSsss` is only offered when it was set. */
+  private remedy(): string {
+    return this.depth === 4
+      ? 'Shorten the window (durationSeconds) or lower the depth (omit includeSsss).'
+      : 'Shorten the window (durationSeconds).';
+  }
+
   countEvaluation(): void {
     if (++this.evaluations > TRANSITION_MAX_EVALS) {
       throw new RangeError(
         `This window needs more than ${TRANSITION_MAX_EVALS} longitude evaluations for ${this.describe}. ` +
-          'Shorten the window (durationSeconds) or lower the depth (omit includeSsss).'
+          this.remedy()
       );
     }
   }
@@ -209,8 +218,7 @@ class TableBuilder {
     if (last && last.localSecond === localSecond && sameLordStack(last, stack)) return;
     if (this.rows.length >= TRANSITION_MAX_ROWS) {
       throw new RowLimitError(
-        `This window has more than ${TRANSITION_MAX_ROWS} rows for ${this.describe}. ` +
-          'Shorten the window (durationSeconds) or lower the depth (omit includeSsss).'
+        `This window has more than ${TRANSITION_MAX_ROWS} rows for ${this.describe}. ` + this.remedy()
       );
     }
     this.rows.push({
@@ -407,9 +415,9 @@ export function calculateTransitionInfo(input: TransitionInfoInput): TransitionI
   validateInput(input);
   const { body, ayanamsa, utcOffsetHours, latitude, longitude, durationSeconds } = input;
   const depth: LordDepth = input.includeSsss ? 4 : 3;
-  const startUtcMs = civilToUtc(input.year, input.month, input.day, input.hour, input.minute, input.second, utcOffsetHours).getTime();
+  const startUtcMs = civilToUtcMs(input.year, input.month, input.day, input.hour, input.minute, input.second, utcOffsetHours);
   const endUtcMs = startUtcMs + durationSeconds * 1000;
-  const midnightUtcMs = civilToUtc(input.year, input.month, input.day, 0, 0, 0, utcOffsetHours).getTime();
+  const midnightUtcMs = civilToUtcMs(input.year, input.month, input.day, 0, 0, 0, utcOffsetHours);
   const startSecond = (input.hour * 60 + input.minute) * 60 + input.second;
   const endSecond = startSecond + durationSeconds;
   // KP-Qt freezes the KP date at the window start (`setKpDate`).
@@ -429,12 +437,15 @@ export function calculateTransitionInfo(input: TransitionInfoInput): TransitionI
     body === 'Asc' &&
     (isPolarLatitude(latitude, trueObliquityAt(startUtcMs)) || isPolarLatitude(latitude, trueObliquityAt(endUtcMs)));
   if (polar) {
+    const atPole = Math.abs(Math.abs(latitude) - 90) < 1e-10;
     warnings.push({
       code: 'polar_fallback',
       subject: 'ascendant',
       message:
         `Latitude ${latitude} is inside the polar circle (|latitude| >= 90 - true obliquity): Placidus houses are ` +
-        'undefined and the ascendant can jump. The rows were found by sampling, so a change inside a jump can be missing or repeated.',
+        'undefined and the ascendant can jump. The rows were found by sampling, so a change inside a jump can be missing or repeated. ' +
+        'KP-Qt gives no table here (it stops with an error); this is a KP-Web fallback.' +
+        (atPole ? ' At the pole the ascendant is undefined and does not move: the table is only its first row.' : ''),
     });
   }
 

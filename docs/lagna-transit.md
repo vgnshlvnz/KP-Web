@@ -8,7 +8,7 @@ Work package `lagna-transit` (#148, part of #143). Two engine features and their
 | Route | `POST /api/lagna-transit` | `POST /api/transition-info` |
 | Engine | `src/engine/lagna-transit.ts` | `src/engine/transition-info.ts` |
 | Shared | `src/engine/lord-path.ts` (exact lord path), `src/engine/body-longitude.ts` (one body, the chart's numeric path), `src/routes/transit.ts` | same |
-| KP-Qt behaviour | `src/lagnatransit.cpp` 41-57, 104-160; `tests/lagna-transit/main.cpp` | `src/transitioninfo.cpp` 195-329; `tests/transition-info/main.cpp` |
+| KP-Qt behaviour | `src/lagnatransit.cpp` (`siderealAsc` 38-48, `bisect` 50-71, `emitSpan` 73-120, `crossings` 122-149, `compute` 168-196); `tests/lagna-transit/main.cpp` | `src/transitioninfo.cpp` (`longitude` 97-116, `bodies` 188-193, `compute` 195-329); `tests/transition-info/main.cpp` |
 
 Both routes are signed-in only (no entry in `src/auth/gate.ts`). The ayanamsa is required in the body, with no default
 and no fallback (#22). The place is `locationId` XOR `latitude` + `longitude` + `utcOffsetHours`.
@@ -31,6 +31,11 @@ Ashwini), `lord` is the sign lord or the star lord, times are rounded to the mil
   not a 24-hour day, and the API never returns a 23- or 25-hour table). A local midnight that does not exist, or occurs
   twice without `ambiguousTime`, is 400 (from `parseDateTimeLocation`).
 - Inside the polar circle (`|latitude| >= 90 - true obliquity`): 200, a `polar_fallback` warning, and the sampled method.
+  **KP-Qt gives no table there**: `engine.houses` fails, `siderealAsc` reports it (`lagnatransit.cpp` 41-46) and `compute`
+  answers "The ascendant could not be computed for this latitude" (168-196, error at 188-193). The polar table is a KP-Web
+  fallback built on the signed-arc sampler below; the owner-question Q4 alternative, 422, is what would match KP-Qt. At
+  exactly 90 N or 90 S the ascendant is undefined and does not move: the answer is still 200, both lists are empty, and the
+  warning says "the table is empty" (no refusal is invented).
 
 ### `POST /api/transition-info`
 
@@ -44,14 +49,16 @@ lords are full names (`Mars`, `Ketu`, ...), `subSubSubSubLord` is present only w
 
 - The first row is the stack at the window start. A later row is the stack from the instant the shown stack changes, shown
   at the first whole local second at or after that instant: `ceil(seconds since local midnight - 1e-9)`
-  (`transitioninfo.cpp` 164-168). It is kept when that second is not after the window end second. `dayOffset` is whole
+  (`transitioninfo.cpp` `ceilSec` 163-167). It is kept when that second is not after the window end second. `dayOffset` is whole
   days after the start date; `utc` is the exact instant to the millisecond.
 - More than `TRANSITION_MAX_ROWS` (2000) rows is 400 with no partial table, telling the caller to shorten the window or
   lower the depth. A window that needs more than `TRANSITION_MAX_EVALS` (100 000) longitude evaluations is the same 400.
 - With `locationId` the zone offset must be the same at the window start and end, else 400. The second must be a whole
   second.
 - Only the ascendant has a polar case (it is the only body that depends on the latitude): 200 with `polar_fallback` and the
-  sampled method.
+  sampled method. KP-Qt stops with an error there (`longitude` returns false when `engine.houses` fails, `transitioninfo.cpp:103`,
+  and `compute` answers "The position could not be computed for this place", `fail` 251-256), so this is a KP-Web fallback too
+  (Q4's 422 would match KP-Qt). At the pole the table is only its first row and the warning says so.
 
 ## Algorithms
 
@@ -73,8 +80,9 @@ walks forward from local midnight, a distance within 1e-9 deg of a whole turn co
 later passes correct by the signed difference; two or three passes). The next crossing is solved again from one sidereal
 day later and kept if it is still in the civil day.
 
-**Lagna Transit, polar: sampled.** KP-Qt's method (2-minute steps, a step halved while the ascendant moves 20 degrees or more
-in it, each crossing bisected to 0.1 ms; `lagnatransit.cpp` 77-159), with the adaptation described under Decisions.
+**Lagna Transit, polar: sampled.** KP-Qt's sampler (2-minute steps, a step halved while the ascendant moves 20 degrees or more
+in it, each crossing bisected to 0.1 ms; `lagnatransit.cpp` 50-149), which KP-Qt applies at every latitude but fails to complete
+at polar ones, with the adaptation described under Decisions.
 
 **Transition Information, events.** From the current cell of the shown stack (deepest shown sub cell cut at the sign edge),
 the next edge in the direction of motion is predicted from the current rate and aimed at 0.05 ms past; the step is
@@ -91,8 +99,8 @@ shown cell at the current speed (10 ms to 30 s), bisected to 0.1 ms on a change 
 
 | Item | KP-Qt | KP-Web (here) | Status |
 |---|---|---|---|
-| Ayanamsa subtracted in Transition Information | the MEAN ayanamsa for every mode (`transitioninfo.cpp` 85-100); Lagna Transit uses mean + dPsi | TRUE (mean + dPsi), as `calculateChart` | Owner question Q2, default taken. Differs by up to ~17 arcsec: ~30 s for the Moon, ~1 s for the ascendant, non-KPSTLA modes |
-| Delta-T and time scale | fitted `90.08 + 1.185 (Y - 2025)` s plus a 0.178 s boundary alignment constant (`transitioninfo.cpp` 61-107) | astronomy-engine's Espenak-Meeus (75.6 s at 2026.9) | Not ported, by design (Q3: accept divergence). 16.7 s for the Moon at the vendor date |
+| Ayanamsa subtracted in Transition Information | the MEAN ayanamsa for every mode (`transitioninfo.cpp` `longitude` 97-116); Lagna Transit uses mean + dPsi | TRUE (mean + dPsi), as `calculateChart` | Owner question Q2, default taken. Differs by up to ~17 arcsec: ~30 s for the Moon, ~1 s for the ascendant, non-KPSTLA modes |
+| Delta-T and time scale | fitted `90.08 + 1.185 (Y - 2025)` s plus a 0.178 s boundary alignment constant (`transitioninfo.cpp` 71-92) | astronomy-engine's Espenak-Meeus (75.6 s at 2026.9) | Not ported, by design (Q3: accept divergence). 16.7 s for the Moon at the vendor date |
 | KPSTLA definition | 15-April fractional year | the owner's formula (#29, final) | 22.7 s for the Moon at the vendor date (#29) |
 | Vendor-time match | to the displayed second | not reachable | Q3. No test asserts ceiled seconds |
 | Polar ascendant sampler | measures a step as the forward arc `norm360(cur - prev)` | measures it as the signed arc in (-180, 180]; a backward crossing of a boundary enters the span below it; a step still moving 20 deg or more at 1 s is a jump and lists nothing | **Flagged for the owner.** Inside the polar circle the ascendant moves backwards for about a sixth of the day (measured at 67, 69.65, 80 N); KP-Qt then counts almost 360 degrees and lists every boundary of the circle once per step: 190 464 sign entries in one day at 69.65 N, 27 s of CPU. Here: 8 signs, 18 stars, 15 ms. Q4 itself (sampled path with a warning) is as decided |
@@ -101,8 +109,20 @@ shown cell at the current speed (10 ms to 30 s), bisected to 0.1 ms on a change 
 | Window across a zone-offset change (Transition Information) | not handled | 400 | Same reason as Q5, not in the issue |
 | Exact-boundary lord conflict between `kp-lords.ts` doubles and the integer grid | n/a | `kp-lords.ts` left alone | Q6. They differ only within ~1e-9 deg of a boundary; `lord-path.test.ts` compares them elsewhere |
 | Civil date of `kp_straight_line` / `kp_ayanamsa` | frozen at the day / window start (`setKpDate`) | the same | Q7: **KP-Qt's rule, not an owner decision**. The `calculateChart` parity holds for these two modes only when the chart is given the same civil date |
-| `ephemeris.ts` `tropicalCoordinates` exported | n/a | one `export` keyword (also made by the retro-eclipse package) | Q8: widens the public engine surface through `export *` |
+| `ephemeris.ts` `tropicalCoordinates` exported | n/a | already exported on `build/integration` (retro-eclipse); nothing changed here | Q8: widens the public engine surface through `export *` |
 | Names and lords | star names `Aswini`, `P.Phalguni`, ...; abbreviations `Ju`, `Me` | `NAKSHATRAS` / `ZODIAC_SIGNS` names (`Ashwini`, `Purva Phalguni`, ...); full lord names | Entries are matched by `index` |
+
+## Known limits
+
+- A window or day that ends exactly on a zone-offset transition is refused (400): the offset at the last instant is the new one.
+- A lagna crossing in the last 0.5 ms before local midnight (it would round to 00:00:00.000) is not reported at that midnight, because
+  the solver and KP-Qt's sampler both start at midnight; its recurrence a sidereal day later is reported.
+- The shown second is `ceil` of the instant rounded to the millisecond (`utc`), where KP-Qt ceils the exact instant: a root within
+  half a millisecond after a whole second can show one second early (about 1 row in 2000). The `utc` field itself is exact to 0.5 ms.
+- An event step is capped at 5 minutes where the rate is about zero (a station). A body that crosses a cell edge and returns inside
+  one capped step is missed (a cross-and-return); the reviewer's estimate is about 1e-4 per station.
+- `zoneOffsetSecondsAt` in `src/routes/transit.ts` repeats the Intl offset lookup of `src/core/timezone.ts` (not exported there): a
+  noted follow-up, not changed here.
 
 ## Error budget
 
@@ -177,8 +197,8 @@ there is not measured here.
 | A whole Lagna Transit day at 69.65 N (sampled) | about 15 ms |
 | Evaluations per row (event stepping) | 5 to 6 for the Moon and Sun, 10.6 for the ascendant, about 20 for Saturn and the nodes (few rows) |
 | Largest legal table, Moon to the fourth sub level: 1999 rows | 24 553 s window, 11 323 evaluations, 154 ms |
-| Largest legal table, ascendant to the third sub-sub level: 2000 rows | 8 575 s window (2.4 h), 21 152 evaluations, 71 ms |
-| Moon 24 h, third sub-sub level (808 rows) | 62 ms |
+| Largest legal table, ascendant to the sub-sub-sub depth: 2000 rows | 8 575 s window (2.4 h), 21 152 evaluations, 71 ms |
+| Moon 24 h, sub-sub-sub depth (808 rows) | 62 ms |
 | Sun, Mars, Saturn, Rahu 24 h to the fourth sub level (390, 298, 19, 23 rows) | 14, 26, 6, 2 ms |
 | Polar ascendant, 1 h, 490 rows (sampled) | 51 379 evaluations, 295 ms |
 | Polar ascendant, 24 h to the fourth sub level | hits `TRANSITION_MAX_EVALS`: 630 ms, then 400 |
@@ -186,7 +206,7 @@ there is not measured here.
 Caps (exported constants in `transition-info.ts`):
 
 - `TRANSITION_MAX_ROWS = 2000`. The worst legal table costs about 155 ms (Moon) or 70 ms (ascendant). The ascendant reaches
-  19.7 thousand rows per day at the third sub-sub level, so it is limited to about 2.4 h; to the fourth sub level, to a few
+  19.7 thousand rows per day at the sub-sub-sub depth, so it is limited to about 2.4 h; to the fourth sub level, to a few
   minutes.
 - `TRANSITION_MAX_EVALS = 100 000`. The largest legitimate table needs about 21 000 (ascendant) or 11 000 (Moon) evaluations,
   so this is 5 to 9 times the real need. It bounds the cost of a window that is expensive without producing rows (a polar
