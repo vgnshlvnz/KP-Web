@@ -183,9 +183,9 @@ export function sameLordStack(a: LordStack, b: LordStack): boolean {
 /**
  * The cell inside which the whole shown stack is constant: the deepest shown sub cell intersected with the
  * sign cell. Its edges are the only places the shown stack can change. (A sign edge lies inside a sub for the
- * six split subs, so the nearer of the two kinds of edge is the right one.) Adjacent cells at the deepest level
- * always differ in at least one shown lord, except across the Capricorn / Aquarius edge, where both signs have
- * the same lord.
+ * six split subs, so the nearer of the two kinds of edge is the right one.) Across an edge of the deepest sub
+ * cell at least one shown lord always changes; across a sign-only edge the stack changes exactly when the two sign
+ * lords differ, so the Capricorn / Aquarius edge (both Saturn) is the only sign edge that can leave it unchanged.
  */
 export function stackCell(path: LordPath, depth: LordDepth): LordCell {
   const deep = path.subCells[depth - 1];
