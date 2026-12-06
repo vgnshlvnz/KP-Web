@@ -118,6 +118,8 @@ JSON 404. `/api/*` allows any origin (CORS `*`); the API has no cookies or auth.
 - `POST /api/horary` — horary chart for numbers 1–249 with the lagna at the start of the sub (midpoint only behind `useSubMidpoint`), via RAMC inversion.
 - `POST /api/match` — KP Dasavidha Porutham for two charts (rules 1, 3, 4, 6, 7, 8 and 10 only).
 - `GET /api/reference` — the five reference sections shown on `/reference`.
+- `POST /api/retrograde` (signed in) — retrograde windows of Mercury, Venus, Mars, Jupiter and Saturn. Body: `{ "year": 2026 }` or `{ "startDate": "2026-01-01", "endDate": "2026-12-31" }` (UTC calendar days, both included, at most 3660 days, years 1800-2200), optional `planets`. Stations are exact (found to 1 second from the sign change of the longitude speed) and are not clipped to the range; `startsBeforeRange` / `endsAfterRange` mark windows that straddle it. Sun, Moon, Rahu, Ketu, Uranus, Neptune and Pluto are a 400 with the reason. No ayanamsa is needed.
+- `POST /api/eclipses` (signed in) — solar and lunar eclipses in a date range (at most 25 years, years 1800-2200). Body: `{ "startDate", "endDate", "utcOffsetHours" }` (offset required, -14 to 14, fixed), optional `kinds` (`["solar","lunar"]`) and `includePositions` (adds the Sun and Moon at the peak; then `ayanamsa` is required). The peak is the NASA greatest eclipse from astronomy-engine; `peakLocal` is the peak at the fixed offset, seconds rounded, with the date rolled over at midnight. Hybrid solar eclipses are not distinguished: astronomy-engine's kind is reported (the 20 April 2023 eclipse is `total`).
 
 ### Time and place
 
