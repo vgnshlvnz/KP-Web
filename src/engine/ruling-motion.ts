@@ -974,7 +974,7 @@ export function calculateRulingMotionChanges(
 // "now": the ruling planets at an instant
 // ---------------------------------------------------------------------------
 
-export interface RulingPlanetsAtResult {
+export interface RulingMotionNowResult {
   instantUtc: string;
   localTime: string;
   utcOffsetSeconds: number;
@@ -996,7 +996,7 @@ export function calculateRulingPlanetsAt(
   instant: Date,
   place: RulingMotionPlace,
   options: ChartCalculationOptions
-): RulingPlanetsAtResult {
+): RulingMotionNowResult {
   assertAyanamsaOption(options);
   assertPlace(place);
   if (!(instant instanceof Date) || Number.isNaN(instant.getTime())) throw new RangeError('instant must be a valid Date');

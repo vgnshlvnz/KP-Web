@@ -32,6 +32,7 @@ import {
   estimateRulingMotionCrossings,
   getPositionLords,
   PolarLatitudeError,
+  RulingMotionLimitError,
   RulingMotionLimits,
 } from '../src/engine/index.js';
 import type {
@@ -46,6 +47,7 @@ import type {
 import { AYANAMSA_MODES, meanAyanamsaKpAyanamsa } from '../src/engine/ayanamsa-defs.js';
 import type { AyanamsaMode } from '../src/engine/types.js';
 import { utcOffsetChangesBetween, utcOffsetSecondsAt } from '../src/core/utc-offset.js';
+import app from '../src/index.js';
 import { handleRulingPlanetsRequest, parseRulingMotionInstant } from '../src/core/ruling-motion-request.js';
 
 const LEVELS: RulingMotionLevel[] = ['sign', 'star', 'sub', 'sub_sub'];
@@ -564,6 +566,32 @@ describe('limits and options', () => {
     const month = calculateRulingMotionChanges({ startMs: start, endMs: start + 31 * 86400e3, levels: ['sign'], bodies: ['moon'] }, KL, opts('kp_new'));
     expect(changesIn(month, 'moon').length).toBeGreaterThanOrEqual(12);
   });
+
+  it('a run that the estimate lets in but that finds more than 2000 rows is a RulingMotionLimitError (422 from the route)', async () => {
+    // Moon at sub_sub for 24.5 days from 2026-12-07 (Kuala Lumpur, kp_new): estimate 1991 (under the cap), measured 2015 rows
+    // (the Moon is faster than its 13.2 deg/day mean in this window); found by a scan of 24.3 to 24.7 days.
+    const s0 = T('2026-12-07T00:00:00Z');
+    expect(estimateRulingMotionCrossings(24.5, ['moon'], ['sub_sub'])).toBe(1991);
+    expect(() => calculateRulingMotionChanges({ startMs: s0, endMs: s0 + 24.5 * 86400e3, levels: ['sub_sub'], bodies: ['moon'] }, KL, opts('kp_new'))).toThrow(RulingMotionLimitError);
+    const res = await app.request('/api/ruling-planets/motion', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        ayanamsa: 'kp_new',
+        latitude: 3.139,
+        longitude: 101.6869,
+        utcOffsetHours: 8,
+        mode: 'changes',
+        start: '2026-12-07T08:00:00+08:00',
+        end: '2026-12-31T20:00:00+08:00', // = s0 + 24.5 days
+        levels: ['sub_sub'],
+        bodies: ['moon'],
+      }),
+    });
+    expect(res.status).toBe(422);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(((await res.json()) as { error: string }).error).toMatch(/most allowed is 2000/);
+  }, 60_000);
 
   it('the estimate counts boundaries of the finest level only, per tracked body', () => {
     const dayLords = 2; // ceil(1 day) + 1 sunrises
