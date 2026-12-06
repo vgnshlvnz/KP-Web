@@ -21,14 +21,23 @@
  *     (`eclipsesearch.cpp:11-27`). astronomy-engine has no Hybrid kind: it reports the kind at the
  *     instant of greatest eclipse (2023-04-20 comes out `total`). Hybrid is therefore NOT
  *     distinguished here (owner question Q3: the astronomy-engine kind is the label).
- *  3. Range. The range is whole UTC calendar days, start and end both included: the half-open
- *     instant range `[startDate 00:00:00Z, endDate + 1 day 00:00:00Z)`.
+ *  3. Range. `startDate` and `endDate` are LOCAL civil dates at the fixed `utcOffsetHours`, both
+ *     included, as in KP-Qt (`livedata.cpp:1666-1668, 205-209`: start of `startDate` to the end of
+ *     `endDate` in the chosen zone). The instant range is the half-open
+ *     `[startDate 00:00 local, endDate + 1 day 00:00 local)`, echoed as `range.startUtc` and
+ *     `range.endExclusiveUtc`. Offset 0 is a UTC calendar-day range.
  *  4. Output adds `obscuration`, the greatest-eclipse latitude/longitude (total and annular only),
  *     and, when asked, the sidereal Sun and Moon at the peak.
+ *  5. Kinds. Non-central umbral eclipses (NASA types A+/-, T+/-) are reported as `partial` because
+ *     astronomy-engine does so; borderline lunar events follow astronomy-engine's shadow convention;
+ *     Hybrid is reported as the astronomy-engine kind at greatest eclipse. No classifier is added
+ *     here (see issue #150).
+ *  6. Time. astronomy-engine extrapolates delta-T beyond about 2030, so UTC instants far in the
+ *     future carry that uncertainty. Accuracy outside 1901-2100 is not pinned by tests.
  *
  * Caps (this module owns them; `conventions.ts` is not touched):
  *  - `ECLIPSE_MAX_RANGE_YEARS` calendar years: the range end must not be later than the start date
- *    plus 25 calendar years. 2000-01-01..2024-12-31 is accepted, 2000-01-01..2025-01-01 is not.
+ *    plus 25 calendar years (counted on the local dates). 2000-01-01..2024-12-31 is accepted, 2000-01-01..2025-01-01 is not.
  *  - `ECLIPSE_MAX_ITERATIONS` calls of a search per kind. Reaching it throws; the list is never cut short.
  *  - `SUPPORTED_YEAR_MIN`..`SUPPORTED_YEAR_MAX`: the calendar years the engine is used for. astronomy-engine
  *    states no accuracy bound of its own; 1800..2200 is the span of the work package and is a claim, not a
@@ -84,9 +93,9 @@ export interface EclipseEvent {
 }
 
 export interface EclipseSearchOptions {
-  /** First UTC calendar day, `YYYY-MM-DD`. */
+  /** First local civil day at `utcOffsetHours`, `YYYY-MM-DD`. */
   startDate: string;
-  /** Last UTC calendar day (included), `YYYY-MM-DD`. */
+  /** Last local civil day (included) at `utcOffsetHours`, `YYYY-MM-DD`. */
   endDate: string;
   /** Hours east of Greenwich for `peakLocal`: finite, -14..14. Required: no silent UTC. */
   utcOffsetHours: number;
@@ -99,7 +108,7 @@ export interface EclipseSearchOptions {
 }
 
 export interface EclipseSearchResult {
-  range: { startDate: string; endDate: string; startUtc: string; endExclusiveUtc: string };
+  range: { startDate: string; endDate: string; utcOffsetHours: number; startUtc: string; endExclusiveUtc: string };
   utcOffsetHours: number;
   count: number;
   eclipses: EclipseEvent[];
@@ -207,18 +216,22 @@ function validateOffset(utcOffsetHours: unknown): number {
  * @throws RangeError for a bad range, offset, kinds list, or a missing/unknown ayanamsa with `includePositions`.
  */
 export function searchEclipses(options: EclipseSearchOptions): EclipseSearchResult {
-  const startMs = parseUtcCalendarDay('startDate', options.startDate);
-  const endDayMs = parseUtcCalendarDay('endDate', options.endDate);
-  if (endDayMs < startMs) {
+  const utcOffsetHours = validateOffset(options.utcOffsetHours);
+  const offsetMs = Math.round(utcOffsetHours * 3_600_000);
+  // The dates are local civil days: midnight local is `offsetMs` earlier than the same clock reading in UTC.
+  const startLocalMs = parseUtcCalendarDay('startDate', options.startDate);
+  const endDayLocalMs = parseUtcCalendarDay('endDate', options.endDate);
+  if (endDayLocalMs < startLocalMs) {
     throw new RangeError(`"endDate" (${options.endDate}) is before "startDate" (${options.startDate}).`);
   }
-  const endExclusiveMs = endDayMs + MS_PER_DAY;
-  if (endExclusiveMs > addCalendarYears(startMs, ECLIPSE_MAX_RANGE_YEARS)) {
+  const endExclusiveLocalMs = endDayLocalMs + MS_PER_DAY;
+  if (endExclusiveLocalMs > addCalendarYears(startLocalMs, ECLIPSE_MAX_RANGE_YEARS)) {
     throw new RangeError(
       `The range is longer than ${ECLIPSE_MAX_RANGE_YEARS} years (${options.startDate} to ${options.endDate}).`
     );
   }
-  const utcOffsetHours = validateOffset(options.utcOffsetHours);
+  const startMs = startLocalMs - offsetMs;
+  const endExclusiveMs = endExclusiveLocalMs - offsetMs;
 
   const kinds = options.kinds ?? (['solar', 'lunar'] as const);
   if (!Array.isArray(kinds) || kinds.length === 0) {
@@ -301,7 +314,7 @@ export function searchEclipses(options: EclipseSearchOptions): EclipseSearchResu
   if (includePositions) {
     const ayanamsa = options.ayanamsa as AyanamsaMode;
     for (const { ms, event } of events) {
-      // TODO(open): KP Straight Line and KP Ayanamsa read a civil date. The local date at the fixed
+      // KP Straight Line and KP Ayanamsa read a civil date. The local date at the fixed
       // offset is passed, as the chart routes do for a birth; other modes ignore it.
       const local = new Date(Math.round((ms + utcOffsetHours * 3_600_000) / 1000) * 1000);
       const result = calculateEphemeris(new Date(ms), {
@@ -329,6 +342,7 @@ export function searchEclipses(options: EclipseSearchOptions): EclipseSearchResu
     range: {
       startDate: options.startDate,
       endDate: options.endDate,
+      utcOffsetHours,
       startUtc: new Date(startMs).toISOString(),
       endExclusiveUtc: new Date(endExclusiveMs).toISOString(),
     },

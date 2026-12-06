@@ -15,6 +15,8 @@
  *   POST /api/calculate        natal chart, `calculateChart`, bare result
  *   POST /api/horary           horary chart, `calculateHoraryChart`, bare result
  *   POST /api/match            KP Dasavidha Porutham, `calculateMatch`, bare result (rules 1,3,4,6,7,8,10 only)
+ *   POST /api/retrograde       retrograde windows of Mercury..Saturn, exact stations (UTC calendar days)
+ *   POST /api/eclipses         solar and lunar eclipses in a range of local civil days at `utcOffsetHours`
  *
  * `public/index.html` asks `POST /api/calculate` for the nine sidereal longitudes, then posts those
  * `{ name, longitude }` rows to `POST /api/chart/calculate` and reads `data`: `julianDateUT`,
@@ -673,8 +675,8 @@ app.post('/api/retrograde', async (c) => {
 });
 
 /**
- * `POST /api/eclipses` (signed-in, `retro-eclipse`, #146): solar and lunar eclipses in `[startDate, endDate]` (UTC
- * calendar days, at most `ECLIPSE_MAX_RANGE_YEARS` years). `utcOffsetHours` is required (fixed offset for
+ * `POST /api/eclipses` (signed-in, `retro-eclipse`, #146): solar and lunar eclipses in `[startDate, endDate]` (local
+ * civil days at `utcOffsetHours`, at most `ECLIPSE_MAX_RANGE_YEARS` years). `utcOffsetHours` is required (fixed offset for
  * `peakLocal`, no silent UTC). `ayanamsa` is required if and only if `includePositions` is true; a given
  * `ayanamsa` is validated even when it is not needed.
  */

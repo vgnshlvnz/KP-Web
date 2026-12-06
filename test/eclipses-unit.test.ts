@@ -64,6 +64,19 @@ describe('searchEclipses input checks', () => {
     expect(() => searchEclipses({ ...base, kinds: [] })).toThrow(RangeError);
     expect(() => searchEclipses({ ...base, kinds: ['solar', 'both' as never] })).toThrow(RangeError);
   });
+  it('reads the dates as local civil days at the offset (KP-Qt livedata.cpp:1666-1668)', () => {
+    // Source: 2025-09-21 19:41 UT is 2025-09-22 03:41 at UTC+8 (KP-Qt selftest.cpp:333-336).
+    const at = (d: string, off: number) =>
+      searchEclipses({ startDate: d, endDate: d, utcOffsetHours: off, kinds: ['solar'] });
+    expect(at('2025-09-22', 8).count).toBe(1);
+    expect(at('2025-09-21', 8).count).toBe(0);
+    expect(at('2025-09-21', 0).count).toBe(1);
+    expect(at('2025-09-22', 0).count).toBe(0);
+    const r = at('2025-09-22', 8).range;
+    expect(r.startUtc).toBe('2025-09-21T16:00:00.000Z');
+    expect(r.endExclusiveUtc).toBe('2025-09-22T16:00:00.000Z');
+    expect(r.utcOffsetHours).toBe(8);
+  });
   it('includes both ends of the range (the day itself, 2026-08-12 total solar eclipse)', () => {
     // Source: the date of the eclipse is KP-Qt selftest.cpp:291-300 (2026-08-12 17:45:36 UT).
     const r = searchEclipses({ startDate: '2026-08-12', endDate: '2026-08-12', utcOffsetHours: 0, kinds: ['solar'] });
