@@ -34,6 +34,7 @@ import {
   exactStack,
   expectedStackChanges,
   exactUnits,
+  UNITS_PER_DEGREE,
   boundariesAtOrBelow as boundariesAtOrBelowCount,
   stackBoundaries,
   stackOfUnits,
@@ -638,6 +639,8 @@ describe('Transition Information edge cases', () => {
     const mode: AyanamsaMode = 'kp_straight_line_adjusted';
     const base = await transition(mode, 'Moon', WINDOW, 900);
     const root = toMs(base.rows[5].utc);
+    // NOTE: relies on the route accepting a fractional `utcOffsetHours` (it is a float field). If that validation is ever
+    // tightened to whole minutes this test must move to another way of landing on a root; that is not an engine regression.
     // The seconds field is a whole number, so put the start ON the root with the UTC offset: the same local clock second
     // as the root's, and an offset (a fraction of an hour) that makes that clock read exactly the root instant.
     const d = new Date(root + KL.utcOffsetHours * 3_600_000);
@@ -729,7 +732,7 @@ describe('Transition Information edge cases', () => {
       const u = Number(exactUnits(lon));
       const idx = boundariesAtOrBelowCount(bounds, u);
       const gapUnits = wasForward ? u - bounds[idx - 1] : bounds[idx % bounds.length] - u; // came from below (max) or above (min)
-      const gapDeg = gapUnits / LORD_GRID_PER_DEG;
+      const gapDeg = gapUnits / Number(UNITS_PER_DEGREE);
       // the body must get past that boundary within 12 h of the turn on both sides (the turn is a parabola in time)
       const reach = Math.min(
         Math.abs(wrap180(bodyLongitudeAt(s.ms - 12 * 3_600_000, s.body, mode, civilOfMs()) - lon)),
@@ -757,7 +760,6 @@ describe('Transition Information edge cases', () => {
         expect(toMs(r.rows[i].utc) - toMs(r.rows[i - 1].utc), `${label}: rows closer than 3 sampling steps`).toBeGreaterThan(30_000);
       }
       compareDense(r, dense, 6, label);
-      console.info('station', label, 'rows', r.rows.length);
     }
   }, 120_000);
 

@@ -26,7 +26,8 @@ import app from '../src/index.js';
 import { calculateChart } from '../src/engine/index.js';
 import { AYANAMSA_MODES } from '../src/engine/ayanamsa-defs.js';
 import type { AyanamsaMode } from '../src/engine/types.js';
-import { ascendantAt, wrap180, type CivilDate } from './fixtures/transit-oracle.js';
+import { ascendantAt, wrap180, type BodyName, type CivilDate } from './fixtures/transit-oracle.js';
+import { ascendantStateAt, planetSiderealLongitudeAt } from '../src/engine/body-longitude.js';
 
 // ---------------------------------------------------------------------------------------------------------
 // API helper
@@ -272,6 +273,63 @@ describe('the independent ascendant oracle equals calculateChart cusp 1 (guards 
         const frozenDiff = Math.abs(wrap180(ascendantAt(utc, KL.latitude, KL.longitude, mode, frozen) - cusp));
         if (mode === 'kp_ayanamsa') expect(frozenDiff).toBeLessThan(4e-5);
         else expect(frozenDiff, `${mode} frozen`).toBeLessThan(1e-9);
+      }
+    }
+  });
+});
+
+describe('the work package evaluator (body-longitude.ts) equals calculateChart to 1e-9 degrees', () => {
+  const places: Array<Place & { name: string }> = [
+    { name: 'KL', ...KL },
+    { name: 'Delhi', latitude: 28.6, longitude: 77.2, utcOffsetHours: 5.5 },
+    { name: 'Sydney', latitude: -33.9, longitude: 151.2, utcOffsetHours: 10 },
+    { name: '66.5 N', latitude: 66.5, longitude: 25, utcOffsetHours: 2 },
+    { name: 'Tromso (polar, Porphyry cusp 1 = ascendant)', latitude: 69.6, longitude: 18.9, utcOffsetHours: 1 },
+  ];
+  it('ascendant = cusp 1 and every planet = the chart planet, 12 ayanamsas x 5 places x 3 instants, with the civil date the chart uses', () => {
+    let worstAsc = 0;
+    let worstPlanet = 0;
+    for (const mode of AYANAMSA_MODES) {
+      for (const p of places) {
+        for (const [h, m, sec] of [[0, 7, 29.155], [13, 7, 41], [23, 59, 59.5]] as const) {
+          const second = sec;
+          const chart = calculateChart(
+            { year: 2026, month: 11, day: 21, hour: h, minute: m, second, ...p },
+            { ayanamsa: mode, ...CHART_OPTIONS }
+          );
+          const ms = Math.round(Date.UTC(2026, 10, 21, h, m, 0) + second * 1000 - p.utcOffsetHours * 3_600_000);
+          const civilDate: CivilDate = { year: 2026, month: 11, day: 21, hour: h, minute: m, second };
+          const asc = ascendantStateAt(ms, p, { ayanamsa: mode, civilDate }).siderealAscendantDeg;
+          worstAsc = Math.max(worstAsc, Math.abs(wrap180(asc - chart.cusps[0].longitude)));
+          for (const planet of chart.planets) {
+            const lon = planetSiderealLongitudeAt(planet.name as BodyName, ms, { ayanamsa: mode, civilDate });
+            worstPlanet = Math.max(worstPlanet, Math.abs(wrap180(lon - planet.longitude)));
+          }
+        }
+      }
+    }
+    expect(worstAsc).toBeLessThan(1e-9);
+    expect(worstPlanet).toBeLessThan(1e-9);
+  });
+
+  it('with the civil date frozen at local midnight: exact for ten modes and KP Straight Line, within 4e-5 deg for KP Ayanamsa', () => {
+    // The frozen date is KP-Qt's `setKpDate` rule (issue #148 Q7: not an owner decision, flagged). KP Straight Line only
+    // uses the civil YEAR, so freezing changes nothing within a day; KP Ayanamsa uses the fractional year and moves
+    // 50.24"/365.25 d = 3.8e-5 deg per day.
+    const frozen: CivilDate = { year: 2026, month: 11, day: 21, hour: 0, minute: 0, second: 0 };
+    for (const mode of AYANAMSA_MODES) {
+      const bound = mode === 'kp_ayanamsa' ? 4e-5 : 1e-9;
+      const p = KL;
+      const chart = calculateChart(
+        { year: 2026, month: 11, day: 21, hour: 21, minute: 30, second: 0, ...p },
+        { ayanamsa: mode, ...CHART_OPTIONS }
+      );
+      const ms = Date.UTC(2026, 10, 21, 21, 30, 0) - p.utcOffsetHours * 3_600_000;
+      const asc = ascendantStateAt(ms, p, { ayanamsa: mode, civilDate: frozen }).siderealAscendantDeg;
+      expect(Math.abs(wrap180(asc - chart.cusps[0].longitude)), `${mode} ascendant`).toBeLessThan(bound);
+      for (const planet of chart.planets) {
+        const lon = planetSiderealLongitudeAt(planet.name as BodyName, ms, { ayanamsa: mode, civilDate: frozen });
+        expect(Math.abs(wrap180(lon - planet.longitude)), `${mode} ${planet.name}`).toBeLessThan(bound);
       }
     }
   });
