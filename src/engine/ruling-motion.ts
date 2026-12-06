@@ -192,7 +192,7 @@ export interface RulingMotionRow extends RulingMotionState {
 }
 
 export interface RulingMotionWarning {
-  code: 'no_sunrise' | 'ayanamsa_step' | 'lagna_not_tracked';
+  code: 'no_sunrise' | 'ayanamsa_step' | 'lagna_not_tracked' | 'lagna_unavailable_polar';
   message: string;
 }
 
@@ -773,10 +773,20 @@ function normalizeBodies(bodies: readonly RulingMotionBody[] | undefined): Rulin
   return BODY_ORDER.filter((b) => given.includes(b));
 }
 
+/**
+ * The same wording on the "now" and the motion responses: the ruling list is provisional (#23, #24). Not a request
+ * field; the set comes from `ENGINE_CONFIG`.
+ */
+export const RulingMotionProvisionalListNote =
+  'The ruling-planet list follows the interim rulingPlanetSet from ENGINE_CONFIG (echoed in config) and is not the ' +
+  "owner's decision (#23, #24).";
+
 const NOTE =
   'Raw lord changes (changed) are factual and independent of the ruling-planet set (#24); rulingPlanetsList is ' +
   'derived from them. KP-Qt tracks the Lagna only; the Moon and the day lord are reported as well. A change at ' +
-  'instant c means the new lord holds from c (inclusive) until the next change.';
+  'instant c means the new lord holds from c (inclusive) until the next change. Inside the polar circle only the ' +
+  'Moon can be tracked: the Lagna and rulingPlanetsList are then null (warning lagna_unavailable_polar). ' +
+  RulingMotionProvisionalListNote;
 
 // ---------------------------------------------------------------------------
 // steps mode
@@ -916,10 +926,19 @@ export function calculateRulingMotionChanges(
     });
   }
   if (!trackLagna) {
-    warnings.push({
-      code: 'lagna_not_tracked',
-      message: 'The Lagna is not in "bodies": its lords on a row are a sample at that instant, not tracked between rows.',
-    });
+    if (lagnaAvailable) {
+      warnings.push({
+        code: 'lagna_not_tracked',
+        message: 'The Lagna is not in "bodies": its lords on a row are a sample at that instant, not tracked between rows.',
+      });
+    } else {
+      warnings.push({
+        code: 'lagna_unavailable_polar',
+        message:
+          'The latitude is inside the polar circle, where the Lagna is not tracked and is not shown: "lagna" and ' +
+          '"rulingPlanetsList" are null on every row. Only the Moon and the day lord are reported.',
+      });
+    }
   }
   events.push(...dayLordEvents(place, startMs, endMs));
   events.sort((a, b) => a.ms - b.ms);

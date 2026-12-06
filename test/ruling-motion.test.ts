@@ -292,6 +292,37 @@ describe('half-open [change, next), additivity and steps against the changes tim
     }
   });
 
+  it('#152: the Lagna sign change at 270 degrees (Jupiter to Saturn) is at 03:45:20.027 +08:00 whatever other levels are requested', () => {
+    // Source: KP-Qt @443649f tests/kp-golden/rulingref.json (pyswisseph, SIDM_KRISHNAMURTI): 03:45 asc 269.920100 Jupiter,
+    // 03:46 asc 270.159537 Saturn; the instant is the issue's measured value. The Rahu sub 269.22 to 271.22 straddles the
+    // sign edge, so a walk that bisected only the finest level's segment end reported 03:45:46.477, 03:50:25.817 or 04:26:29.832.
+    const expectedMs = T('1992-03-10T19:45:20.027Z');
+    const from = T('1992-03-10T16:00:00Z'); // 1992-03-11T00:00+08:00
+    for (const levels of [['sign'], ['sign', 'star', 'sub'], ['sign', 'sub_sub'], LEVELS] as RulingMotionLevel[][]) {
+      const r = calculateRulingMotionChanges({ startMs: from, endMs: from + 5 * 3600e3, levels, bodies: ['lagna'] }, KL, opts('kp_old'));
+      const change = changesIn(r, 'lagna').find((c) => c.level === 'sign' && c.from === 'Jupiter' && c.to === 'Saturn');
+      expect(change, levels.join(',')).toBeDefined();
+      expect(Math.abs(change!.ms - expectedMs), levels.join(',')).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('level-subset invariance: a change found with one level is found at the same millisecond, from and to, in the four-level run (Lagna 0.3 d, Moon 20 d)', () => {
+    for (const [body, days] of [['lagna', 0.3], ['moon', 20]] as const) {
+      const a = T('1992-03-10T22:00:00Z');
+      const full = calculateRulingMotionChanges({ startMs: a, endMs: a + days * 86400e3, levels: LEVELS, bodies: [body] }, KL, opts('kp_new'));
+      const fullKeys = new Set(changesIn(full, body).map((c) => `${c.ms} ${c.level} ${c.from}>${c.to}`));
+      for (const level of LEVELS) {
+        const single = calculateRulingMotionChanges({ startMs: a, endMs: a + days * 86400e3, levels: [level], bodies: [body] }, KL, opts('kp_new'));
+        const found = changesIn(single, body);
+        expect(found.length, `${body} ${level}`).toBeGreaterThan(0);
+        for (const c of found) expect(fullKeys.has(`${c.ms} ${c.level} ${c.from}>${c.to}`), `${body} ${level} ${JSON.stringify(c)}`).toBe(true);
+        // and the other way: the full run holds no change at this level that the single-level run lacks
+        const singleKeys = new Set(found.map((c) => `${c.ms} ${c.level} ${c.from}>${c.to}`));
+        for (const k of fullKeys) if (k.split(' ')[1] === level) expect(singleKeys.has(k), `${body} ${level} ${k}`).toBe(true);
+      }
+    }
+  }, 60_000);
+
   it('additivity: [a,m] + [m,b] = [a,b], for an arbitrary m and for an m that is exactly a change instant', () => {
     const a = start;
     const b = start + 2 * 3600e3;
@@ -404,7 +435,9 @@ describe('day lord changes', () => {
     // Moon-only tracking at a polar latitude: no Lagna on the row, so no ruling list, and a warning says so.
     expect(row.lagna).toBeNull();
     expect(row.rulingPlanetsList).toBeNull();
-    expect(r.warnings.map((w) => w.code)).toContain('lagna_not_tracked');
+    expect(r.warnings.map((w) => w.code)).toContain('lagna_unavailable_polar');
+    expect(r.warnings.map((w) => w.code)).not.toContain('lagna_not_tracked'); // that one says the null Lagna is a sample
+    expect(r.note).toMatch(/not the owner's decision \(#23, #24\)/);
     // No later change: the sun does not rise again in the window.
     expect(days.filter((d) => d.ms > gap.ms)).toHaveLength(0);
   });
@@ -593,7 +626,7 @@ describe('limits and options', () => {
     expect(((await res.json()) as { error: string }).error).toMatch(/most allowed is 2000/);
   }, 60_000);
 
-  it('the estimate counts boundaries of the finest level only, per tracked body', () => {
+  it('the estimate counts distinct boundaries over the requested levels, per tracked body', () => {
     const dayLords = 2; // ceil(1 day) + 1 sunrises
     expect(estimateRulingMotionCrossings(1, ['moon'], ['sign'])).toBe(Math.ceil((13.2 * 12) / 360) + dayLords);
     expect(estimateRulingMotionCrossings(1, ['moon'], ['star', 'sub'])).toBe(estimateRulingMotionCrossings(1, ['moon'], ['sub'])); // stars refine into subs
@@ -639,6 +672,7 @@ describe('request parsing (src/core/ruling-motion-request.ts)', () => {
     expect(a.instantUtc).toBe('2026-12-07T01:30:00.000Z');
     expect(a.localTime).toBe('2026-12-07T09:30:00.000+08:00');
     expect(a.config).toEqual({ rulingPlanetSet: 'asc_star_sign_moon_star_sign_day_lord', nodeAgentRuleSet: 'none' });
+    expect(a.note).toMatch(/interim rulingPlanetSet from ENGINE_CONFIG .* not the owner's decision \(#23, #24\)/); // same wording as the motion note
     const b = handleRulingPlanetsRequest({ ...base, at: '2026-12-07T09:30:00+08:00', rulingPlanetSet: 'anything', nodeAgentRuleSet: 'anything' }, ctx);
     expect(b.instantSource).toBe('request');
     expect(b.config).toEqual(a.config);

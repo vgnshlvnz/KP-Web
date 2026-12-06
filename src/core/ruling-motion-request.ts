@@ -24,6 +24,7 @@ import {
   calculateRulingMotionSteps,
   calculateRulingPlanetsAt,
   RulingMotionLimits,
+  RulingMotionProvisionalListNote,
 } from '../engine/ruling-motion.js';
 import type {
   RulingMotionBody,
@@ -208,6 +209,7 @@ export function handleRulingPlanetsRequest(body: Body, ctx: RulingMotionRequestC
     moon: result.moon,
     rulingPlanets: result.rulingPlanets,
     warnings: result.warnings,
+    note: RulingMotionProvisionalListNote,
   };
 }
 
