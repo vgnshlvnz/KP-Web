@@ -46,6 +46,8 @@ export * from './ruling-planets.js';
 export * from './ruling-motion.js';
 export * from './horary.js';
 export * from './matching.js';
+export * from './lagna-transit.js';
+export * from './transition-info.js';
 export * from './panchang.js';
 
 /**

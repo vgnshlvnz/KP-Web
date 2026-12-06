@@ -15,6 +15,8 @@
  *   POST /api/calculate        natal chart, `calculateChart`, bare result
  *   POST /api/horary           horary chart, `calculateHoraryChart`, bare result
  *   POST /api/match            KP Dasavidha Porutham, `calculateMatch`, bare result (rules 1,3,4,6,7,8,10 only)
+ *   POST /api/lagna-transit    ascendant sign and star ingress times for one local day (`src/routes/transit.ts`)
+ *   POST /api/transition-info  lord-stack changes of one body over a window of at most 24 h (`src/routes/transit.ts`)
  *   POST /api/retrograde       retrograde windows of Mercury..Saturn, exact stations (UTC calendar days)
  *   POST /api/eclipses         solar and lunar eclipses in a range of local civil days at `utcOffsetHours`
  *   POST /api/panchang         panchang of one civil date: sunrise, sunset, tithi, nakshatra, yoga, karana, bare result
@@ -82,6 +84,7 @@ import { getLocation, listLocationsByCountry, PRE_IANA_RELIABLE_YEAR } from './c
 import { AmbiguousLocalTimeError, computeTimezoneOffset, NonexistentLocalTimeError } from './core/timezone.js';
 import { LOCATIONS } from './data/locations.js';
 import { buildReferenceData } from './core/reference.js';
+import { createTransitRoutes } from './routes/transit.js';
 import { handleRulingMotionRequest, handleRulingPlanetsRequest } from './core/ruling-motion-request.js';
 
 // ---------------------------------------------------------------------------
@@ -372,6 +375,8 @@ app.get('/api/health', (c) => {
       'POST /api/eclipses',
       'POST /api/panchang',
       'POST /api/dasha/locate',
+      'POST /api/lagna-transit',
+      'POST /api/transition-info',
     ],
   });
 });
@@ -914,5 +919,9 @@ app.post('/api/dasha/locate', async (c) => {
     warnings: located.warnings,
   });
 });
+
+// Lagna Transit and Transition Information (#148): the request helpers are injected so `src/routes/transit.ts`
+// reads a request exactly as `/api/calculate` does; input errors are RangeError / BadRequestError, answered 400 above.
+app.route('/api', createTransitRoutes({ readJsonBody, requireAyanamsa, parseDateTimeLocation, BadRequestError }));
 
 export default app;
