@@ -82,38 +82,41 @@ function lordsAt(lonIn: number): [string, string, string, string] {
   return [SIGN_LORDS[Math.floor(lon / 30)], VIM[star % 9][0], sub.lord, ss.lord];
 }
 
-/** Sorted edges (degrees) at which the lord of level L can change: the union of the boundaries of levels 0..L. */
-const EDGES: number[][] = (() => {
-  const per: number[][] = [[], [], [], []];
-  for (let s = 0; s < 12; s++) per[0].push(s * 30);
+function uniqueSorted(xs: number[]): number[] {
+  const sorted = [...xs].sort((a, b) => a - b);
+  const out: number[] = [];
+  for (const e of sorted) if (out.length === 0 || e - out[out.length - 1] > 1e-9) out.push(e);
+  return out;
+}
+
+/**
+ * Edges (degrees) where the lord of level L can change: a sign edge, a star edge, a sub start (a star edge is one) and a sub-sub start
+ * (a sub edge is one). A sign edge in the middle of a sub does not change the sub lord, so it is not a sub edge here; this is also
+ * the convention of the fixture's `edges_arcsec` (checked below).
+ */
+const LORD_EDGES: number[][] = (() => {
+  const sign: number[] = [];
+  const star: number[] = [];
+  const sub: number[] = [];
+  const subSub: number[] = [];
+  for (let s = 0; s < 12; s++) sign.push(s * 30);
   for (let i = 0; i < 27; i++) {
-    per[1].push(i * NAK);
-    for (const sub of nineParts(i % 9, i * NAK, NAK)) {
-      per[2].push(sub.start);
-      for (const ss of nineParts(sub.index, sub.start, sub.width)) per[3].push(ss.start);
+    star.push(i * NAK);
+    for (const p of nineParts(i % 9, i * NAK, NAK)) {
+      sub.push(p.start);
+      for (const q of nineParts(p.index, p.start, p.width)) subSub.push(q.start);
     }
   }
-  const out: number[][] = [];
-  let acc: number[] = [];
-  for (let l = 0; l < 4; l++) {
-    acc = [...acc, ...per[l]].sort((a, b) => a - b);
-    const dedup: number[] = [];
-    for (const e of acc) if (dedup.length === 0 || e - dedup[dedup.length - 1] > 1e-9) dedup.push(e);
-    out.push(dedup);
-  }
-  return out;
+  return [uniqueSorted(sign), uniqueSorted(star), uniqueSorted(sub), uniqueSorted(subSub)];
 })();
 
 /** Arcsec from `lon` forward to the next edge of level L, and back to the previous one. */
 function edgeDistances(l: Level, lonIn: number): { forward: number; backward: number; forwardEdge: number; backwardEdge: number } {
   const lon = ((lonIn % 360) + 360) % 360;
-  const e = EDGES[levelIndex(l)];
-  let fwd = e.find((x) => x > lon + 1e-12);
-  let fwdEdge = fwd ?? e[0] + 360;
-  const back = lastWhere(e, (x) => x <= lon + 1e-12);
-  const backEdge = back ?? e[e.length - 1] - 360;
-  fwd = fwdEdge;
-  return { forward: (fwd - lon) * 3600, backward: (lon - backEdge) * 3600, forwardEdge: fwdEdge, backwardEdge: backEdge };
+  const e = LORD_EDGES[levelIndex(l)];
+  const fwdEdge = e.find((x) => x > lon + 1e-12) ?? e[0] + 360;
+  const backEdge = lastWhere(e, (x) => x <= lon + 1e-12) ?? e[e.length - 1] - 360;
+  return { forward: (fwdEdge - lon) * 3600, backward: (lon - backEdge) * 3600, forwardEdge: fwdEdge, backwardEdge: backEdge };
 }
 const nearestEdgeArcsec = (l: Level, lon: number): number => {
   const d = edgeDistances(l, lon);
@@ -150,6 +153,8 @@ function jdToMs(jd: number): number {
   if (Math.abs(exact - rounded) > 20) throw new Error(`jd_ut ${jd} is not on a whole second`);
   return rounded;
 }
+/** A sunrise JD is not on a whole second: to the millisecond (a double JD has about 0.04 ms resolution). */
+const jdToMsExact = (jd: number): number => Math.round((jd - 2440587.5) * 86400000);
 
 async function nowAt(ayanamsa: string, place: Place, atMs: number): Promise<NowResponse> {
   const r = await post('/api/ruling-planets', { ayanamsa, ...place, at: iso(atMs) });
@@ -253,7 +258,7 @@ function sunriseFromDayLordFixture(fx: typeof klSweep): number {
   });
   if (hits.length === 0) throw new Error('no daylordref sunrise for the sweep');
   expect(new Set(hits.map((h) => Math.round(h * 86400))).size, 'one disc-centre sunrise in the sweep').toBe(1);
-  return jdToMs(hits[0]);
+  return jdToMsExact(hits[0]);
 }
 
 const SWEEPS: SweepConfig[] = [
@@ -288,9 +293,8 @@ describe.each(SWEEPS)('minute sweep: $name', (cfg) => {
 
   it('steps rows: longitude within the measured tolerance, every lord equal unless the fixture longitude is within that tolerance of the level edge, day lord by sunrise side', async () => {
     const rows = new Map<number, MotionRow>();
-    for (const k of [0, 1]) {
-      const a = 720 * k;
-      for (const r of await motionRows(cfg.ayanamsa, cfg.place, t[a], t[a + 720], { mode: 'steps', stepSeconds: 60 })) {
+    for (const [a, b] of [[0, 720], [720, n - 1]]) {
+      for (const r of await motionRows(cfg.ayanamsa, cfg.place, t[a], t[b], { mode: 'steps', stepSeconds: 60 })) {
         const idx = Math.round((Date.parse(r.instantUtc) - t[0]) / 60000);
         expect(Date.parse(r.instantUtc)).toBe(t[idx]);
         rows.set(idx, r);
@@ -336,9 +340,8 @@ describe.each(SWEEPS)('minute sweep: $name', (cfg) => {
       if (r.sunriseStatus !== 'ok' || r.dayLord !== code(fx.day_lord[i])) dayBad.push(`${fx.id[i]} ${r.dayLord} vs ${code(fx.day_lord[i])}`);
     }
     expect(dayBad).toEqual([]);
-    expect(skipped).toBeGreaterThanOrEqual(1); // minutes between the two sunrises
-    expect(skipped + asserted).toBe(n);
-    expect(skipped).toBeLessThanOrEqual(2);
+    // The one minute between the two sunrises (measured: KP-Web's is 53.6 s earlier at KL, 70.2 s at Sydney) is skipped.
+    expect({ asserted, skipped }).toEqual({ asserted: n - 1, skipped: 1 });
   }, 120000);
 
   it('changes mode: each fixture lord transition has a found change in its minute and every found change falls in a minute where the lord differs', async () => {
@@ -394,7 +397,13 @@ describe.each(SWEEPS)('minute sweep: $name', (cfg) => {
     const day = list.filter((c) => c.body === 'day_lord');
     expect(day).toHaveLength(1);
     const rows = await motionRows(cfg.ayanamsa, cfg.place, t[n - 1], t[n - 1] + 60000, { mode: 'steps', stepSeconds: 60 });
-    expect(day[0].t).toBe(Date.parse(rows[0].sunriseUtc!));
+    // Measured: the change instant (bisected on the day-lord classifier) and the sunriseUtc (SearchRiseSet searching backward)
+    // differ by up to 99 ms (astronomy-engine's rise/set root finder); pinned at 250 ms.
+    expect(Math.abs(day[0].t - Date.parse(rows[0].sunriseUtc!))).toBeLessThanOrEqual(250);
+    // On the classifier itself, the day lord flips at the change instant (half-open: the new lord at c, the old one 1 ms before).
+    const co = { latitude: cfg.place.latitude, longitude: cfg.place.longitude };
+    expect(calculateDayLord(new Date(day[0].t - 1), co).dayLord).toBe(CODE[fx.day_lord[0]]);
+    expect(calculateDayLord(new Date(day[0].t), co).dayLord).toBe(CODE[fx.day_lord[n - 1]]);
     expect(day[0].from).toBe(CODE[fx.day_lord[0]]);
     expect(day[0].to).toBe(CODE[fx.day_lord[n - 1]]);
   }, 60000);
@@ -566,7 +575,7 @@ describe('daylordref.json', () => {
       if (f.sunrise_jd_ut[i] === null) continue;
       const place: Place = { latitude: f.lat[i], longitude: f.lon[i], utcOffsetHours: f.tz_hours_as_in_fixture[i] };
       const T = jdToMs(f.jd_ut[i]);
-      const sFix = jdToMs(f.sunrise_jd_ut[i]!);
+      const sFix = jdToMsExact(f.sunrise_jd_ut[i]!);
       const now = await nowAt('kp_old', place, T);
       const around = await nowAt('kp_old', place, sFix + 6 * 3600000);
       const sKw = Date.parse(around.rulingPlanets.sunriseUtc!);
