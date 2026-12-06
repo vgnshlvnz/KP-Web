@@ -147,7 +147,7 @@ function nutationShiftDeg(time: Astronomy.AstroTime): number {
   return nutationAtTime(time).dPsi - Astronomy.e_tilt(time).dpsi / 3600.0;
 }
 
-function tropicalCoordinates(
+export function tropicalCoordinates(
   body: PlanetName,
   time: Astronomy.AstroTime
 ): TropicalCoordinates {
