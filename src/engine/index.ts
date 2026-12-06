@@ -40,6 +40,7 @@ export * from './chart-wheels.js';
 export * from './ephemeris.js';
 export * from './dasha.js';
 export * from './ruling-planets.js';
+export * from './ruling-motion.js';
 export * from './horary.js';
 export * from './matching.js';
 

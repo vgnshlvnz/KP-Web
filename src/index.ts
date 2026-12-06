@@ -57,6 +57,7 @@ import {
   MATCH_RULE4_ORB_DEG,
   MatchingDateOutOfRangeError,
   PolarLatitudeError,
+  RulingMotionLimitError,
   toJulianDate,
 } from './engine/index.js';
 import type {
@@ -73,6 +74,7 @@ import { getLocation, listLocationsByCountry, PRE_IANA_RELIABLE_YEAR } from './c
 import { AmbiguousLocalTimeError, computeTimezoneOffset, NonexistentLocalTimeError } from './core/timezone.js';
 import { LOCATIONS } from './data/locations.js';
 import { buildReferenceData } from './core/reference.js';
+import { handleRulingMotionRequest, handleRulingPlanetsRequest } from './core/ruling-motion-request.js';
 
 // ---------------------------------------------------------------------------
 // Engine configuration: the two decisions that are still open (#23, #24)
@@ -355,6 +357,8 @@ app.get('/api/health', (c) => {
       'POST /api/chart/calculate',
       'POST /api/calculate',
       'POST /api/horary',
+      'POST /api/ruling-planets',
+      'POST /api/ruling-planets/motion',
       'POST /api/match',
     ],
   });
@@ -553,6 +557,39 @@ app.post('/api/horary', async (c) => {
     engineOptions(ayanamsa)
   );
   return c.json(location ? { ...result, location } : result);
+});
+
+/**
+ * Ruling planets now, or at `at`: `calculateChart` for that instant, read for the Lagna, the Moon and
+ * `rulingPlanets` (`src/core/ruling-motion-request.ts`). Body: `ayanamsa` (required), the place (EITHER `locationId` OR
+ * `latitude` + `longitude` + `utcOffsetHours`), and `at` (ISO-8601 with an offset; without it the server clock is used
+ * and the response says `instantSource: "server_clock"`). `rulingPlanetSet` and `nodeAgentRuleSet` come from
+ * `ENGINE_CONFIG` (TODO(#23), TODO(#24)); they are echoed in `config` and are not request fields. `no-store`: the
+ * answer depends on the clock.
+ */
+app.post('/api/ruling-planets', async (c) => {
+  const body = await readJsonBody(c.req);
+  const ayanamsa = requireAyanamsa(body);
+  c.header('Cache-Control', 'no-store');
+  return c.json(handleRulingPlanetsRequest(body, { options: engineOptions(ayanamsa), now: () => new Date() }));
+});
+
+/**
+ * How the Lagna and Moon lords at sign, star, sub and sub-sub, and the day lord, change over a window: `start` and
+ * `end` (ISO-8601 with an offset), `mode` `"steps"` (`stepSeconds`) or `"changes"` (`levels`, `bodies`). 400 for bad
+ * input or a request over the caps; 422 for the Lagna at a polar latitude (`PolarLatitudeError`, as horary) or for
+ * more rows than the cap found during the walk.
+ */
+app.post('/api/ruling-planets/motion', async (c) => {
+  const body = await readJsonBody(c.req);
+  const ayanamsa = requireAyanamsa(body);
+  c.header('Cache-Control', 'no-store');
+  try {
+    return c.json(handleRulingMotionRequest(body, { options: engineOptions(ayanamsa), now: () => new Date() }));
+  } catch (err) {
+    if (err instanceof RulingMotionLimitError) return c.json(errorBody(c.req.path, err.message), 422);
+    throw err;
+  }
 });
 
 /** `body[key]` must be a plain JSON object (one of the two people in a matching request). */
