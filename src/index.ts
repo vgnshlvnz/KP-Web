@@ -8,6 +8,7 @@
  *   GET  /api/horary/table     the 1-249 table, `{ success, count, table }`      (UI contract, unchanged)
  *   GET  /api/horary-table     the 1-249 table, bare; `?number=` for one entry
  *   GET  /api/locations        countries with their places (the owner's locations.db), `{ count, countries }`
+ *   GET  /api/reference        the Reference page's five sections (nakshatras, dasa periods, planets, signs, house matters)
  *   GET  /api/chart/sample     sample inputs, each with a `locationId`
  *   POST /api/chart/cusps      Placidus cusps, `{ success, data }`                (UI contract, unchanged)
  *   POST /api/chart/calculate  cusps + planets + significators, `{ success, data }` (UI contract, unchanged)
@@ -71,6 +72,7 @@ import { validateAyanamsa } from './core/validation.js';
 import { getLocation, listLocationsByCountry, PRE_IANA_RELIABLE_YEAR } from './core/locations.js';
 import { AmbiguousLocalTimeError, computeTimezoneOffset, NonexistentLocalTimeError } from './core/timezone.js';
 import { LOCATIONS } from './data/locations.js';
+import { buildReferenceData } from './core/reference.js';
 
 // ---------------------------------------------------------------------------
 // Engine configuration: the two decisions that are still open (#23, #24)
@@ -438,6 +440,11 @@ app.post('/api/chart/calculate', async (c) => {
 /** Every row of the owner's locations.db, grouped by country: the page's Country then Place selects. */
 app.get('/api/locations', (c) => {
   return c.json({ count: LOCATIONS.length, countries: listLocationsByCountry() });
+});
+
+/** The Reference page's five sections (#137): fixed tables, the same for every request. */
+app.get('/api/reference', (c) => {
+  return c.json(buildReferenceData());
 });
 
 app.get('/api/horary/table', (c) => {
