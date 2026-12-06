@@ -10,7 +10,7 @@
  * Behaviour specified by KP-Qt (@443649f, reimplemented here, no code copied):
  * - Four levels, 9 / 81 / 729 / 6561 windows, each parent split in the proportions years/120 starting
  *   with the parent's own lord, lords in Vimshottari order: `src/livedata/livedata.cpp` `buildVim`
- *   lines 500-537 (struct `Vim`, lines 487-498; the sub-division lambda at lines 520-535).
+ *   lines 500-537 (struct `Vim`, lines 492-498; the sub-division lambda at lines 520-535).
  * - The sequence starts BEFORE birth: the first dasha is the star lord's whole dasha, and its start is
  *   birth minus the part of it the Moon has already used: `livedata.cpp:507-511`
  *   (`t = birthJd - years * fractionOfStarElapsed * daysPerYear`).
@@ -19,7 +19,7 @@
  *   `idxAt` (`livedata.cpp:552-556`, "fall back to the last window") is NOT used by Locate Dasa and is not
  *   reproduced.
  * - Locate Dasa: the four lords at a date, and "no period" outside the 120-year sequence:
- *   `locateDasa`, `livedata.cpp:4487-4531` (no-period return at 4522-4523).
+ *   `locateDasa`, `livedata.cpp:4487-4531` (no-period return at 4526-4527).
  * - The target time defaults to 00:00 local: `src/dialogs/smalldialogs.cpp:466` passes `0.0` as `hourLocal`.
  *   (That default is applied by the API route, not here.)
  * - 9 + 81 + 729 + 6561 windows: `docs/reference-dasa-tab.md`.
@@ -317,7 +317,7 @@ function descend(o: Origin, unit: number): Record<DashaLevel, DashaWindow> {
  *
  * - Windows are `[start, end)`: an instant exactly on a boundary is in the later window.
  * - Outside the 120-year sequence the answer is `status` 'before_sequence' / 'after_sequence' with no
- *   lords (KP-Qt "no period", `livedata.cpp:4522`); it is not an error.
+ *   lords (KP-Qt "no period", `livedata.cpp:4526-4527`); it is not an error.
  * - A target before `birthUtc` but inside the sequence is answered from the virtual start (KP-Qt),
  *   with `beforeBirth: true`.
  * - `warnings` holds `near_period_boundary` when the target is closer to a window boundary than the
@@ -397,9 +397,9 @@ function nearBoundaryWarning(
           distanceMs,
           thresholdMs,
           message:
-            `The target is within ${NEAR_BOUNDARY_THRESHOLD_ARCSEC} arcsec of Moon motion ` +
-            `(${(thresholdMs / 86_400_000).toFixed(2)} days) of the ${boundary} of the running ${level}; ` +
-            `a small error in the Moon's longitude could change the ${level} lord and every level below it.`,
+            `The target is within ${(thresholdMs / 86_400_000).toFixed(2)} days of the ${boundary} of the running ${level}. ` +
+            `If the Moon's longitude is off by up to ${NEAR_BOUNDARY_THRESHOLD_ARCSEC} arcsec, the ${level} lord ` +
+            `(and every level below it) could be the neighbouring one.`,
         },
       ];
     }

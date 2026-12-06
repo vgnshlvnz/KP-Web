@@ -401,8 +401,8 @@ describe('engine tree against the oracle: counts, order, lengths, instants (exac
       const o = oracleBirth(c.moon);
       expect(t.startLord).toBe(c.dasha);
       const exact = Number(o.elapsedNum) / Number(o.elapsedDen);
-      // |engine - exact| <= half of 1/8 ms of rounding, i.e. 0.5/146097 unit, plus the same double slack: 1e-5 unit is generous
-      expect(Math.abs(t.elapsedAtBirthUnits - exact)).toBeLessThan(1e-5);
+      // |engine - exact| <= half of 1/8 ms of rounding = 0.5/146097 = 3.42e-6 unit; pinned at 4e-6 (3.42e-6 plus double slack)
+      expect(Math.abs(t.elapsedAtBirthUnits - exact)).toBeLessThan(4e-6);
       const balanceYears = (Number(YEARS[c.dasha] * UNITS_PER_YEAR) - t.elapsedAtBirthUnits) / Number(UNITS_PER_YEAR);
       // Appendix A.7 balances are quoted to 1e-6 years (dasha.test.ts TOL_YEARS)
       expect(Math.abs(balanceYears - c.balanceYears), c.id).toBeLessThan(1e-6);

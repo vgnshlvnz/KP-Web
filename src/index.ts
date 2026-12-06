@@ -51,6 +51,7 @@ import {
   calculateKPChart,
   calculateMatch,
   calculateNutation,
+  civilToUtc,
   formatDms,
   getHorary249Table,
   getHoraryEntry,
@@ -622,23 +623,6 @@ function parseCheckingDate(
 /** How the target instant's UTC offset was found, echoed back in `target.offsetSource`. */
 type TargetOffsetSource = 'birth_location_at_target_time' | 'request';
 
-/** Civil date and time in a zone with a known UTC offset, as epoch milliseconds (exact; rounded to 1 ms). */
-function civilToUtcMs(
-  year: number,
-  month: number,
-  day: number,
-  hour: number,
-  minute: number,
-  second: number,
-  utcOffsetHours: number
-): number {
-  const dayStart = new Date(0);
-  dayStart.setUTCFullYear(year, month - 1, day);
-  dayStart.setUTCHours(0, 0, 0, 0);
-  const localMs = ((hour * 60 + minute) * 60 + second) * 1000;
-  return Math.round(dayStart.getTime() + localMs - utcOffsetHours * 3_600_000);
-}
-
 /**
  * The target instant of `POST /api/dasha/locate`: `target: { year, month, day, hour?, minute?, second?, utcOffsetHours?,
  * ambiguousTime? }`. The date is required; the time defaults to 00:00:00 local (KP-Qt `smalldialogs.cpp:466`).
@@ -721,7 +705,7 @@ function parseTargetInstant(
     second,
     utcOffsetHours,
     offsetSource,
-    utcMs: civilToUtcMs(year, month, day, hour, minute, second, utcOffsetHours),
+    utcMs: civilToUtc(year, month, day, hour, minute, second, utcOffsetHours).getTime(),
   };
 }
 
@@ -772,7 +756,7 @@ app.post('/api/dasha/locate', async (c) => {
   const chart = calculateChart(input, engineOptions(ayanamsa));
   const moon = chart.planets.find((p) => p.name === 'Moon');
   if (!moon) throw new Error('Chart has no Moon'); // cannot happen
-  const birthUtcMs = civilToUtcMs(
+  const birthUtcMs = civilToUtc(
     input.year,
     input.month,
     input.day,
@@ -780,7 +764,7 @@ app.post('/api/dasha/locate', async (c) => {
     input.minute,
     input.second,
     input.utcOffsetHours as number
-  );
+  ).getTime();
   const located = locateDasha(moon.longitude, new Date(birthUtcMs), new Date(target.utcMs));
   const iso = (ms: number): string => new Date(ms).toISOString();
   const periods = located.windows
@@ -795,7 +779,7 @@ app.post('/api/dasha/locate', async (c) => {
     ayanamsa,
     birth: { utc: iso(birthUtcMs), ...(location ? { location } : {}) },
     moonSiderealLongitude: moon.longitude,
-    birthStar: chart.dashaBalance.birthStar,
+    birthStar: located.birthStar,
     target: { utc: iso(target.utcMs), utcOffsetHours: target.utcOffsetHours, offsetSource: target.offsetSource },
     status: located.status,
     beforeBirth: located.beforeBirth,

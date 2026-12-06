@@ -328,7 +328,9 @@ describe('agreement with dasha.ts', () => {
       }
       // elapsed units at birth: fraction of the star lord's dasha already used
       const elapsedYears = atBirth.running.dasha.fullYears - atBirth.running.dasha.yearsLeft;
-      expect(Math.abs(tree.elapsedAtBirthUnits / DASHA_UNITS_PER_YEAR - elapsedYears)).toBeLessThan(1e-9);
+      // derived: the origin is rounded to 1/8 ms, so elapsed units are off by at most 0.5/146097 = 3.42e-6 unit = 1.98e-12 y;
+      // dasha.ts' own float error is ~1e-15 y; pinned at 2.1e-12 y
+      expect(Math.abs(tree.elapsedAtBirthUnits / DASHA_UNITS_PER_YEAR - elapsedYears)).toBeLessThan(2.1e-12);
     });
     expect(maxErrYears).toBeLessThan(MAX_END_ERR_YEARS);
   });
