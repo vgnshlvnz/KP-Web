@@ -1,0 +1,2137 @@
+{
+ "_provenance": {
+  "tool": "pyswisseph (Swiss Ephemeris), local test oracle only; never a runtime dependency",
+  "swissEphemerisVersion": "2.10.03",
+  "ephemeris": "JPL-derived Swiss Ephemeris .se1 files, FLG_SWIEPH (Moshier fallback aborts the run)",
+  "command": "SE_EPHE_PATH=<dir with .se1 files> uv run --offline --with pyswisseph python -I test/fixtures/panchang-oracle.py",
+  "generatedFor": "issue #145 (work package panchang-rise-set)",
+  "ayanamsaModes": {
+   "kp_old": "SIDM_KRISHNAMURTI",
+   "kp_new": "SIDM_KRISHNAMURTI_VP291"
+  },
+  "sunriseDefinition": "swe.rise_trans CALC_RISE / CALC_SET, no disc flag (upper limb), atpress 1013.25, attemp 15, height 0",
+  "kind": "sunrise/sunset sweep"
+ },
+ "discFlagProbe": {
+  "note": "Kuala Lumpur 2026-12-07 sunrise by disc flag; BIT_DISC_BOTTOM is the lower limb",
+  "riseUtc": {
+   "upper_limb_default": "2026-12-06T23:06:05.560Z",
+   "lower_limb_BIT_DISC_BOTTOM": "2026-12-06T23:08:26.455Z",
+   "centre_BIT_DISC_CENTER": "2026-12-06T23:07:16.003Z"
+  }
+ },
+ "rows": [
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2008-01-01T05:13:52.800Z",
+   "riseUtc": "2008-01-01T11:13:16.100Z",
+   "setUtc": "2008-01-01T23:21:19.228Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2008-02-01T05:13:52.800Z",
+   "riseUtc": "2008-02-01T11:23:42.208Z",
+   "setUtc": "2008-02-01T23:31:08.869Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2008-03-01T05:13:52.800Z",
+   "riseUtc": "2008-03-01T11:22:43.800Z",
+   "setUtc": "2008-03-01T23:29:28.591Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2008-04-01T05:13:52.800Z",
+   "riseUtc": "2008-04-01T11:14:24.135Z",
+   "setUtc": "2008-04-01T23:20:44.843Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2008-05-01T05:13:52.800Z",
+   "riseUtc": "2008-05-01T11:07:43.026Z",
+   "setUtc": "2008-05-01T23:14:05.030Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2008-06-01T05:13:52.800Z",
+   "riseUtc": "2008-06-01T11:08:30.328Z",
+   "setUtc": "2008-06-01T23:15:05.122Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2008-07-01T05:13:52.800Z",
+   "riseUtc": "2008-07-01T11:14:32.677Z",
+   "setUtc": "2008-07-01T23:21:09.270Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2008-08-01T05:13:52.800Z",
+   "riseUtc": "2008-08-01T11:16:57.773Z",
+   "setUtc": "2008-08-01T23:23:21.425Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2008-09-01T05:13:52.800Z",
+   "riseUtc": "2008-09-01T11:10:32.010Z",
+   "setUtc": "2008-09-01T23:16:48.482Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2008-10-01T05:13:52.800Z",
+   "riseUtc": "2008-10-01T11:00:04.080Z",
+   "setUtc": "2008-10-01T23:06:35.928Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2008-11-01T05:13:52.800Z",
+   "riseUtc": "2008-11-01T10:53:50.941Z",
+   "setUtc": "2008-11-01T23:01:03.072Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2008-12-01T05:13:52.800Z",
+   "riseUtc": "2008-12-01T10:59:10.872Z",
+   "setUtc": "2008-12-01T23:07:05.606Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2026-01-01T05:13:52.800Z",
+   "riseUtc": "2026-01-01T11:13:31.489Z",
+   "setUtc": "2026-01-01T23:21:34.151Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2026-02-01T05:13:52.800Z",
+   "riseUtc": "2026-02-01T11:23:44.129Z",
+   "setUtc": "2026-02-01T23:31:09.753Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2026-03-01T05:13:52.800Z",
+   "riseUtc": "2026-03-01T11:22:44.892Z",
+   "setUtc": "2026-03-01T23:29:30.101Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2026-04-01T05:13:52.800Z",
+   "riseUtc": "2026-04-01T11:14:28.481Z",
+   "setUtc": "2026-04-01T23:20:49.291Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2026-05-01T05:13:52.800Z",
+   "riseUtc": "2026-05-01T11:07:44.999Z",
+   "setUtc": "2026-05-01T23:14:06.857Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2026-06-01T05:13:52.800Z",
+   "riseUtc": "2026-06-01T11:08:27.876Z",
+   "setUtc": "2026-06-01T23:15:02.502Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2026-07-01T05:13:52.800Z",
+   "riseUtc": "2026-07-01T11:14:30.580Z",
+   "setUtc": "2026-07-01T23:21:07.195Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2026-08-01T05:13:52.800Z",
+   "riseUtc": "2026-08-01T11:17:01.493Z",
+   "setUtc": "2026-08-01T23:23:25.238Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2026-09-01T05:13:52.800Z",
+   "riseUtc": "2026-09-01T11:10:40.924Z",
+   "setUtc": "2026-09-01T23:16:57.300Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2026-10-01T05:13:52.800Z",
+   "riseUtc": "2026-10-01T11:00:12.448Z",
+   "setUtc": "2026-10-01T23:06:43.886Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2026-11-01T05:13:52.800Z",
+   "riseUtc": "2026-11-01T10:53:51.496Z",
+   "setUtc": "2026-11-01T23:01:02.988Z"
+  },
+  {
+   "place": "Quito",
+   "latitude": -0.18,
+   "longitude": -78.47,
+   "searchFromUtc": "2026-12-01T05:13:52.800Z",
+   "riseUtc": "2026-12-01T10:59:00.971Z",
+   "setUtc": "2026-12-01T23:06:55.236Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2007-12-31T17:13:15.120Z",
+   "riseUtc": "2007-12-31T23:18:03.443Z",
+   "setUtc": "2008-01-01T11:14:48.655Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2008-01-31T17:13:15.120Z",
+   "riseUtc": "2008-01-31T23:27:08.638Z",
+   "setUtc": "2008-02-01T11:26:20.782Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2008-02-29T17:13:15.120Z",
+   "riseUtc": "2008-02-29T23:23:56.918Z",
+   "setUtc": "2008-03-01T11:27:14.723Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2008-03-31T17:13:15.120Z",
+   "riseUtc": "2008-03-31T23:12:50.936Z",
+   "setUtc": "2008-04-01T11:21:23.175Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2008-04-30T17:13:15.120Z",
+   "riseUtc": "2008-04-30T23:03:33.186Z",
+   "setUtc": "2008-05-01T11:17:08.710Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2008-05-31T17:13:15.120Z",
+   "riseUtc": "2008-05-31T23:02:24.247Z",
+   "setUtc": "2008-06-01T11:19:47.498Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2008-06-30T17:13:15.120Z",
+   "riseUtc": "2008-06-30T23:08:08.590Z",
+   "setUtc": "2008-07-01T11:26:05.858Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2008-07-31T17:13:15.120Z",
+   "riseUtc": "2008-07-31T23:12:02.759Z",
+   "setUtc": "2008-08-01T11:27:03.014Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2008-08-31T17:13:15.120Z",
+   "riseUtc": "2008-08-31T23:08:08.234Z",
+   "setUtc": "2008-09-01T11:18:13.392Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2008-09-30T17:13:15.120Z",
+   "riseUtc": "2008-09-30T23:00:20.923Z",
+   "setUtc": "2008-10-01T11:05:20.155Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2008-10-31T17:13:15.120Z",
+   "riseUtc": "2008-10-31T22:56:39.570Z",
+   "setUtc": "2008-11-01T10:56:57.844Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2008-11-30T17:13:15.120Z",
+   "riseUtc": "2008-11-30T23:03:41.027Z",
+   "setUtc": "2008-12-01T11:00:56.034Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2025-12-31T17:13:15.120Z",
+   "riseUtc": "2025-12-31T23:18:18.149Z",
+   "setUtc": "2026-01-01T11:15:04.657Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2026-01-31T17:13:15.120Z",
+   "riseUtc": "2026-01-31T23:27:08.160Z",
+   "setUtc": "2026-02-01T11:26:24.732Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2026-02-28T17:13:15.120Z",
+   "riseUtc": "2026-02-28T23:23:59.942Z",
+   "setUtc": "2026-03-01T11:27:14.185Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2026-03-31T17:13:15.120Z",
+   "riseUtc": "2026-03-31T23:12:57.338Z",
+   "setUtc": "2026-04-01T11:21:25.687Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2026-04-30T17:13:15.120Z",
+   "riseUtc": "2026-04-30T23:03:36.958Z",
+   "setUtc": "2026-05-01T11:17:09.023Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2026-05-31T17:13:15.120Z",
+   "riseUtc": "2026-05-31T23:02:22.752Z",
+   "setUtc": "2026-06-01T11:19:44.204Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2026-06-30T17:13:15.120Z",
+   "riseUtc": "2026-06-30T23:08:06.174Z",
+   "setUtc": "2026-07-01T11:26:04.180Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2026-07-31T17:13:15.120Z",
+   "riseUtc": "2026-07-31T23:12:05.122Z",
+   "setUtc": "2026-08-01T11:27:08.139Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2026-08-31T17:13:15.120Z",
+   "riseUtc": "2026-08-31T23:08:15.368Z",
+   "setUtc": "2026-09-01T11:18:24.031Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2026-09-30T17:13:15.120Z",
+   "riseUtc": "2026-09-30T23:00:27.494Z",
+   "setUtc": "2026-10-01T11:05:30.165Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2026-10-31T17:13:15.120Z",
+   "riseUtc": "2026-10-31T22:56:38.602Z",
+   "setUtc": "2026-11-01T10:56:59.700Z"
+  },
+  {
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.687,
+   "searchFromUtc": "2026-11-30T17:13:15.120Z",
+   "riseUtc": "2026-11-30T23:03:30.356Z",
+   "setUtc": "2026-12-01T11:00:46.777Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2007-12-31T18:38:54.960Z",
+   "riseUtc": "2008-01-01T01:01:00.806Z",
+   "setUtc": "2008-01-01T12:23:16.216Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2008-01-31T18:38:54.960Z",
+   "riseUtc": "2008-02-01T01:05:25.579Z",
+   "setUtc": "2008-02-01T12:39:30.842Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2008-02-29T18:38:54.960Z",
+   "riseUtc": "2008-03-01T00:54:52.570Z",
+   "setUtc": "2008-03-01T12:47:45.483Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2008-03-31T18:38:54.960Z",
+   "riseUtc": "2008-04-01T00:35:07.401Z",
+   "setUtc": "2008-04-01T12:50:32.751Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2008-04-30T18:38:54.960Z",
+   "riseUtc": "2008-05-01T00:18:06.062Z",
+   "setUtc": "2008-05-01T12:54:02.008Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2008-05-31T18:38:54.960Z",
+   "riseUtc": "2008-06-01T00:11:25.819Z",
+   "setUtc": "2008-06-01T13:02:10.337Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2008-06-30T18:38:54.960Z",
+   "riseUtc": "2008-07-01T00:16:19.058Z",
+   "setUtc": "2008-07-01T13:09:14.499Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2008-07-31T18:38:54.960Z",
+   "riseUtc": "2008-08-01T00:24:23.843Z",
+   "setUtc": "2008-08-01T13:05:54.725Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2008-08-31T18:38:54.960Z",
+   "riseUtc": "2008-09-01T00:27:49.617Z",
+   "setUtc": "2008-09-01T12:49:41.225Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2008-09-30T18:38:54.960Z",
+   "riseUtc": "2008-10-01T00:28:13.775Z",
+   "setUtc": "2008-10-01T12:28:36.425Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2008-10-31T18:38:54.960Z",
+   "riseUtc": "2008-11-01T00:32:45.387Z",
+   "setUtc": "2008-11-01T12:12:04.564Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2008-11-30T18:38:54.960Z",
+   "riseUtc": "2008-12-01T00:45:36.304Z",
+   "setUtc": "2008-12-01T12:10:19.578Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2025-12-31T18:38:54.960Z",
+   "riseUtc": "2026-01-01T01:01:12.856Z",
+   "setUtc": "2026-01-01T12:23:34.945Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2026-01-31T18:38:54.960Z",
+   "riseUtc": "2026-02-01T01:05:16.712Z",
+   "setUtc": "2026-02-01T12:39:43.161Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2026-02-28T18:38:54.960Z",
+   "riseUtc": "2026-03-01T00:55:01.705Z",
+   "setUtc": "2026-03-01T12:47:38.831Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2026-03-31T18:38:54.960Z",
+   "riseUtc": "2026-04-01T00:35:19.925Z",
+   "setUtc": "2026-04-01T12:50:29.125Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2026-04-30T18:38:54.960Z",
+   "riseUtc": "2026-05-01T00:18:14.928Z",
+   "setUtc": "2026-05-01T12:53:57.216Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2026-05-31T18:38:54.960Z",
+   "riseUtc": "2026-06-01T00:11:26.848Z",
+   "setUtc": "2026-06-01T13:02:04.544Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2026-06-30T18:38:54.960Z",
+   "riseUtc": "2026-07-01T00:16:15.553Z",
+   "setUtc": "2026-07-01T13:09:13.971Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2026-07-31T18:38:54.960Z",
+   "riseUtc": "2026-08-01T00:24:22.113Z",
+   "setUtc": "2026-08-01T13:06:03.991Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2026-08-31T18:38:54.960Z",
+   "riseUtc": "2026-09-01T00:27:51.231Z",
+   "setUtc": "2026-09-01T12:49:57.395Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2026-09-30T18:38:54.960Z",
+   "riseUtc": "2026-10-01T00:28:14.437Z",
+   "setUtc": "2026-10-01T12:28:52.313Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2026-10-31T18:38:54.960Z",
+   "riseUtc": "2026-11-01T00:32:39.068Z",
+   "setUtc": "2026-11-01T12:12:11.697Z"
+  },
+  {
+   "place": "Chennai",
+   "latitude": 13.083,
+   "longitude": 80.271,
+   "searchFromUtc": "2026-11-30T18:38:54.960Z",
+   "riseUtc": "2026-12-01T00:45:22.675Z",
+   "setUtc": "2026-12-01T12:10:13.178Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2007-12-31T21:55:03.360Z",
+   "riseUtc": "2008-01-01T04:50:56.422Z",
+   "setUtc": "2008-01-01T15:05:48.415Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2008-01-31T21:55:03.360Z",
+   "riseUtc": "2008-02-01T04:45:55.558Z",
+   "setUtc": "2008-02-01T15:31:31.191Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2008-02-29T21:55:03.360Z",
+   "riseUtc": "2008-03-01T04:20:53.588Z",
+   "setUtc": "2008-03-01T15:54:13.275Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2008-03-31T21:55:03.360Z",
+   "riseUtc": "2008-04-01T03:44:16.475Z",
+   "setUtc": "2008-04-01T16:13:52.672Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2008-04-30T21:55:03.360Z",
+   "riseUtc": "2008-05-01T03:12:04.291Z",
+   "setUtc": "2008-05-01T16:32:34.506Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2008-05-31T21:55:03.360Z",
+   "riseUtc": "2008-06-01T02:54:20.795Z",
+   "setUtc": "2008-06-01T16:51:42.948Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2008-06-30T21:55:03.360Z",
+   "riseUtc": "2008-07-01T02:57:33.320Z",
+   "setUtc": "2008-07-01T17:00:15.590Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2008-07-31T21:55:03.360Z",
+   "riseUtc": "2008-08-01T03:14:08.377Z",
+   "setUtc": "2008-08-01T16:48:11.681Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2008-08-31T21:55:03.360Z",
+   "riseUtc": "2008-09-01T03:32:07.795Z",
+   "setUtc": "2008-09-01T16:17:17.800Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2008-09-30T21:55:03.360Z",
+   "riseUtc": "2008-10-01T03:48:32.124Z",
+   "setUtc": "2008-10-01T15:40:13.824Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2008-10-31T21:55:03.360Z",
+   "riseUtc": "2008-11-01T04:09:08.558Z",
+   "setUtc": "2008-11-01T15:07:45.319Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2008-11-30T21:55:03.360Z",
+   "riseUtc": "2008-12-01T04:33:32.288Z",
+   "setUtc": "2008-12-01T14:54:40.498Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2025-12-31T21:55:03.360Z",
+   "riseUtc": "2026-01-01T04:51:02.987Z",
+   "setUtc": "2026-01-01T15:06:12.726Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2026-01-31T21:55:03.360Z",
+   "riseUtc": "2026-02-01T04:45:29.996Z",
+   "setUtc": "2026-02-01T15:32:00.139Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2026-02-28T21:55:03.360Z",
+   "riseUtc": "2026-03-01T04:21:14.663Z",
+   "setUtc": "2026-03-01T15:53:54.670Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2026-03-31T21:55:03.360Z",
+   "riseUtc": "2026-04-01T03:44:40.947Z",
+   "setUtc": "2026-04-01T16:13:37.046Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2026-04-30T21:55:03.360Z",
+   "riseUtc": "2026-05-01T03:12:23.261Z",
+   "setUtc": "2026-05-01T16:32:19.568Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2026-05-31T21:55:03.360Z",
+   "riseUtc": "2026-06-01T02:54:26.922Z",
+   "setUtc": "2026-06-01T16:51:32.114Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2026-06-30T21:55:03.360Z",
+   "riseUtc": "2026-07-01T02:57:27.541Z",
+   "setUtc": "2026-07-01T17:00:17.477Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2026-07-31T21:55:03.360Z",
+   "riseUtc": "2026-08-01T03:13:58.407Z",
+   "setUtc": "2026-08-01T16:48:29.283Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2026-08-31T21:55:03.360Z",
+   "riseUtc": "2026-09-01T03:31:58.559Z",
+   "setUtc": "2026-09-01T16:17:44.826Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2026-09-30T21:55:03.360Z",
+   "riseUtc": "2026-10-01T03:48:21.260Z",
+   "setUtc": "2026-10-01T15:40:41.157Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2026-10-31T21:55:03.360Z",
+   "riseUtc": "2026-11-01T04:08:51.696Z",
+   "setUtc": "2026-11-01T15:08:02.830Z"
+  },
+  {
+   "place": "Cairo",
+   "latitude": 30.044,
+   "longitude": 31.236,
+   "searchFromUtc": "2026-11-30T21:55:03.360Z",
+   "riseUtc": "2026-12-01T04:33:12.761Z",
+   "setUtc": "2026-12-01T14:54:39.794Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2008-01-01T04:56:01.440Z",
+   "riseUtc": "2008-01-01T12:20:04.989Z",
+   "setUtc": "2008-01-01T21:38:55.160Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2008-02-01T04:56:01.440Z",
+   "riseUtc": "2008-02-01T12:06:35.004Z",
+   "setUtc": "2008-02-01T22:13:01.162Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2008-03-01T04:56:01.440Z",
+   "riseUtc": "2008-03-01T11:29:20.663Z",
+   "setUtc": "2008-03-01T22:47:47.318Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2008-04-01T04:56:01.440Z",
+   "riseUtc": "2008-04-01T10:38:56.122Z",
+   "setUtc": "2008-04-01T23:21:13.295Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2008-05-01T04:56:01.440Z",
+   "riseUtc": "2008-05-01T09:54:09.806Z",
+   "setUtc": "2008-05-01T23:52:35.899Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2008-06-01T04:56:01.440Z",
+   "riseUtc": "2008-06-01T09:26:56.667Z",
+   "setUtc": "2008-06-02T00:21:16.953Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2008-07-01T04:56:01.440Z",
+   "riseUtc": "2008-07-01T09:28:51.248Z",
+   "setUtc": "2008-07-02T00:30:55.497Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2008-08-01T04:56:01.440Z",
+   "riseUtc": "2008-08-01T09:53:08.641Z",
+   "setUtc": "2008-08-02T00:10:51.364Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2008-09-01T04:56:01.440Z",
+   "riseUtc": "2008-09-01T10:23:28.641Z",
+   "setUtc": "2008-09-01T23:27:27.231Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2008-10-01T04:56:01.440Z",
+   "riseUtc": "2008-10-01T10:53:00.099Z",
+   "setUtc": "2008-10-01T22:37:18.230Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2008-11-01T04:56:01.440Z",
+   "riseUtc": "2008-11-01T11:26:54.401Z",
+   "setUtc": "2008-11-01T21:51:45.764Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2008-12-01T04:56:01.440Z",
+   "riseUtc": "2008-12-01T12:01:09.734Z",
+   "setUtc": "2008-12-01T21:29:08.397Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2026-01-01T04:56:01.440Z",
+   "riseUtc": "2026-01-01T12:20:06.259Z",
+   "setUtc": "2026-01-01T21:39:24.692Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2026-02-01T04:56:01.440Z",
+   "riseUtc": "2026-02-01T12:05:54.953Z",
+   "setUtc": "2026-02-01T22:13:44.304Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2026-03-01T04:56:01.440Z",
+   "riseUtc": "2026-03-01T11:29:51.585Z",
+   "setUtc": "2026-03-01T22:47:18.882Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2026-04-01T04:56:01.440Z",
+   "riseUtc": "2026-04-01T10:39:30.358Z",
+   "setUtc": "2026-04-01T23:20:47.801Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2026-05-01T04:56:01.440Z",
+   "riseUtc": "2026-05-01T09:54:37.294Z",
+   "setUtc": "2026-05-01T23:52:12.293Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2026-06-01T04:56:01.440Z",
+   "riseUtc": "2026-06-01T09:27:07.216Z",
+   "setUtc": "2026-06-02T00:21:01.668Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2026-07-01T04:56:01.440Z",
+   "riseUtc": "2026-07-01T09:28:43.220Z",
+   "setUtc": "2026-07-02T00:30:59.759Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2026-08-01T04:56:01.440Z",
+   "riseUtc": "2026-08-01T09:52:51.410Z",
+   "setUtc": "2026-08-02T00:11:16.323Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2026-09-01T04:56:01.440Z",
+   "riseUtc": "2026-09-01T10:23:10.381Z",
+   "setUtc": "2026-09-01T23:28:03.257Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2026-10-01T04:56:01.440Z",
+   "riseUtc": "2026-10-01T10:52:39.765Z",
+   "setUtc": "2026-10-01T22:37:54.861Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2026-11-01T04:56:01.440Z",
+   "riseUtc": "2026-11-01T11:26:28.641Z",
+   "setUtc": "2026-11-01T21:52:11.879Z"
+  },
+  {
+   "place": "New York",
+   "latitude": 40.713,
+   "longitude": -74.006,
+   "searchFromUtc": "2026-12-01T04:56:01.440Z",
+   "riseUtc": "2026-12-01T12:00:45.097Z",
+   "setUtc": "2026-12-01T21:29:12.519Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2007-12-31T23:50:35.520Z",
+   "riseUtc": "2008-01-01T07:44:08.618Z",
+   "setUtc": "2008-01-01T16:03:49.548Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2008-01-31T23:50:35.520Z",
+   "riseUtc": "2008-02-01T07:21:44.538Z",
+   "setUtc": "2008-02-01T16:47:03.771Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2008-02-29T23:50:35.520Z",
+   "riseUtc": "2008-03-01T06:32:05.254Z",
+   "setUtc": "2008-03-01T17:34:27.413Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2008-03-31T23:50:35.520Z",
+   "riseUtc": "2008-04-01T05:27:49.166Z",
+   "setUtc": "2008-04-01T18:21:51.047Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2008-04-30T23:50:35.520Z",
+   "riseUtc": "2008-05-01T04:29:48.994Z",
+   "setUtc": "2008-05-01T19:06:25.032Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2008-05-31T23:50:35.520Z",
+   "riseUtc": "2008-06-01T03:51:31.574Z",
+   "setUtc": "2008-06-01T19:45:57.289Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2008-06-30T23:50:35.520Z",
+   "riseUtc": "2008-07-01T03:51:23.708Z",
+   "setUtc": "2008-07-01T19:57:20.251Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2008-07-31T23:50:35.520Z",
+   "riseUtc": "2008-08-01T04:24:17.760Z",
+   "setUtc": "2008-08-01T19:28:35.654Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2008-08-31T23:50:35.520Z",
+   "riseUtc": "2008-09-01T05:07:42.705Z",
+   "setUtc": "2008-09-01T18:32:13.648Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2008-09-30T23:50:35.520Z",
+   "riseUtc": "2008-10-01T05:50:29.845Z",
+   "setUtc": "2008-10-01T17:28:52.187Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2008-10-31T23:50:35.520Z",
+   "riseUtc": "2008-11-01T06:37:57.714Z",
+   "setUtc": "2008-11-01T16:29:42.216Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2008-11-30T23:50:35.520Z",
+   "riseUtc": "2008-12-01T07:23:02.562Z",
+   "setUtc": "2008-12-01T15:56:09.915Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2025-12-31T23:50:35.520Z",
+   "riseUtc": "2026-01-01T07:44:04.562Z",
+   "setUtc": "2026-01-01T16:04:24.687Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2026-01-31T23:50:35.520Z",
+   "riseUtc": "2026-02-01T07:20:49.488Z",
+   "setUtc": "2026-02-01T16:48:02.278Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2026-02-28T23:50:35.520Z",
+   "riseUtc": "2026-03-01T06:32:46.063Z",
+   "setUtc": "2026-03-01T17:33:48.992Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2026-03-31T23:50:35.520Z",
+   "riseUtc": "2026-04-01T05:28:33.353Z",
+   "setUtc": "2026-04-01T18:21:15.603Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2026-04-30T23:50:35.520Z",
+   "riseUtc": "2026-05-01T04:30:25.866Z",
+   "setUtc": "2026-05-01T19:05:52.150Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2026-05-31T23:50:35.520Z",
+   "riseUtc": "2026-06-01T03:51:47.749Z",
+   "setUtc": "2026-06-01T19:45:36.639Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2026-06-30T23:50:35.520Z",
+   "riseUtc": "2026-07-01T03:51:13.377Z",
+   "setUtc": "2026-07-01T19:57:27.049Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2026-07-31T23:50:35.520Z",
+   "riseUtc": "2026-08-01T04:23:52.663Z",
+   "setUtc": "2026-08-01T19:29:08.511Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2026-08-31T23:50:35.520Z",
+   "riseUtc": "2026-09-01T05:07:15.273Z",
+   "setUtc": "2026-09-01T18:32:58.842Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2026-09-30T23:50:35.520Z",
+   "riseUtc": "2026-10-01T05:50:00.108Z",
+   "setUtc": "2026-10-01T17:29:38.298Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2026-10-31T23:50:35.520Z",
+   "riseUtc": "2026-11-01T06:37:22.715Z",
+   "setUtc": "2026-11-01T16:30:17.707Z"
+  },
+  {
+   "place": "Paris",
+   "latitude": 48.857,
+   "longitude": 2.352,
+   "searchFromUtc": "2026-11-30T23:50:35.520Z",
+   "riseUtc": "2026-12-01T07:22:32.014Z",
+   "setUtc": "2026-12-01T15:56:20.032Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2007-12-31T23:16:59.520Z",
+   "riseUtc": "2008-01-01T08:18:50.837Z",
+   "setUtc": "2008-01-01T14:21:57.748Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2008-01-31T23:16:59.520Z",
+   "riseUtc": "2008-02-01T07:31:59.877Z",
+   "setUtc": "2008-02-01T15:29:49.931Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2008-02-29T23:16:59.520Z",
+   "riseUtc": "2008-03-01T06:14:30.662Z",
+   "setUtc": "2008-03-01T16:45:12.833Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2008-03-31T23:16:59.520Z",
+   "riseUtc": "2008-04-01T04:41:40.636Z",
+   "setUtc": "2008-04-01T18:01:21.350Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2008-04-30T23:16:59.520Z",
+   "riseUtc": "2008-05-01T03:14:43.321Z",
+   "setUtc": "2008-05-01T19:15:04.875Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2008-05-31T23:16:59.520Z",
+   "riseUtc": "2008-06-01T02:06:49.584Z",
+   "setUtc": "2008-06-01T20:24:06.373Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2008-06-30T23:16:59.520Z",
+   "riseUtc": "2008-07-01T02:00:31.206Z",
+   "setUtc": "2008-07-01T20:40:36.015Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2008-07-31T23:16:59.520Z",
+   "riseUtc": "2008-08-01T02:58:58.649Z",
+   "setUtc": "2008-08-01T19:45:54.979Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2008-08-31T23:16:59.520Z",
+   "riseUtc": "2008-09-01T04:12:47.643Z",
+   "setUtc": "2008-09-01T18:19:21.533Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2008-09-30T23:16:59.520Z",
+   "riseUtc": "2008-10-01T05:23:04.641Z",
+   "setUtc": "2008-10-01T16:48:41.253Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2008-10-31T23:16:59.520Z",
+   "riseUtc": "2008-11-01T06:39:36.263Z",
+   "setUtc": "2008-11-01T15:20:35.528Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2008-11-30T23:16:59.520Z",
+   "riseUtc": "2008-12-01T07:51:53.819Z",
+   "setUtc": "2008-12-01T14:19:58.533Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2025-12-31T23:16:59.520Z",
+   "riseUtc": "2026-01-01T08:18:29.687Z",
+   "setUtc": "2026-01-01T14:22:50.220Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2026-01-31T23:16:59.520Z",
+   "riseUtc": "2026-02-01T07:30:28.130Z",
+   "setUtc": "2026-02-01T15:31:25.340Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2026-02-28T23:16:59.520Z",
+   "riseUtc": "2026-03-01T06:15:32.250Z",
+   "setUtc": "2026-03-01T16:44:13.506Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2026-03-31T23:16:59.520Z",
+   "riseUtc": "2026-04-01T04:42:45.429Z",
+   "setUtc": "2026-04-01T18:00:25.133Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2026-04-30T23:16:59.520Z",
+   "riseUtc": "2026-05-01T03:15:42.379Z",
+   "setUtc": "2026-05-01T19:14:09.647Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2026-05-31T23:16:59.520Z",
+   "riseUtc": "2026-06-01T02:07:23.060Z",
+   "setUtc": "2026-06-01T20:23:28.838Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2026-06-30T23:16:59.520Z",
+   "riseUtc": "2026-07-01T02:00:12.596Z",
+   "setUtc": "2026-07-01T20:40:51.860Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2026-07-31T23:16:59.520Z",
+   "riseUtc": "2026-08-01T02:58:12.932Z",
+   "setUtc": "2026-08-01T19:46:48.451Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2026-08-31T23:16:59.520Z",
+   "riseUtc": "2026-09-01T04:12:00.515Z",
+   "setUtc": "2026-09-01T18:20:26.307Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2026-09-30T23:16:59.520Z",
+   "riseUtc": "2026-10-01T05:22:15.465Z",
+   "setUtc": "2026-10-01T16:49:46.723Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2026-10-31T23:16:59.520Z",
+   "riseUtc": "2026-11-01T06:38:40.084Z",
+   "setUtc": "2026-11-01T15:21:32.125Z"
+  },
+  {
+   "place": "Oslo",
+   "latitude": 59.914,
+   "longitude": 10.752,
+   "searchFromUtc": "2026-11-30T23:16:59.520Z",
+   "riseUtc": "2026-12-01T07:51:06.603Z",
+   "setUtc": "2026-12-01T14:20:25.212Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2008-01-01T01:27:46.320Z",
+   "riseUtc": "2008-01-01T11:20:11.780Z",
+   "setUtc": "2008-01-01T15:42:18.150Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2008-02-01T01:27:46.320Z",
+   "riseUtc": "2008-02-01T10:10:08.482Z",
+   "setUtc": "2008-02-01T17:13:23.818Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2008-03-01T01:27:46.320Z",
+   "riseUtc": "2008-03-01T08:34:15.890Z",
+   "setUtc": "2008-03-01T18:47:11.358Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2008-04-01T01:27:46.320Z",
+   "riseUtc": "2008-04-01T06:44:42.047Z",
+   "setUtc": "2008-04-01T20:20:10.906Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2008-05-01T01:27:46.320Z",
+   "riseUtc": "2008-05-01T04:58:58.479Z",
+   "setUtc": "2008-05-01T21:52:59.501Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2008-06-01T01:27:46.320Z",
+   "riseUtc": "2008-06-01T03:22:15.275Z",
+   "setUtc": "2008-06-01T23:31:16.988Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2008-07-01T01:27:46.320Z",
+   "riseUtc": "2008-07-01T03:06:35.808Z",
+   "setUtc": "2008-07-01T23:55:20.446Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2008-08-01T01:27:46.320Z",
+   "riseUtc": "2008-08-01T04:35:41.974Z",
+   "setUtc": "2008-08-01T22:29:59.567Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2008-09-01T01:27:46.320Z",
+   "riseUtc": "2008-09-01T06:11:08.093Z",
+   "setUtc": "2008-09-01T20:42:07.564Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2008-10-01T01:27:46.320Z",
+   "riseUtc": "2008-10-01T07:37:39.812Z",
+   "setUtc": "2008-10-01T18:55:22.110Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2008-11-01T01:27:46.320Z",
+   "riseUtc": "2008-11-01T09:12:14.695Z",
+   "setUtc": "2008-11-01T17:09:22.087Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2008-12-01T01:27:46.320Z",
+   "riseUtc": "2008-12-01T10:47:02.158Z",
+   "setUtc": "2008-12-01T15:46:24.578Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2026-01-01T01:27:46.320Z",
+   "riseUtc": "2026-01-01T11:19:29.175Z",
+   "setUtc": "2026-01-01T15:43:32.111Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2026-02-01T01:27:46.320Z",
+   "riseUtc": "2026-02-01T10:08:09.109Z",
+   "setUtc": "2026-02-01T17:15:26.827Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2026-03-01T01:27:46.320Z",
+   "riseUtc": "2026-03-01T08:35:29.945Z",
+   "setUtc": "2026-03-01T18:45:59.501Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2026-04-01T01:27:46.320Z",
+   "riseUtc": "2026-04-01T06:45:59.051Z",
+   "setUtc": "2026-04-01T20:19:02.305Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2026-05-01T01:27:46.320Z",
+   "riseUtc": "2026-05-01T05:00:13.874Z",
+   "setUtc": "2026-05-01T21:51:47.565Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2026-06-01T01:27:46.320Z",
+   "riseUtc": "2026-06-01T03:23:12.524Z",
+   "setUtc": "2026-06-01T23:30:15.639Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2026-07-01T01:27:46.320Z",
+   "riseUtc": "2026-07-01T03:06:01.993Z",
+   "setUtc": "2026-07-01T23:55:52.668Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2026-08-01T01:27:46.320Z",
+   "riseUtc": "2026-08-01T04:34:38.420Z",
+   "setUtc": "2026-08-01T22:31:10.615Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2026-09-01T01:27:46.320Z",
+   "riseUtc": "2026-09-01T06:10:08.766Z",
+   "setUtc": "2026-09-01T20:43:24.390Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2026-10-01T01:27:46.320Z",
+   "riseUtc": "2026-10-01T07:36:39.246Z",
+   "setUtc": "2026-10-01T18:56:38.853Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2026-11-01T01:27:46.320Z",
+   "riseUtc": "2026-11-01T09:11:04.006Z",
+   "setUtc": "2026-11-01T17:10:33.061Z"
+  },
+  {
+   "place": "Reykjavik",
+   "latitude": 64.147,
+   "longitude": -21.943,
+   "searchFromUtc": "2026-12-01T01:27:46.320Z",
+   "riseUtc": "2026-12-01T10:45:57.602Z",
+   "setUtc": "2026-12-01T15:47:08.462Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2007-12-31T13:55:09.840Z",
+   "riseUtc": "2007-12-31T18:47:05.860Z",
+   "setUtc": "2008-01-01T09:09:18.017Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2008-01-31T13:55:09.840Z",
+   "riseUtc": "2008-01-31T19:15:45.134Z",
+   "setUtc": "2008-02-01T09:01:00.016Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2008-02-29T13:55:09.840Z",
+   "riseUtc": "2008-02-29T19:42:59.976Z",
+   "setUtc": "2008-03-01T08:31:28.288Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2008-03-31T13:55:09.840Z",
+   "riseUtc": "2008-03-31T20:07:21.447Z",
+   "setUtc": "2008-04-01T07:50:13.880Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2008-04-30T13:55:09.840Z",
+   "riseUtc": "2008-04-30T20:29:48.393Z",
+   "setUtc": "2008-05-01T07:14:19.063Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2008-05-31T13:55:09.840Z",
+   "riseUtc": "2008-05-31T20:51:39.381Z",
+   "setUtc": "2008-06-01T06:54:07.287Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2008-06-30T13:55:09.840Z",
+   "riseUtc": "2008-06-30T21:01:03.866Z",
+   "setUtc": "2008-07-01T06:57:03.022Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2008-07-31T13:55:09.840Z",
+   "riseUtc": "2008-07-31T20:47:39.783Z",
+   "setUtc": "2008-08-01T07:15:38.379Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2008-08-31T13:55:09.840Z",
+   "riseUtc": "2008-08-31T20:13:37.984Z",
+   "setUtc": "2008-09-01T07:37:09.206Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2008-09-30T13:55:09.840Z",
+   "riseUtc": "2008-09-30T19:32:23.312Z",
+   "setUtc": "2008-10-01T07:57:47.577Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2008-10-31T13:55:09.840Z",
+   "riseUtc": "2008-10-31T18:54:51.082Z",
+   "setUtc": "2008-11-01T08:23:09.869Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2008-11-30T13:55:09.840Z",
+   "riseUtc": "2008-11-30T18:37:20.311Z",
+   "setUtc": "2008-12-01T08:51:19.046Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2025-12-31T13:55:09.840Z",
+   "riseUtc": "2025-12-31T18:47:31.596Z",
+   "setUtc": "2026-01-01T09:09:22.482Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2026-01-31T13:55:09.840Z",
+   "riseUtc": "2026-01-31T19:16:19.649Z",
+   "setUtc": "2026-02-01T09:00:28.940Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2026-02-28T13:55:09.840Z",
+   "riseUtc": "2026-02-28T19:42:37.873Z",
+   "setUtc": "2026-03-01T08:31:52.863Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2026-03-31T13:55:09.840Z",
+   "riseUtc": "2026-03-31T20:07:02.784Z",
+   "setUtc": "2026-04-01T07:50:41.446Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2026-04-30T13:55:09.840Z",
+   "riseUtc": "2026-04-30T20:29:31.109Z",
+   "setUtc": "2026-05-01T07:14:40.404Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2026-05-31T13:55:09.840Z",
+   "riseUtc": "2026-05-31T20:51:27.250Z",
+   "setUtc": "2026-06-01T06:54:14.508Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2026-06-30T13:55:09.840Z",
+   "riseUtc": "2026-06-30T21:01:05.922Z",
+   "setUtc": "2026-07-01T06:56:56.668Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2026-07-31T13:55:09.840Z",
+   "riseUtc": "2026-07-31T20:47:59.017Z",
+   "setUtc": "2026-08-01T07:15:26.457Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2026-08-31T13:55:09.840Z",
+   "riseUtc": "2026-08-31T20:14:07.654Z",
+   "setUtc": "2026-09-01T07:36:57.222Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2026-09-30T13:55:09.840Z",
+   "riseUtc": "2026-09-30T19:32:54.024Z",
+   "setUtc": "2026-10-01T07:57:33.460Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2026-10-31T13:55:09.840Z",
+   "riseUtc": "2026-10-31T18:55:12.350Z",
+   "setUtc": "2026-11-01T08:22:49.667Z"
+  },
+  {
+   "place": "Sydney",
+   "latitude": -33.869,
+   "longitude": 151.209,
+   "searchFromUtc": "2026-11-30T13:55:09.840Z",
+   "riseUtc": "2026-11-30T18:37:22.298Z",
+   "setUtc": "2026-12-01T08:50:57.520Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2008-01-01T04:43:40.080Z",
+   "riseUtc": "2008-01-01T08:21:07.956Z",
+   "setUtc": "2008-01-02T01:12:33.829Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2008-02-01T04:43:40.080Z",
+   "riseUtc": "2008-02-01T09:12:57.356Z",
+   "setUtc": "2008-02-02T00:40:16.493Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2008-03-01T04:43:40.080Z",
+   "riseUtc": "2008-03-01T10:10:33.648Z",
+   "setUtc": "2008-03-01T23:40:02.679Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2008-04-01T04:43:40.080Z",
+   "riseUtc": "2008-04-01T11:07:32.647Z",
+   "setUtc": "2008-04-01T22:26:13.048Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2008-05-01T04:43:40.080Z",
+   "riseUtc": "2008-05-01T12:00:10.857Z",
+   "setUtc": "2008-05-01T21:20:29.557Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2008-06-01T04:43:40.080Z",
+   "riseUtc": "2008-06-01T12:46:14.153Z",
+   "setUtc": "2008-06-01T20:36:36.934Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2008-07-01T04:43:40.080Z",
+   "riseUtc": "2008-07-01T12:58:58.884Z",
+   "setUtc": "2008-07-01T20:36:27.572Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2008-08-01T04:43:40.080Z",
+   "riseUtc": "2008-08-01T12:25:26.432Z",
+   "setUtc": "2008-08-01T21:15:03.725Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2008-09-01T04:43:40.080Z",
+   "riseUtc": "2008-09-01T11:21:26.331Z",
+   "setUtc": "2008-09-01T22:06:23.392Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2008-10-01T04:43:40.080Z",
+   "riseUtc": "2008-10-01T10:09:25.443Z",
+   "setUtc": "2008-10-01T22:57:56.677Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2008-11-01T04:43:40.080Z",
+   "riseUtc": "2008-11-01T08:59:45.463Z",
+   "setUtc": "2008-11-01T23:55:56.131Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2008-12-01T04:43:40.080Z",
+   "riseUtc": "2008-12-01T08:16:00.067Z",
+   "setUtc": "2008-12-02T00:50:36.806Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2026-01-01T04:43:40.080Z",
+   "riseUtc": "2026-01-01T08:21:48.574Z",
+   "setUtc": "2026-01-02T01:12:22.047Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2026-02-01T04:43:40.080Z",
+   "riseUtc": "2026-02-01T09:14:09.421Z",
+   "setUtc": "2026-02-02T00:39:07.042Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2026-03-01T04:43:40.080Z",
+   "riseUtc": "2026-03-01T10:09:47.809Z",
+   "setUtc": "2026-03-01T23:40:51.051Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2026-04-01T04:43:40.080Z",
+   "riseUtc": "2026-04-01T11:06:50.839Z",
+   "setUtc": "2026-04-01T22:27:03.524Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2026-05-01T04:43:40.080Z",
+   "riseUtc": "2026-05-01T11:59:32.452Z",
+   "setUtc": "2026-05-01T21:21:11.572Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2026-06-01T04:43:40.080Z",
+   "riseUtc": "2026-06-01T12:45:50.146Z",
+   "setUtc": "2026-06-01T20:36:55.562Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2026-07-01T04:43:40.080Z",
+   "riseUtc": "2026-07-01T12:59:06.913Z",
+   "setUtc": "2026-07-01T20:36:15.021Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2026-08-01T04:43:40.080Z",
+   "riseUtc": "2026-08-01T12:26:03.763Z",
+   "setUtc": "2026-08-01T21:14:33.646Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2026-09-01T04:43:40.080Z",
+   "riseUtc": "2026-09-01T11:22:17.158Z",
+   "setUtc": "2026-09-01T22:05:50.086Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2026-10-01T04:43:40.080Z",
+   "riseUtc": "2026-10-01T10:10:18.228Z",
+   "setUtc": "2026-10-01T22:57:20.046Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2026-11-01T04:43:40.080Z",
+   "riseUtc": "2026-11-01T09:00:28.926Z",
+   "setUtc": "2026-11-01T23:55:13.160Z"
+  },
+  {
+   "place": "Punta Arenas",
+   "latitude": -53.164,
+   "longitude": -70.917,
+   "searchFromUtc": "2026-12-01T04:43:40.080Z",
+   "riseUtc": "2026-12-01T08:16:16.464Z",
+   "setUtc": "2026-12-02T00:50:00.809Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2007-12-31T22:44:10.800Z",
+   "riseUtc": null,
+   "setUtc": null
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2008-01-31T22:44:10.800Z",
+   "riseUtc": "2008-02-01T08:27:31.779Z",
+   "setUtc": "2008-02-01T13:28:59.436Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2008-02-29T22:44:10.800Z",
+   "riseUtc": "2008-03-01T06:08:38.773Z",
+   "setUtc": "2008-03-01T15:46:01.700Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2008-03-31T22:44:10.800Z",
+   "riseUtc": "2008-04-01T03:47:24.825Z",
+   "setUtc": "2008-04-01T17:51:02.561Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2008-04-30T22:44:10.800Z",
+   "riseUtc": "2008-05-01T01:19:00.585Z",
+   "setUtc": "2008-05-01T20:07:48.675Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2008-05-31T22:44:10.800Z",
+   "riseUtc": null,
+   "setUtc": null
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2008-06-30T22:44:10.800Z",
+   "riseUtc": null,
+   "setUtc": null
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2008-07-31T22:44:10.800Z",
+   "riseUtc": "2008-08-01T00:24:07.358Z",
+   "setUtc": "2008-08-01T21:10:24.187Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2008-08-31T22:44:10.800Z",
+   "riseUtc": "2008-09-01T03:02:33.244Z",
+   "setUtc": "2008-09-01T18:22:43.772Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2008-09-30T22:44:10.800Z",
+   "riseUtc": "2008-10-01T05:00:17.618Z",
+   "setUtc": "2008-10-01T16:05:11.639Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2008-10-31T22:44:10.800Z",
+   "riseUtc": "2008-11-01T07:12:22.262Z",
+   "setUtc": "2008-11-01T13:41:49.166Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2008-11-30T22:44:10.800Z",
+   "riseUtc": null,
+   "setUtc": null
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2025-12-31T22:44:10.800Z",
+   "riseUtc": null,
+   "setUtc": null
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2026-01-31T22:44:10.800Z",
+   "riseUtc": "2026-02-01T08:24:08.628Z",
+   "setUtc": "2026-02-01T13:32:26.556Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2026-02-28T22:44:10.800Z",
+   "riseUtc": "2026-03-01T06:10:17.183Z",
+   "setUtc": "2026-03-01T15:44:25.295Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2026-03-31T22:44:10.800Z",
+   "riseUtc": "2026-04-01T03:49:05.337Z",
+   "setUtc": "2026-04-01T17:49:30.070Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2026-04-30T22:44:10.800Z",
+   "riseUtc": "2026-05-01T01:21:03.550Z",
+   "setUtc": "2026-05-01T20:05:46.741Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2026-05-31T22:44:10.800Z",
+   "riseUtc": null,
+   "setUtc": null
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2026-06-30T22:44:10.800Z",
+   "riseUtc": null,
+   "setUtc": null
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2026-07-31T22:44:10.800Z",
+   "riseUtc": "2026-08-01T00:21:31.835Z",
+   "setUtc": "2026-08-01T21:12:58.297Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2026-08-31T22:44:10.800Z",
+   "riseUtc": "2026-09-01T03:01:08.882Z",
+   "setUtc": "2026-09-01T18:24:25.149Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2026-09-30T22:44:10.800Z",
+   "riseUtc": "2026-10-01T04:58:55.701Z",
+   "setUtc": "2026-10-01T16:06:49.624Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2026-10-31T22:44:10.800Z",
+   "riseUtc": "2026-11-01T07:10:36.120Z",
+   "setUtc": "2026-11-01T13:43:35.582Z"
+  },
+  {
+   "place": "Tromso",
+   "latitude": 69.649,
+   "longitude": 18.955,
+   "searchFromUtc": "2026-11-30T22:44:10.800Z",
+   "riseUtc": null,
+   "setUtc": null
+  }
+ ]
+}

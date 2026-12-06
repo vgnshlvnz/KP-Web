@@ -1,0 +1,4074 @@
+{
+ "_provenance": {
+  "tool": "pyswisseph (Swiss Ephemeris), local test oracle only; never a runtime dependency",
+  "swissEphemerisVersion": "2.10.03",
+  "ephemeris": "JPL-derived Swiss Ephemeris .se1 files, FLG_SWIEPH (Moshier fallback aborts the run)",
+  "command": "SE_EPHE_PATH=<dir with .se1 files> uv run --offline --with pyswisseph python -I test/fixtures/panchang-oracle.py",
+  "generatedFor": "issue #145 (work package panchang-rise-set)",
+  "ayanamsaModes": {
+   "kp_old": "SIDM_KRISHNAMURTI",
+   "kp_new": "SIDM_KRISHNAMURTI_VP291"
+  },
+  "sunriseDefinition": "swe.rise_trans CALC_RISE / CALC_SET, no disc flag (upper limb), atpress 1013.25, attemp 15, height 0",
+  "kind": "hindu-day element boundaries + sunrise/sunset per civil date"
+ },
+ "cases": [
+  {
+   "id": "kl-1992-03-11",
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.6869,
+   "date": "1992-03-11",
+   "utcOffsetHours": 8.0,
+   "tags": [
+    "kl-1992",
+    "mid-latitude-low"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "1992-03-10T23:20:51.632Z",
+   "sunsetUtc": "1992-03-11T11:25:46.288Z",
+   "nextSunriseUtc": "1992-03-11T23:20:30.638Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 6,
+       "startUtc": "1992-03-10T16:16:34.379Z",
+       "endUtc": "1992-03-11T15:16:26.191Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 7,
+       "startUtc": "1992-03-11T15:16:26.191Z",
+       "endUtc": "1992-03-12T13:48:17.234Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 12,
+       "startUtc": "1992-03-10T16:16:34.379Z",
+       "endUtc": "1992-03-11T03:49:57.968Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 13,
+       "startUtc": "1992-03-11T03:49:57.968Z",
+       "endUtc": "1992-03-11T15:16:26.191Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 14,
+       "startUtc": "1992-03-11T15:16:26.191Z",
+       "endUtc": "1992-03-12T02:35:53.211Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 3,
+       "startUtc": "1992-03-10T18:36:34.652Z",
+       "endUtc": "1992-03-11T18:13:30.340Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 4,
+       "startUtc": "1992-03-11T18:13:30.340Z",
+       "endUtc": "1992-03-12T17:22:53.585Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 0,
+       "startUtc": "1992-03-10T07:15:29.495Z",
+       "endUtc": "1992-03-11T05:27:01.673Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 1,
+       "startUtc": "1992-03-11T05:27:01.673Z",
+       "endUtc": "1992-03-12T03:16:42.084Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 6,
+       "startUtc": "1992-03-10T16:16:34.379Z",
+       "endUtc": "1992-03-11T15:16:26.191Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 7,
+       "startUtc": "1992-03-11T15:16:26.191Z",
+       "endUtc": "1992-03-12T13:48:17.234Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 12,
+       "startUtc": "1992-03-10T16:16:34.379Z",
+       "endUtc": "1992-03-11T03:49:57.968Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 13,
+       "startUtc": "1992-03-11T03:49:57.968Z",
+       "endUtc": "1992-03-11T15:16:26.191Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 14,
+       "startUtc": "1992-03-11T15:16:26.191Z",
+       "endUtc": "1992-03-12T02:35:53.211Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 3,
+       "startUtc": "1992-03-10T18:38:44.198Z",
+       "endUtc": "1992-03-11T18:15:37.422Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 4,
+       "startUtc": "1992-03-11T18:15:37.422Z",
+       "endUtc": "1992-03-12T17:24:58.160Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 0,
+       "startUtc": "1992-03-10T07:19:32.589Z",
+       "endUtc": "1992-03-11T05:31:00.893Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 1,
+       "startUtc": "1992-03-11T05:31:00.893Z",
+       "endUtc": "1992-03-12T03:20:37.275Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kl-1975-06-15",
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.6869,
+   "date": "1975-06-15",
+   "utcOffsetHours": 7.5,
+   "tags": [
+    "kl-1975"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "1975-06-14T23:04:27.034Z",
+   "sunsetUtc": "1975-06-15T11:22:31.881Z",
+   "nextSunriseUtc": "1975-06-15T23:04:39.026Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 5,
+       "startUtc": "1975-06-14T08:56:12.940Z",
+       "endUtc": "1975-06-15T06:30:16.501Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 6,
+       "startUtc": "1975-06-15T06:30:16.501Z",
+       "endUtc": "1975-06-16T04:07:22.868Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 11,
+       "startUtc": "1975-06-14T19:43:07.939Z",
+       "endUtc": "1975-06-15T06:30:16.501Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 12,
+       "startUtc": "1975-06-15T06:30:16.501Z",
+       "endUtc": "1975-06-15T17:18:11.511Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 13,
+       "startUtc": "1975-06-15T17:18:11.511Z",
+       "endUtc": "1975-06-16T04:07:22.868Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 9,
+       "startUtc": "1975-06-14T10:08:41.073Z",
+       "endUtc": "1975-06-15T08:30:37.136Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 10,
+       "startUtc": "1975-06-15T08:30:37.136Z",
+       "endUtc": "1975-06-16T06:56:00.850Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 14,
+       "startUtc": "1975-06-14T21:40:54.441Z",
+       "endUtc": "1975-06-15T18:39:50.585Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 15,
+       "startUtc": "1975-06-15T18:39:50.585Z",
+       "endUtc": "1975-06-16T15:43:10.672Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 5,
+       "startUtc": "1975-06-14T08:56:12.940Z",
+       "endUtc": "1975-06-15T06:30:16.501Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 6,
+       "startUtc": "1975-06-15T06:30:16.501Z",
+       "endUtc": "1975-06-16T04:07:22.868Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 11,
+       "startUtc": "1975-06-14T19:43:07.939Z",
+       "endUtc": "1975-06-15T06:30:16.501Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 12,
+       "startUtc": "1975-06-15T06:30:16.501Z",
+       "endUtc": "1975-06-15T17:18:11.511Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 13,
+       "startUtc": "1975-06-15T17:18:11.511Z",
+       "endUtc": "1975-06-16T04:07:22.868Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 9,
+       "startUtc": "1975-06-14T10:10:42.590Z",
+       "endUtc": "1975-06-15T08:32:38.766Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 10,
+       "startUtc": "1975-06-15T08:32:38.766Z",
+       "endUtc": "1975-06-16T06:58:02.981Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 14,
+       "startUtc": "1975-06-14T21:44:42.274Z",
+       "endUtc": "1975-06-15T18:43:38.935Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 15,
+       "startUtc": "1975-06-15T18:43:38.935Z",
+       "endUtc": "1975-06-16T15:47:00.083Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kl-2026-12-07",
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.6869,
+   "date": "2026-12-07",
+   "utcOffsetHours": 8.0,
+   "tags": [
+    "kl-2026"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2026-12-06T23:06:05.560Z",
+   "sunsetUtc": "2026-12-07T11:03:01.593Z",
+   "nextSunriseUtc": "2026-12-07T23:06:33.058Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 28,
+       "startUtc": "2026-12-06T20:52:34.749Z",
+       "endUtc": "2026-12-07T22:43:04.122Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 29,
+       "startUtc": "2026-12-07T22:43:04.122Z",
+       "endUtc": "2026-12-09T00:51:51.506Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 56,
+       "startUtc": "2026-12-06T20:52:34.749Z",
+       "endUtc": "2026-12-07T09:45:24.504Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 57,
+       "startUtc": "2026-12-07T09:45:24.504Z",
+       "endUtc": "2026-12-07T22:43:04.122Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 58,
+       "startUtc": "2026-12-07T22:43:04.122Z",
+       "endUtc": "2026-12-08T11:45:18.515Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 15,
+       "startUtc": "2026-12-06T07:57:07.869Z",
+       "endUtc": "2026-12-07T10:06:51.447Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 16,
+       "startUtc": "2026-12-07T10:06:51.447Z",
+       "endUtc": "2026-12-08T12:34:53.208Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 5,
+       "startUtc": "2026-12-06T01:50:52.154Z",
+       "endUtc": "2026-12-07T01:55:42.828Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 6,
+       "startUtc": "2026-12-07T01:55:42.828Z",
+       "endUtc": "2026-12-08T02:15:25.908Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 28,
+       "startUtc": "2026-12-06T20:52:34.749Z",
+       "endUtc": "2026-12-07T22:43:04.122Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 29,
+       "startUtc": "2026-12-07T22:43:04.122Z",
+       "endUtc": "2026-12-09T00:51:51.506Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 56,
+       "startUtc": "2026-12-06T20:52:34.749Z",
+       "endUtc": "2026-12-07T09:45:24.504Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 57,
+       "startUtc": "2026-12-07T09:45:24.504Z",
+       "endUtc": "2026-12-07T22:43:04.122Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 58,
+       "startUtc": "2026-12-07T22:43:04.122Z",
+       "endUtc": "2026-12-08T11:45:18.515Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 15,
+       "startUtc": "2026-12-06T07:59:29.124Z",
+       "endUtc": "2026-12-07T10:09:14.453Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 16,
+       "startUtc": "2026-12-07T10:09:14.453Z",
+       "endUtc": "2026-12-08T12:37:17.778Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 5,
+       "startUtc": "2026-12-06T01:55:12.386Z",
+       "endUtc": "2026-12-07T02:00:05.899Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 6,
+       "startUtc": "2026-12-07T02:00:05.899Z",
+       "endUtc": "2026-12-08T02:19:51.534Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "chennai-2026-12-07",
+   "place": "Chennai",
+   "latitude": 13.0827,
+   "longitude": 80.2707,
+   "date": "2026-12-07",
+   "utcOffsetHours": 5.5,
+   "tags": [
+    "chennai"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2026-12-07T00:48:38.682Z",
+   "sunsetUtc": "2026-12-07T12:11:48.690Z",
+   "nextSunriseUtc": "2026-12-08T00:49:11.742Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 28,
+       "startUtc": "2026-12-06T20:52:34.749Z",
+       "endUtc": "2026-12-07T22:43:04.122Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 29,
+       "startUtc": "2026-12-07T22:43:04.122Z",
+       "endUtc": "2026-12-09T00:51:51.506Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 56,
+       "startUtc": "2026-12-06T20:52:34.749Z",
+       "endUtc": "2026-12-07T09:45:24.504Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 57,
+       "startUtc": "2026-12-07T09:45:24.504Z",
+       "endUtc": "2026-12-07T22:43:04.122Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 58,
+       "startUtc": "2026-12-07T22:43:04.122Z",
+       "endUtc": "2026-12-08T11:45:18.515Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 15,
+       "startUtc": "2026-12-06T07:57:07.869Z",
+       "endUtc": "2026-12-07T10:06:51.447Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 16,
+       "startUtc": "2026-12-07T10:06:51.447Z",
+       "endUtc": "2026-12-08T12:34:53.208Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 5,
+       "startUtc": "2026-12-06T01:50:52.154Z",
+       "endUtc": "2026-12-07T01:55:42.828Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 6,
+       "startUtc": "2026-12-07T01:55:42.828Z",
+       "endUtc": "2026-12-08T02:15:25.908Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 28,
+       "startUtc": "2026-12-06T20:52:34.749Z",
+       "endUtc": "2026-12-07T22:43:04.122Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 29,
+       "startUtc": "2026-12-07T22:43:04.122Z",
+       "endUtc": "2026-12-09T00:51:51.506Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 56,
+       "startUtc": "2026-12-06T20:52:34.749Z",
+       "endUtc": "2026-12-07T09:45:24.504Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 57,
+       "startUtc": "2026-12-07T09:45:24.504Z",
+       "endUtc": "2026-12-07T22:43:04.122Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 58,
+       "startUtc": "2026-12-07T22:43:04.122Z",
+       "endUtc": "2026-12-08T11:45:18.515Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 15,
+       "startUtc": "2026-12-06T07:59:29.124Z",
+       "endUtc": "2026-12-07T10:09:14.453Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 16,
+       "startUtc": "2026-12-07T10:09:14.453Z",
+       "endUtc": "2026-12-08T12:37:17.778Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 5,
+       "startUtc": "2026-12-06T01:55:12.386Z",
+       "endUtc": "2026-12-07T02:00:05.899Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 6,
+       "startUtc": "2026-12-07T02:00:05.899Z",
+       "endUtc": "2026-12-08T02:19:51.534Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "chennai-1950-06-15",
+   "place": "Chennai",
+   "latitude": 13.0827,
+   "longitude": 80.2707,
+   "date": "1950-06-15",
+   "utcOffsetHours": 5.5,
+   "tags": [
+    "chennai"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "1950-06-15T00:12:24.073Z",
+   "sunsetUtc": "1950-06-15T13:05:49.574Z",
+   "nextSunriseUtc": "1950-06-16T00:12:33.860Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 29,
+       "startUtc": "1950-06-14T14:01:06.523Z",
+       "endUtc": "1950-06-15T15:52:46.526Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 0,
+       "startUtc": "1950-06-15T15:52:46.526Z",
+       "endUtc": "1950-06-16T17:22:41.166Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 58,
+       "startUtc": "1950-06-14T14:01:06.523Z",
+       "endUtc": "1950-06-15T02:59:33.917Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 59,
+       "startUtc": "1950-06-15T02:59:33.917Z",
+       "endUtc": "1950-06-15T15:52:46.526Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 0,
+       "startUtc": "1950-06-15T15:52:46.526Z",
+       "endUtc": "1950-06-16T04:40:31.588Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 3,
+       "startUtc": "1950-06-13T22:15:20.469Z",
+       "endUtc": "1950-06-15T00:54:26.495Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 4,
+       "startUtc": "1950-06-15T00:54:26.495Z",
+       "endUtc": "1950-06-16T03:13:37.161Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 8,
+       "startUtc": "1950-06-14T12:02:36.588Z",
+       "endUtc": "1950-06-15T12:35:54.897Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 9,
+       "startUtc": "1950-06-15T12:35:54.897Z",
+       "endUtc": "1950-06-16T12:52:39.162Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 29,
+       "startUtc": "1950-06-14T14:01:06.523Z",
+       "endUtc": "1950-06-15T15:52:46.526Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 0,
+       "startUtc": "1950-06-15T15:52:46.526Z",
+       "endUtc": "1950-06-16T17:22:41.166Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 58,
+       "startUtc": "1950-06-14T14:01:06.523Z",
+       "endUtc": "1950-06-15T02:59:33.917Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 59,
+       "startUtc": "1950-06-15T02:59:33.917Z",
+       "endUtc": "1950-06-15T15:52:46.526Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 0,
+       "startUtc": "1950-06-15T15:52:46.526Z",
+       "endUtc": "1950-06-16T04:40:31.588Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 3,
+       "startUtc": "1950-06-13T22:17:46.123Z",
+       "endUtc": "1950-06-15T00:56:50.465Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 4,
+       "startUtc": "1950-06-15T00:56:50.465Z",
+       "endUtc": "1950-06-16T03:15:59.234Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 8,
+       "startUtc": "1950-06-14T12:07:04.885Z",
+       "endUtc": "1950-06-15T12:40:20.319Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 9,
+       "startUtc": "1950-06-15T12:40:20.319Z",
+       "endUtc": "1950-06-16T12:57:01.486Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kl-2024-02-29",
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.6869,
+   "date": "2024-02-29",
+   "utcOffsetHours": 8.0,
+   "tags": [
+    "leap-day"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2024-02-28T23:24:08.503Z",
+   "sunsetUtc": "2024-02-29T11:27:17.820Z",
+   "nextSunriseUtc": "2024-02-29T23:23:52.131Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 19,
+       "startUtc": "2024-02-28T22:49:03.186Z",
+       "endUtc": "2024-03-01T00:52:36.338Z",
+       "startsBeforeSunrise": true
+      }
+     ],
+     "karana": [
+      {
+       "index": 38,
+       "startUtc": "2024-02-28T22:49:03.186Z",
+       "endUtc": "2024-02-29T11:54:12.028Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 39,
+       "startUtc": "2024-02-29T11:54:12.028Z",
+       "endUtc": "2024-03-01T00:52:36.338Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 13,
+       "startUtc": "2024-02-28T01:51:23.239Z",
+       "endUtc": "2024-02-29T04:40:44.231Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2024-02-29T04:40:44.231Z",
+       "endUtc": "2024-03-01T07:07:14.328Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 10,
+       "startUtc": "2024-02-28T11:25:09.632Z",
+       "endUtc": "2024-02-29T12:04:24.428Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 11,
+       "startUtc": "2024-02-29T12:04:24.428Z",
+       "endUtc": "2024-03-01T12:23:31.970Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 19,
+       "startUtc": "2024-02-28T22:49:03.186Z",
+       "endUtc": "2024-03-01T00:52:36.338Z",
+       "startsBeforeSunrise": true
+      }
+     ],
+     "karana": [
+      {
+       "index": 38,
+       "startUtc": "2024-02-28T22:49:03.186Z",
+       "endUtc": "2024-02-29T11:54:12.028Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 39,
+       "startUtc": "2024-02-29T11:54:12.028Z",
+       "endUtc": "2024-03-01T00:52:36.338Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 13,
+       "startUtc": "2024-02-28T01:53:49.705Z",
+       "endUtc": "2024-02-29T04:43:09.082Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2024-02-29T04:43:09.082Z",
+       "endUtc": "2024-03-01T07:09:36.655Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 10,
+       "startUtc": "2024-02-28T11:29:38.913Z",
+       "endUtc": "2024-02-29T12:08:50.729Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 11,
+       "startUtc": "2024-02-29T12:08:50.729Z",
+       "endUtc": "2024-03-01T12:27:53.965Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kl-2027-01-01",
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.6869,
+   "date": "2027-01-01",
+   "utcOffsetHours": 8.0,
+   "tags": [
+    "new-year"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2026-12-31T23:18:10.867Z",
+   "sunsetUtc": "2027-01-01T11:14:56.925Z",
+   "nextSunriseUtc": "2027-01-01T23:18:38.057Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 23,
+       "startUtc": "2026-12-31T07:02:56.823Z",
+       "endUtc": "2027-01-01T07:40:33.681Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 24,
+       "startUtc": "2027-01-01T07:40:33.681Z",
+       "endUtc": "2027-01-02T08:54:40.745Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 47,
+       "startUtc": "2026-12-31T19:16:49.779Z",
+       "endUtc": "2027-01-01T07:40:33.681Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 48,
+       "startUtc": "2027-01-01T07:40:33.681Z",
+       "endUtc": "2027-01-01T20:13:26.417Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 49,
+       "startUtc": "2027-01-01T20:13:26.417Z",
+       "endUtc": "2027-01-02T08:54:40.745Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 13,
+       "startUtc": "2026-12-31T10:32:50.821Z",
+       "endUtc": "2027-01-01T11:48:40.274Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2027-01-01T11:48:40.274Z",
+       "endUtc": "2027-01-02T13:38:27.634Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 5,
+       "startUtc": "2026-12-31T06:36:39.948Z",
+       "endUtc": "2027-01-01T05:53:21.315Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 6,
+       "startUtc": "2027-01-01T05:53:21.315Z",
+       "endUtc": "2027-01-02T05:38:03.361Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 23,
+       "startUtc": "2026-12-31T07:02:56.823Z",
+       "endUtc": "2027-01-01T07:40:33.681Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 24,
+       "startUtc": "2027-01-01T07:40:33.681Z",
+       "endUtc": "2027-01-02T08:54:40.745Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 47,
+       "startUtc": "2026-12-31T19:16:49.779Z",
+       "endUtc": "2027-01-01T07:40:33.681Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 48,
+       "startUtc": "2027-01-01T07:40:33.681Z",
+       "endUtc": "2027-01-01T20:13:26.417Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 49,
+       "startUtc": "2027-01-01T20:13:26.417Z",
+       "endUtc": "2027-01-02T08:54:40.745Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 13,
+       "startUtc": "2026-12-31T10:35:06.371Z",
+       "endUtc": "2027-01-01T11:50:59.172Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2027-01-01T11:50:59.172Z",
+       "endUtc": "2027-01-02T13:40:49.319Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 5,
+       "startUtc": "2026-12-31T06:40:50.115Z",
+       "endUtc": "2027-01-01T05:57:36.947Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 6,
+       "startUtc": "2027-01-01T05:57:36.947Z",
+       "endUtc": "2027-01-02T05:42:23.646Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "nyc-2010-07-04",
+   "place": "New York",
+   "latitude": 40.7128,
+   "longitude": -74.006,
+   "date": "2010-07-04",
+   "utcOffsetHours": -4.0,
+   "tags": [
+    "mid-latitude"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2010-07-04T09:30:13.271Z",
+   "sunsetUtc": "2010-07-05T00:30:26.837Z",
+   "nextSunriseUtc": "2010-07-05T09:30:48.037Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 22,
+       "startUtc": "2010-07-04T01:42:34.600Z",
+       "endUtc": "2010-07-05T03:19:35.526Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 23,
+       "startUtc": "2010-07-05T03:19:35.526Z",
+       "endUtc": "2010-07-06T04:19:25.212Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 44,
+       "startUtc": "2010-07-04T01:42:34.600Z",
+       "endUtc": "2010-07-04T14:35:13.447Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 45,
+       "startUtc": "2010-07-04T14:35:13.447Z",
+       "endUtc": "2010-07-05T03:19:35.526Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 46,
+       "startUtc": "2010-07-05T03:19:35.526Z",
+       "endUtc": "2010-07-05T15:54:36.673Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 25,
+       "startUtc": "2010-07-03T08:12:53.620Z",
+       "endUtc": "2010-07-04T10:45:44.294Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 26,
+       "startUtc": "2010-07-04T10:45:44.294Z",
+       "endUtc": "2010-07-05T12:48:06.145Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 4,
+       "startUtc": "2010-07-03T13:02:20.463Z",
+       "endUtc": "2010-07-04T13:35:15.180Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 5,
+       "startUtc": "2010-07-04T13:35:15.180Z",
+       "endUtc": "2010-07-05T13:42:59.432Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 22,
+       "startUtc": "2010-07-04T01:42:34.600Z",
+       "endUtc": "2010-07-05T03:19:35.526Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 23,
+       "startUtc": "2010-07-05T03:19:35.526Z",
+       "endUtc": "2010-07-06T04:19:25.212Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 44,
+       "startUtc": "2010-07-04T01:42:34.600Z",
+       "endUtc": "2010-07-04T14:35:13.447Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 45,
+       "startUtc": "2010-07-04T14:35:13.447Z",
+       "endUtc": "2010-07-05T03:19:35.526Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 46,
+       "startUtc": "2010-07-05T03:19:35.526Z",
+       "endUtc": "2010-07-05T15:54:36.673Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 25,
+       "startUtc": "2010-07-03T08:15:18.934Z",
+       "endUtc": "2010-07-04T10:48:07.306Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 26,
+       "startUtc": "2010-07-04T10:48:07.306Z",
+       "endUtc": "2010-07-05T12:50:25.975Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 4,
+       "startUtc": "2010-07-03T13:06:49.056Z",
+       "endUtc": "2010-07-04T13:39:39.879Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 5,
+       "startUtc": "2010-07-04T13:39:39.879Z",
+       "endUtc": "2010-07-05T13:47:18.955Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "nyc-2000-02-29",
+   "place": "New York",
+   "latitude": 40.7128,
+   "longitude": -74.006,
+   "date": "2000-02-29",
+   "utcOffsetHours": -5.0,
+   "tags": [
+    "leap-day"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2000-02-29T11:30:57.691Z",
+   "sunsetUtc": "2000-02-29T22:46:33.384Z",
+   "nextSunriseUtc": "2000-03-01T11:29:26.194Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 24,
+       "startUtc": "2000-02-28T19:43:10.793Z",
+       "endUtc": "2000-02-29T22:20:54.305Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 25,
+       "startUtc": "2000-02-29T22:20:54.305Z",
+       "endUtc": "2000-03-02T00:45:18.340Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 49,
+       "startUtc": "2000-02-29T09:02:50.903Z",
+       "endUtc": "2000-02-29T22:20:54.305Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 50,
+       "startUtc": "2000-02-29T22:20:54.305Z",
+       "endUtc": "2000-03-01T11:35:35.114Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 18,
+       "startUtc": "2000-02-28T12:03:56.975Z",
+       "endUtc": "2000-02-29T15:09:28.379Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 19,
+       "startUtc": "2000-02-29T15:09:28.379Z",
+       "endUtc": "2000-03-01T18:05:58.010Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 15,
+       "startUtc": "2000-02-28T20:35:47.585Z",
+       "endUtc": "2000-02-29T21:33:04.914Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 16,
+       "startUtc": "2000-02-29T21:33:04.914Z",
+       "endUtc": "2000-03-01T22:20:51.574Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 24,
+       "startUtc": "2000-02-28T19:43:10.793Z",
+       "endUtc": "2000-02-29T22:20:54.305Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 25,
+       "startUtc": "2000-02-29T22:20:54.305Z",
+       "endUtc": "2000-03-02T00:45:18.340Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 49,
+       "startUtc": "2000-02-29T09:02:50.903Z",
+       "endUtc": "2000-02-29T22:20:54.305Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 50,
+       "startUtc": "2000-02-29T22:20:54.305Z",
+       "endUtc": "2000-03-01T11:35:35.114Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 18,
+       "startUtc": "2000-02-28T12:06:24.170Z",
+       "endUtc": "2000-02-29T15:11:55.385Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 19,
+       "startUtc": "2000-02-29T15:11:55.385Z",
+       "endUtc": "2000-03-01T18:08:23.602Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 15,
+       "startUtc": "2000-02-28T20:40:19.049Z",
+       "endUtc": "2000-02-29T21:37:35.531Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 16,
+       "startUtc": "2000-02-29T21:37:35.531Z",
+       "endUtc": "2000-03-01T22:25:19.641Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "nyc-2024-03-10",
+   "place": "New York",
+   "latitude": 40.7128,
+   "longitude": -74.006,
+   "date": "2024-03-10",
+   "utcOffsetHours": -4.0,
+   "tags": [
+    "dst-change-day",
+    "dst-start"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2024-03-10T11:14:55.929Z",
+   "sunsetUtc": "2024-03-10T22:57:54.106Z",
+   "nextSunriseUtc": "2024-03-11T11:13:18.916Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 0,
+       "startUtc": "2024-03-10T09:00:26.403Z",
+       "endUtc": "2024-03-11T05:15:29.235Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 1,
+       "startUtc": "2024-03-11T05:15:29.235Z",
+       "endUtc": "2024-03-12T01:43:35.611Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 0,
+       "startUtc": "2024-03-10T09:00:26.403Z",
+       "endUtc": "2024-03-10T19:06:57.616Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 1,
+       "startUtc": "2024-03-10T19:06:57.616Z",
+       "endUtc": "2024-03-11T05:15:29.235Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 2,
+       "startUtc": "2024-03-11T05:15:29.235Z",
+       "endUtc": "2024-03-11T15:27:17.337Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 24,
+       "startUtc": "2024-03-09T23:17:02.999Z",
+       "endUtc": "2024-03-10T20:15:58.249Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 25,
+       "startUtc": "2024-03-10T20:15:58.249Z",
+       "endUtc": "2024-03-11T17:23:33.877Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 22,
+       "startUtc": "2024-03-10T10:26:08.786Z",
+       "endUtc": "2024-03-11T06:10:16.121Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 23,
+       "startUtc": "2024-03-11T06:10:16.121Z",
+       "endUtc": "2024-03-12T02:05:40.455Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 0,
+       "startUtc": "2024-03-10T09:00:26.403Z",
+       "endUtc": "2024-03-11T05:15:29.235Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 1,
+       "startUtc": "2024-03-11T05:15:29.235Z",
+       "endUtc": "2024-03-12T01:43:35.611Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 0,
+       "startUtc": "2024-03-10T09:00:26.403Z",
+       "endUtc": "2024-03-10T19:06:57.616Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 1,
+       "startUtc": "2024-03-10T19:06:57.616Z",
+       "endUtc": "2024-03-11T05:15:29.235Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 2,
+       "startUtc": "2024-03-11T05:15:29.235Z",
+       "endUtc": "2024-03-11T15:27:17.337Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 24,
+       "startUtc": "2024-03-09T23:18:56.934Z",
+       "endUtc": "2024-03-10T20:17:52.483Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 25,
+       "startUtc": "2024-03-10T20:17:52.483Z",
+       "endUtc": "2024-03-11T17:25:29.376Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 22,
+       "startUtc": "2024-03-10T10:29:42.714Z",
+       "endUtc": "2024-03-11T06:13:51.360Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 23,
+       "startUtc": "2024-03-11T06:13:51.360Z",
+       "endUtc": "2024-03-12T02:09:18.456Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "nyc-2024-11-03",
+   "place": "New York",
+   "latitude": 40.7128,
+   "longitude": -74.006,
+   "date": "2024-11-03",
+   "utcOffsetHours": -5.0,
+   "tags": [
+    "dst-change-day",
+    "dst-end"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2024-11-03T11:29:22.463Z",
+   "sunsetUtc": "2024-11-03T21:49:16.654Z",
+   "nextSunriseUtc": "2024-11-04T11:30:33.047Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 1,
+       "startUtc": "2024-11-02T14:52:23.109Z",
+       "endUtc": "2024-11-03T16:35:43.689Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 2,
+       "startUtc": "2024-11-03T16:35:43.689Z",
+       "endUtc": "2024-11-04T17:54:44.256Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 3,
+       "startUtc": "2024-11-03T03:46:57.610Z",
+       "endUtc": "2024-11-03T16:35:43.689Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 4,
+       "startUtc": "2024-11-03T16:35:43.689Z",
+       "endUtc": "2024-11-04T05:18:24.453Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 5,
+       "startUtc": "2024-11-04T05:18:24.453Z",
+       "endUtc": "2024-11-04T17:54:44.256Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 16,
+       "startUtc": "2024-11-03T00:16:59.854Z",
+       "endUtc": "2024-11-04T02:22:40.219Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 17,
+       "startUtc": "2024-11-04T02:22:40.219Z",
+       "endUtc": "2024-11-05T04:04:11.241Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 4,
+       "startUtc": "2024-11-03T05:48:19.377Z",
+       "endUtc": "2024-11-04T05:52:17.656Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 5,
+       "startUtc": "2024-11-04T05:52:17.656Z",
+       "endUtc": "2024-11-05T05:36:51.710Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 1,
+       "startUtc": "2024-11-02T14:52:23.109Z",
+       "endUtc": "2024-11-03T16:35:43.689Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 2,
+       "startUtc": "2024-11-03T16:35:43.689Z",
+       "endUtc": "2024-11-04T17:54:44.256Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 3,
+       "startUtc": "2024-11-03T03:46:57.610Z",
+       "endUtc": "2024-11-03T16:35:43.689Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 4,
+       "startUtc": "2024-11-03T16:35:43.689Z",
+       "endUtc": "2024-11-04T05:18:24.453Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 5,
+       "startUtc": "2024-11-04T05:18:24.453Z",
+       "endUtc": "2024-11-04T17:54:44.256Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 16,
+       "startUtc": "2024-11-03T00:19:22.660Z",
+       "endUtc": "2024-11-04T02:25:00.935Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 17,
+       "startUtc": "2024-11-04T02:25:00.935Z",
+       "endUtc": "2024-11-05T04:06:29.674Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 4,
+       "startUtc": "2024-11-03T05:52:42.549Z",
+       "endUtc": "2024-11-04T05:56:37.459Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 5,
+       "startUtc": "2024-11-04T05:56:37.459Z",
+       "endUtc": "2024-11-05T05:41:07.854Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "oslo-2005-06-21",
+   "place": "Oslo",
+   "latitude": 59.9139,
+   "longitude": 10.7522,
+   "date": "2005-06-21",
+   "utcOffsetHours": 2.0,
+   "tags": [
+    "high-latitude",
+    "midsummer"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2005-06-21T01:53:49.439Z",
+   "sunsetUtc": "2005-06-21T20:43:41.220Z",
+   "nextSunriseUtc": "2005-06-22T01:54:04.026Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 13,
+       "startUtc": "2005-06-20T10:26:08.926Z",
+       "endUtc": "2005-06-21T07:33:02.731Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2005-06-21T07:33:02.731Z",
+       "endUtc": "2005-06-22T04:13:49.800Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 27,
+       "startUtc": "2005-06-20T21:03:29.454Z",
+       "endUtc": "2005-06-21T07:33:02.731Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 28,
+       "startUtc": "2005-06-21T07:33:02.731Z",
+       "endUtc": "2005-06-21T17:56:03.460Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 29,
+       "startUtc": "2005-06-21T17:56:03.460Z",
+       "endUtc": "2005-06-22T04:13:49.800Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 17,
+       "startUtc": "2005-06-20T19:13:39.085Z",
+       "endUtc": "2005-06-21T16:57:09.290Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 18,
+       "startUtc": "2005-06-21T16:57:09.290Z",
+       "endUtc": "2005-06-22T14:19:00.182Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 22,
+       "startUtc": "2005-06-20T20:42:40.710Z",
+       "endUtc": "2005-06-21T17:05:58.911Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 23,
+       "startUtc": "2005-06-21T17:05:58.911Z",
+       "endUtc": "2005-06-22T13:11:23.042Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 13,
+       "startUtc": "2005-06-20T10:26:08.926Z",
+       "endUtc": "2005-06-21T07:33:02.731Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2005-06-21T07:33:02.731Z",
+       "endUtc": "2005-06-22T04:13:49.800Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 27,
+       "startUtc": "2005-06-20T21:03:29.454Z",
+       "endUtc": "2005-06-21T07:33:02.731Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 28,
+       "startUtc": "2005-06-21T07:33:02.731Z",
+       "endUtc": "2005-06-21T17:56:03.460Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 29,
+       "startUtc": "2005-06-21T17:56:03.460Z",
+       "endUtc": "2005-06-22T04:13:49.800Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 17,
+       "startUtc": "2005-06-20T19:15:38.434Z",
+       "endUtc": "2005-06-21T16:59:06.188Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 18,
+       "startUtc": "2005-06-21T16:59:06.188Z",
+       "endUtc": "2005-06-22T14:20:55.623Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 22,
+       "startUtc": "2005-06-20T20:46:24.395Z",
+       "endUtc": "2005-06-21T17:09:38.593Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 23,
+       "startUtc": "2005-06-21T17:09:38.593Z",
+       "endUtc": "2005-06-22T13:15:00.266Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "oslo-2020-12-21",
+   "place": "Oslo",
+   "latitude": 59.9139,
+   "longitude": 10.7522,
+   "date": "2020-12-21",
+   "utcOffsetHours": 1.0,
+   "tags": [
+    "high-latitude",
+    "midwinter"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2020-12-21T08:18:23.303Z",
+   "sunsetUtc": "2020-12-21T14:12:10.180Z",
+   "nextSunriseUtc": "2020-12-22T08:18:50.803Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 6,
+       "startUtc": "2020-12-20T09:23:07.695Z",
+       "endUtc": "2020-12-21T10:45:35.120Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 7,
+       "startUtc": "2020-12-21T10:45:35.120Z",
+       "endUtc": "2020-12-22T12:44:49.613Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 13,
+       "startUtc": "2020-12-20T21:59:12.554Z",
+       "endUtc": "2020-12-21T10:45:35.120Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2020-12-21T10:45:35.120Z",
+       "endUtc": "2020-12-21T23:41:12.991Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 15,
+       "startUtc": "2020-12-21T23:41:12.991Z",
+       "endUtc": "2020-12-22T12:44:49.613Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 24,
+       "startUtc": "2020-12-20T15:19:57.745Z",
+       "endUtc": "2020-12-21T17:21:32.029Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 25,
+       "startUtc": "2020-12-21T17:21:32.029Z",
+       "endUtc": "2020-12-22T19:55:40.244Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 16,
+       "startUtc": "2020-12-21T06:00:01.142Z",
+       "endUtc": "2020-12-22T06:17:54.271Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 17,
+       "startUtc": "2020-12-22T06:17:54.271Z",
+       "endUtc": "2020-12-23T06:57:13.595Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 6,
+       "startUtc": "2020-12-20T09:23:07.695Z",
+       "endUtc": "2020-12-21T10:45:35.120Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 7,
+       "startUtc": "2020-12-21T10:45:35.120Z",
+       "endUtc": "2020-12-22T12:44:49.613Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 13,
+       "startUtc": "2020-12-20T21:59:12.554Z",
+       "endUtc": "2020-12-21T10:45:35.120Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2020-12-21T10:45:35.120Z",
+       "endUtc": "2020-12-21T23:41:12.991Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 15,
+       "startUtc": "2020-12-21T23:41:12.991Z",
+       "endUtc": "2020-12-22T12:44:49.613Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 24,
+       "startUtc": "2020-12-20T15:22:17.406Z",
+       "endUtc": "2020-12-21T17:23:55.067Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 25,
+       "startUtc": "2020-12-21T17:23:55.067Z",
+       "endUtc": "2020-12-22T19:58:05.753Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 16,
+       "startUtc": "2020-12-21T06:04:22.770Z",
+       "endUtc": "2020-12-22T06:22:20.512Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 17,
+       "startUtc": "2020-12-22T06:22:20.512Z",
+       "endUtc": "2020-12-23T07:01:42.936Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "oslo-2024-03-31",
+   "place": "Oslo",
+   "latitude": 59.9139,
+   "longitude": 10.7522,
+   "date": "2024-03-31",
+   "utcOffsetHours": 2.0,
+   "tags": [
+    "dst-change-day",
+    "dst-start",
+    "high-latitude"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2024-03-31T04:44:19.279Z",
+   "sunsetUtc": "2024-03-31T17:59:10.052Z",
+   "nextSunriseUtc": "2024-04-01T04:41:18.482Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 20,
+       "startUtc": "2024-03-30T15:44:16.541Z",
+       "endUtc": "2024-03-31T16:01:32.629Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 21,
+       "startUtc": "2024-03-31T16:01:32.629Z",
+       "endUtc": "2024-04-01T15:40:15.412Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 41,
+       "startUtc": "2024-03-31T03:57:35.033Z",
+       "endUtc": "2024-03-31T16:01:32.629Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 42,
+       "startUtc": "2024-03-31T16:01:32.629Z",
+       "endUtc": "2024-04-01T03:55:50.141Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 43,
+       "startUtc": "2024-04-01T03:55:50.141Z",
+       "endUtc": "2024-04-01T15:40:15.412Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 17,
+       "startUtc": "2024-03-30T16:22:41.864Z",
+       "endUtc": "2024-03-31T17:16:02.909Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 18,
+       "startUtc": "2024-03-31T17:16:02.909Z",
+       "endUtc": "2024-04-01T17:31:47.161Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 16,
+       "startUtc": "2024-03-30T16:55:33.573Z",
+       "endUtc": "2024-03-31T16:02:51.995Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 17,
+       "startUtc": "2024-03-31T16:02:51.995Z",
+       "endUtc": "2024-04-01T14:40:05.448Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 20,
+       "startUtc": "2024-03-30T15:44:16.541Z",
+       "endUtc": "2024-03-31T16:01:32.629Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 21,
+       "startUtc": "2024-03-31T16:01:32.629Z",
+       "endUtc": "2024-04-01T15:40:15.412Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 41,
+       "startUtc": "2024-03-31T03:57:35.033Z",
+       "endUtc": "2024-03-31T16:01:32.629Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 42,
+       "startUtc": "2024-03-31T16:01:32.629Z",
+       "endUtc": "2024-04-01T03:55:50.141Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 43,
+       "startUtc": "2024-04-01T03:55:50.141Z",
+       "endUtc": "2024-04-01T15:40:15.412Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 17,
+       "startUtc": "2024-03-30T16:24:58.714Z",
+       "endUtc": "2024-03-31T17:18:16.467Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 18,
+       "startUtc": "2024-03-31T17:18:16.467Z",
+       "endUtc": "2024-04-01T17:33:57.227Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 16,
+       "startUtc": "2024-03-30T16:59:47.411Z",
+       "endUtc": "2024-03-31T16:07:00.575Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 17,
+       "startUtc": "2024-03-31T16:07:00.575Z",
+       "endUtc": "2024-04-01T14:44:08.427Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "reykjavik-2024-06-21",
+   "place": "Reykjavik",
+   "latitude": 64.1466,
+   "longitude": -21.9426,
+   "date": "2024-06-21",
+   "utcOffsetHours": 0.0,
+   "tags": [
+    "high-latitude",
+    "midsummer"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2024-06-21T02:55:38.850Z",
+   "sunsetUtc": "2024-06-22T00:03:41.008Z",
+   "nextSunriseUtc": "2024-06-22T02:56:00.161Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 14,
+       "startUtc": "2024-06-21T02:02:13.944Z",
+       "endUtc": "2024-06-22T01:07:53.072Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 15,
+       "startUtc": "2024-06-22T01:07:53.072Z",
+       "endUtc": "2024-06-22T23:43:37.344Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 28,
+       "startUtc": "2024-06-21T02:02:13.944Z",
+       "endUtc": "2024-06-21T13:39:12.959Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 29,
+       "startUtc": "2024-06-21T13:39:12.959Z",
+       "endUtc": "2024-06-22T01:07:53.072Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 30,
+       "startUtc": "2024-06-22T01:07:53.072Z",
+       "endUtc": "2024-06-22T12:29:03.645Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 17,
+       "startUtc": "2024-06-20T12:29:28.163Z",
+       "endUtc": "2024-06-21T12:38:24.125Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 18,
+       "startUtc": "2024-06-21T12:38:24.125Z",
+       "endUtc": "2024-06-22T12:14:16.400Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 22,
+       "startUtc": "2024-06-20T14:22:11.471Z",
+       "endUtc": "2024-06-21T12:52:27.058Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 23,
+       "startUtc": "2024-06-21T12:52:27.058Z",
+       "endUtc": "2024-06-22T10:55:51.377Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 14,
+       "startUtc": "2024-06-21T02:02:13.944Z",
+       "endUtc": "2024-06-22T01:07:53.072Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 15,
+       "startUtc": "2024-06-22T01:07:53.072Z",
+       "endUtc": "2024-06-22T23:43:37.344Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 28,
+       "startUtc": "2024-06-21T02:02:13.944Z",
+       "endUtc": "2024-06-21T13:39:12.959Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 29,
+       "startUtc": "2024-06-21T13:39:12.959Z",
+       "endUtc": "2024-06-22T01:07:53.072Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 30,
+       "startUtc": "2024-06-22T01:07:53.072Z",
+       "endUtc": "2024-06-22T12:29:03.645Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 17,
+       "startUtc": "2024-06-20T12:31:41.035Z",
+       "endUtc": "2024-06-21T12:40:33.741Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 18,
+       "startUtc": "2024-06-21T12:40:33.741Z",
+       "endUtc": "2024-06-22T12:16:23.312Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 22,
+       "startUtc": "2024-06-20T14:26:18.694Z",
+       "endUtc": "2024-06-21T12:56:29.026Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 23,
+       "startUtc": "2024-06-21T12:56:29.026Z",
+       "endUtc": "2024-06-22T10:59:48.912Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "reykjavik-2024-12-21",
+   "place": "Reykjavik",
+   "latitude": 64.1466,
+   "longitude": -21.9426,
+   "date": "2024-12-21",
+   "utcOffsetHours": 0.0,
+   "tags": [
+    "high-latitude",
+    "midwinter"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2024-12-21T11:22:39.518Z",
+   "sunsetUtc": "2024-12-21T15:29:32.294Z",
+   "nextSunriseUtc": "2024-12-22T11:23:04.149Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 21,
+       "startUtc": "2024-12-21T06:51:45.827Z",
+       "endUtc": "2024-12-22T09:02:27.069Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 22,
+       "startUtc": "2024-12-22T09:02:27.069Z",
+       "endUtc": "2024-12-23T11:38:15.796Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 42,
+       "startUtc": "2024-12-21T06:51:45.827Z",
+       "endUtc": "2024-12-21T19:53:02.563Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 43,
+       "startUtc": "2024-12-21T19:53:02.563Z",
+       "endUtc": "2024-12-22T09:02:27.069Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 44,
+       "startUtc": "2024-12-22T09:02:27.069Z",
+       "endUtc": "2024-12-22T22:18:11.526Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 10,
+       "startUtc": "2024-12-20T22:05:50.770Z",
+       "endUtc": "2024-12-22T00:32:32.321Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 11,
+       "startUtc": "2024-12-22T00:32:32.321Z",
+       "endUtc": "2024-12-23T03:27:24.883Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 1,
+       "startUtc": "2024-12-20T12:20:34.144Z",
+       "endUtc": "2024-12-21T12:31:10.459Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 2,
+       "startUtc": "2024-12-21T12:31:10.459Z",
+       "endUtc": "2024-12-22T13:08:24.975Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 21,
+       "startUtc": "2024-12-21T06:51:45.827Z",
+       "endUtc": "2024-12-22T09:02:27.069Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 22,
+       "startUtc": "2024-12-22T09:02:27.069Z",
+       "endUtc": "2024-12-23T11:38:15.796Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 42,
+       "startUtc": "2024-12-21T06:51:45.827Z",
+       "endUtc": "2024-12-21T19:53:02.563Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 43,
+       "startUtc": "2024-12-21T19:53:02.563Z",
+       "endUtc": "2024-12-22T09:02:27.069Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 44,
+       "startUtc": "2024-12-22T09:02:27.069Z",
+       "endUtc": "2024-12-22T22:18:11.526Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 10,
+       "startUtc": "2024-12-20T22:08:12.798Z",
+       "endUtc": "2024-12-22T00:34:57.487Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 11,
+       "startUtc": "2024-12-22T00:34:57.487Z",
+       "endUtc": "2024-12-23T03:29:51.958Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 1,
+       "startUtc": "2024-12-20T12:24:53.984Z",
+       "endUtc": "2024-12-21T12:35:35.858Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 2,
+       "startUtc": "2024-12-21T12:35:35.858Z",
+       "endUtc": "2024-12-22T13:12:54.372Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "sydney-2016-01-01",
+   "place": "Sydney",
+   "latitude": -33.8688,
+   "longitude": 151.2093,
+   "date": "2016-01-01",
+   "utcOffsetHours": 11.0,
+   "tags": [
+    "southern",
+    "new-year"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2015-12-31T18:47:07.864Z",
+   "sunsetUtc": "2016-01-01T09:09:15.874Z",
+   "nextSunriseUtc": "2016-01-01T18:47:52.179Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 21,
+       "startUtc": "2015-12-31T13:35:52.039Z",
+       "endUtc": "2016-01-01T16:08:58.673Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 22,
+       "startUtc": "2016-01-01T16:08:58.673Z",
+       "endUtc": "2016-01-02T18:52:18.784Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 42,
+       "startUtc": "2015-12-31T13:35:52.039Z",
+       "endUtc": "2016-01-01T02:50:06.295Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 43,
+       "startUtc": "2016-01-01T02:50:06.295Z",
+       "endUtc": "2016-01-01T16:08:58.673Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 44,
+       "startUtc": "2016-01-01T16:08:58.673Z",
+       "endUtc": "2016-01-02T05:30:25.788Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 11,
+       "startUtc": "2015-12-31T11:48:30.994Z",
+       "endUtc": "2016-01-01T14:45:32.203Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 12,
+       "startUtc": "2016-01-01T14:45:32.203Z",
+       "endUtc": "2016-01-02T17:52:59.791Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 3,
+       "startUtc": "2015-12-31T07:50:18.907Z",
+       "endUtc": "2016-01-01T08:36:27.631Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 4,
+       "startUtc": "2016-01-01T08:36:27.631Z",
+       "endUtc": "2016-01-02T09:33:34.098Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 21,
+       "startUtc": "2015-12-31T13:35:52.039Z",
+       "endUtc": "2016-01-01T16:08:58.673Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 22,
+       "startUtc": "2016-01-01T16:08:58.673Z",
+       "endUtc": "2016-01-02T18:52:18.784Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 42,
+       "startUtc": "2015-12-31T13:35:52.039Z",
+       "endUtc": "2016-01-01T02:50:06.295Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 43,
+       "startUtc": "2016-01-01T02:50:06.295Z",
+       "endUtc": "2016-01-01T16:08:58.673Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 44,
+       "startUtc": "2016-01-01T16:08:58.673Z",
+       "endUtc": "2016-01-02T05:30:25.788Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 11,
+       "startUtc": "2015-12-31T11:50:56.487Z",
+       "endUtc": "2016-01-01T14:47:59.352Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 12,
+       "startUtc": "2016-01-01T14:47:59.352Z",
+       "endUtc": "2016-01-02T17:55:27.150Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 3,
+       "startUtc": "2015-12-31T07:54:46.426Z",
+       "endUtc": "2016-01-01T08:40:58.130Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 4,
+       "startUtc": "2016-01-01T08:40:58.130Z",
+       "endUtc": "2016-01-02T09:38:05.543Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "sydney-2024-04-07",
+   "place": "Sydney",
+   "latitude": -33.8688,
+   "longitude": 151.2093,
+   "date": "2024-04-07",
+   "utcOffsetHours": 10.0,
+   "tags": [
+    "southern",
+    "dst-change-day",
+    "dst-end"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2024-04-06T20:11:52.597Z",
+   "sunsetUtc": "2024-04-07T07:42:08.698Z",
+   "nextSunriseUtc": "2024-04-07T20:12:37.309Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 27,
+       "startUtc": "2024-04-06T04:49:45.188Z",
+       "endUtc": "2024-04-07T01:24:21.994Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 28,
+       "startUtc": "2024-04-07T01:24:21.994Z",
+       "endUtc": "2024-04-07T21:51:39.639Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 55,
+       "startUtc": "2024-04-06T15:08:32.036Z",
+       "endUtc": "2024-04-07T01:24:21.994Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 56,
+       "startUtc": "2024-04-07T01:24:21.994Z",
+       "endUtc": "2024-04-07T11:38:21.661Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 57,
+       "startUtc": "2024-04-07T11:38:21.661Z",
+       "endUtc": "2024-04-07T21:51:39.639Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 24,
+       "startUtc": "2024-04-06T10:00:15.125Z",
+       "endUtc": "2024-04-07T07:19:11.571Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 25,
+       "startUtc": "2024-04-07T07:19:11.571Z",
+       "endUtc": "2024-04-08T04:33:26.635Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 23,
+       "startUtc": "2024-04-06T00:27:00.370Z",
+       "endUtc": "2024-04-06T20:32:05.131Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 24,
+       "startUtc": "2024-04-06T20:32:05.131Z",
+       "endUtc": "2024-04-07T16:29:22.185Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 25,
+       "startUtc": "2024-04-07T16:29:22.185Z",
+       "endUtc": "2024-04-08T12:26:15.519Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 27,
+       "startUtc": "2024-04-06T04:49:45.188Z",
+       "endUtc": "2024-04-07T01:24:21.994Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 28,
+       "startUtc": "2024-04-07T01:24:21.994Z",
+       "endUtc": "2024-04-07T21:51:39.639Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 55,
+       "startUtc": "2024-04-06T15:08:32.036Z",
+       "endUtc": "2024-04-07T01:24:21.994Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 56,
+       "startUtc": "2024-04-07T01:24:21.994Z",
+       "endUtc": "2024-04-07T11:38:21.661Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 57,
+       "startUtc": "2024-04-07T11:38:21.661Z",
+       "endUtc": "2024-04-07T21:51:39.639Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 24,
+       "startUtc": "2024-04-06T10:02:11.435Z",
+       "endUtc": "2024-04-07T07:21:07.028Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 25,
+       "startUtc": "2024-04-07T07:21:07.028Z",
+       "endUtc": "2024-04-08T04:35:22.106Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 23,
+       "startUtc": "2024-04-06T00:30:39.748Z",
+       "endUtc": "2024-04-06T20:35:42.458Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 24,
+       "startUtc": "2024-04-06T20:35:42.458Z",
+       "endUtc": "2024-04-07T16:32:58.760Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 25,
+       "startUtc": "2024-04-07T16:32:58.760Z",
+       "endUtc": "2024-04-08T12:29:52.715Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "sydney-2024-10-06",
+   "place": "Sydney",
+   "latitude": -33.8688,
+   "longitude": 151.2093,
+   "date": "2024-10-06",
+   "utcOffsetHours": 11.0,
+   "tags": [
+    "southern",
+    "dst-change-day",
+    "dst-start"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2024-10-05T19:25:27.348Z",
+   "sunsetUtc": "2024-10-06T08:01:35.411Z",
+   "nextSunriseUtc": "2024-10-06T19:24:07.340Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 2,
+       "startUtc": "2024-10-05T00:01:10.550Z",
+       "endUtc": "2024-10-06T02:19:59.934Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 3,
+       "startUtc": "2024-10-06T02:19:59.934Z",
+       "endUtc": "2024-10-07T04:18:06.139Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 5,
+       "startUtc": "2024-10-05T13:12:44.182Z",
+       "endUtc": "2024-10-06T02:19:59.934Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 6,
+       "startUtc": "2024-10-06T02:19:59.934Z",
+       "endUtc": "2024-10-06T15:22:04.857Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 7,
+       "startUtc": "2024-10-06T15:22:04.857Z",
+       "endUtc": "2024-10-07T04:18:06.139Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 15,
+       "startUtc": "2024-10-05T15:51:34.513Z",
+       "endUtc": "2024-10-06T18:29:44.324Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 16,
+       "startUtc": "2024-10-06T18:29:44.324Z",
+       "endUtc": "2024-10-07T20:43:50.968Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 0,
+       "startUtc": "2024-10-04T23:29:27.730Z",
+       "endUtc": "2024-10-06T00:16:35.841Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 1,
+       "startUtc": "2024-10-06T00:16:35.841Z",
+       "endUtc": "2024-10-07T00:48:25.438Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 2,
+       "startUtc": "2024-10-05T00:01:10.550Z",
+       "endUtc": "2024-10-06T02:19:59.934Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 3,
+       "startUtc": "2024-10-06T02:19:59.934Z",
+       "endUtc": "2024-10-07T04:18:06.139Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 5,
+       "startUtc": "2024-10-05T13:12:44.182Z",
+       "endUtc": "2024-10-06T02:19:59.934Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 6,
+       "startUtc": "2024-10-06T02:19:59.934Z",
+       "endUtc": "2024-10-06T15:22:04.857Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 7,
+       "startUtc": "2024-10-06T15:22:04.857Z",
+       "endUtc": "2024-10-07T04:18:06.139Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 15,
+       "startUtc": "2024-10-05T15:54:00.114Z",
+       "endUtc": "2024-10-06T18:32:08.059Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 16,
+       "startUtc": "2024-10-06T18:32:08.059Z",
+       "endUtc": "2024-10-07T20:46:12.216Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 0,
+       "startUtc": "2024-10-04T23:33:58.144Z",
+       "endUtc": "2024-10-06T00:21:03.939Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 1,
+       "startUtc": "2024-10-06T00:21:03.939Z",
+       "endUtc": "2024-10-07T00:52:50.301Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "tromso-2023-06-21",
+   "place": "Tromso",
+   "latitude": 69.6492,
+   "longitude": 18.9553,
+   "date": "2023-06-21",
+   "utcOffsetHours": 2.0,
+   "tags": [
+    "polar",
+    "midsummer"
+   ],
+   "sunriseStatus": "no_sunrise_polar_day",
+   "sunriseUtc": null,
+   "sunsetUtc": null,
+   "nextSunriseUtc": null,
+   "items": null
+  },
+  {
+   "id": "tromso-2023-12-21",
+   "place": "Tromso",
+   "latitude": 69.6492,
+   "longitude": 18.9553,
+   "date": "2023-12-21",
+   "utcOffsetHours": 1.0,
+   "tags": [
+    "polar",
+    "midwinter"
+   ],
+   "sunriseStatus": "no_sunrise_polar_night",
+   "sunriseUtc": null,
+   "sunsetUtc": null,
+   "nextSunriseUtc": null,
+   "items": null
+  },
+  {
+   "id": "kl-kshaya-tithi",
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.6869,
+   "date": "2026-02-01",
+   "utcOffsetHours": 8.0,
+   "tags": [
+    "kshaya-tithi"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2026-01-31T23:27:08.184Z",
+   "sunsetUtc": "2026-02-01T11:26:24.756Z",
+   "nextSunriseUtc": "2026-02-01T23:27:12.190Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 13,
+       "startUtc": "2026-01-31T02:56:02.539Z",
+       "endUtc": "2026-02-01T00:23:04.934Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2026-02-01T00:23:04.934Z",
+       "endUtc": "2026-02-01T22:09:15.010Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 15,
+       "startUtc": "2026-02-01T22:09:15.010Z",
+       "endUtc": "2026-02-02T20:22:48.326Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 27,
+       "startUtc": "2026-01-31T13:37:42.185Z",
+       "endUtc": "2026-02-01T00:23:04.934Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 28,
+       "startUtc": "2026-02-01T00:23:04.934Z",
+       "endUtc": "2026-02-01T11:13:14.807Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 29,
+       "startUtc": "2026-02-01T11:13:14.807Z",
+       "endUtc": "2026-02-01T22:09:15.010Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 30,
+       "startUtc": "2026-02-01T22:09:15.010Z",
+       "endUtc": "2026-02-02T09:12:06.813Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 7,
+       "startUtc": "2026-01-31T19:54:32.560Z",
+       "endUtc": "2026-02-01T18:18:21.037Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 8,
+       "startUtc": "2026-02-01T18:18:21.037Z",
+       "endUtc": "2026-02-02T17:07:50.285Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 1,
+       "startUtc": "2026-01-31T07:45:32.266Z",
+       "endUtc": "2026-02-01T04:30:32.198Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 2,
+       "startUtc": "2026-02-01T04:30:32.198Z",
+       "endUtc": "2026-02-02T01:32:17.573Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 13,
+       "startUtc": "2026-01-31T02:56:02.539Z",
+       "endUtc": "2026-02-01T00:23:04.934Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2026-02-01T00:23:04.934Z",
+       "endUtc": "2026-02-01T22:09:15.010Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 15,
+       "startUtc": "2026-02-01T22:09:15.010Z",
+       "endUtc": "2026-02-02T20:22:48.326Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 27,
+       "startUtc": "2026-01-31T13:37:42.185Z",
+       "endUtc": "2026-02-01T00:23:04.934Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 28,
+       "startUtc": "2026-02-01T00:23:04.934Z",
+       "endUtc": "2026-02-01T11:13:14.807Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 29,
+       "startUtc": "2026-02-01T11:13:14.807Z",
+       "endUtc": "2026-02-01T22:09:15.010Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 30,
+       "startUtc": "2026-02-01T22:09:15.010Z",
+       "endUtc": "2026-02-02T09:12:06.813Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 7,
+       "startUtc": "2026-01-31T19:56:33.337Z",
+       "endUtc": "2026-02-01T18:20:23.765Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 8,
+       "startUtc": "2026-02-01T18:20:23.765Z",
+       "endUtc": "2026-02-02T17:09:55.702Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 1,
+       "startUtc": "2026-01-31T07:49:16.625Z",
+       "endUtc": "2026-02-01T04:34:19.006Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 2,
+       "startUtc": "2026-02-01T04:34:19.006Z",
+       "endUtc": "2026-02-02T01:36:07.995Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kl-vriddhi-tithi",
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.6869,
+   "date": "2026-02-09",
+   "utcOffsetHours": 8.0,
+   "tags": [
+    "vriddhi-tithi"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2026-02-08T23:27:16.221Z",
+   "sunsetUtc": "2026-02-09T11:27:33.522Z",
+   "nextSunriseUtc": "2026-02-09T23:27:13.467Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 21,
+       "startUtc": "2026-02-07T21:24:50.261Z",
+       "endUtc": "2026-02-08T23:31:39.473Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 22,
+       "startUtc": "2026-02-08T23:31:39.473Z",
+       "endUtc": "2026-02-10T01:57:42.050Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 43,
+       "startUtc": "2026-02-08T10:25:02.368Z",
+       "endUtc": "2026-02-08T23:31:39.473Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 44,
+       "startUtc": "2026-02-08T23:31:39.473Z",
+       "endUtc": "2026-02-09T12:43:06.760Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 45,
+       "startUtc": "2026-02-09T12:43:06.760Z",
+       "endUtc": "2026-02-10T01:57:42.050Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 15,
+       "startUtc": "2026-02-08T23:21:15.435Z",
+       "endUtc": "2026-02-10T02:13:42.658Z",
+       "startsBeforeSunrise": true
+      }
+     ],
+     "yoga": [
+      {
+       "index": 10,
+       "startUtc": "2026-02-08T18:16:46.812Z",
+       "endUtc": "2026-02-09T19:00:21.110Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 11,
+       "startUtc": "2026-02-09T19:00:21.110Z",
+       "endUtc": "2026-02-10T19:50:47.157Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 21,
+       "startUtc": "2026-02-07T21:24:50.261Z",
+       "endUtc": "2026-02-08T23:31:39.473Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 22,
+       "startUtc": "2026-02-08T23:31:39.473Z",
+       "endUtc": "2026-02-10T01:57:42.050Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 43,
+       "startUtc": "2026-02-08T10:25:02.368Z",
+       "endUtc": "2026-02-08T23:31:39.473Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 44,
+       "startUtc": "2026-02-08T23:31:39.473Z",
+       "endUtc": "2026-02-09T12:43:06.760Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 45,
+       "startUtc": "2026-02-09T12:43:06.760Z",
+       "endUtc": "2026-02-10T01:57:42.050Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 15,
+       "startUtc": "2026-02-08T23:23:40.813Z",
+       "endUtc": "2026-02-10T02:16:09.108Z",
+       "startsBeforeSunrise": true
+      }
+     ],
+     "yoga": [
+      {
+       "index": 10,
+       "startUtc": "2026-02-08T18:21:14.300Z",
+       "endUtc": "2026-02-09T19:04:50.715Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 11,
+       "startUtc": "2026-02-09T19:04:50.715Z",
+       "endUtc": "2026-02-10T19:55:17.120Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kl-revati-ashwini-wrap",
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.6869,
+   "date": "2026-01-25",
+   "utcOffsetHours": 8.0,
+   "tags": [
+    "nakshatra-wrap"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2026-01-24T23:26:15.271Z",
+   "sunsetUtc": "2026-01-25T11:24:45.032Z",
+   "nextSunriseUtc": "2026-01-25T23:26:25.508Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 6,
+       "startUtc": "2026-01-24T19:10:28.271Z",
+       "endUtc": "2026-01-25T17:40:48.534Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 7,
+       "startUtc": "2026-01-25T17:40:48.534Z",
+       "endUtc": "2026-01-26T15:48:32.848Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 12,
+       "startUtc": "2026-01-24T19:10:28.271Z",
+       "endUtc": "2026-01-25T06:28:33.102Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 13,
+       "startUtc": "2026-01-25T06:28:33.102Z",
+       "endUtc": "2026-01-25T17:40:48.534Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 14,
+       "startUtc": "2026-01-25T17:40:48.534Z",
+       "endUtc": "2026-01-26T04:47:23.801Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 26,
+       "startUtc": "2026-01-24T08:35:53.685Z",
+       "endUtc": "2026-01-25T07:55:51.904Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 0,
+       "startUtc": "2026-01-25T07:55:51.904Z",
+       "endUtc": "2026-01-26T06:53:07.957Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 20,
+       "startUtc": "2026-01-24T08:12:44.999Z",
+       "endUtc": "2026-01-25T05:57:05.643Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 21,
+       "startUtc": "2026-01-25T05:57:05.643Z",
+       "endUtc": "2026-01-26T03:23:02.690Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 6,
+       "startUtc": "2026-01-24T19:10:28.271Z",
+       "endUtc": "2026-01-25T17:40:48.534Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 7,
+       "startUtc": "2026-01-25T17:40:48.534Z",
+       "endUtc": "2026-01-26T15:48:32.848Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 12,
+       "startUtc": "2026-01-24T19:10:28.271Z",
+       "endUtc": "2026-01-25T06:28:33.102Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 13,
+       "startUtc": "2026-01-25T06:28:33.102Z",
+       "endUtc": "2026-01-25T17:40:48.534Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 14,
+       "startUtc": "2026-01-25T17:40:48.534Z",
+       "endUtc": "2026-01-26T04:47:23.801Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 26,
+       "startUtc": "2026-01-24T08:38:01.506Z",
+       "endUtc": "2026-01-25T07:57:57.633Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 0,
+       "startUtc": "2026-01-25T07:57:57.633Z",
+       "endUtc": "2026-01-26T06:55:11.683Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 20,
+       "startUtc": "2026-01-24T08:16:42.912Z",
+       "endUtc": "2026-01-25T06:01:00.182Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 21,
+       "startUtc": "2026-01-25T06:01:00.182Z",
+       "endUtc": "2026-01-26T03:26:53.964Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kl-boundary-at-sunrise-1-tithi",
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.6869,
+   "date": "2027-06-18",
+   "utcOffsetHours": 8.0,
+   "tags": [
+    "boundary-at-sunrise",
+    "tithi",
+    "offsetSeconds:0.080"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2027-06-17T23:05:14.172Z",
+   "sunsetUtc": "2027-06-18T11:23:23.109Z",
+   "nextSunriseUtc": "2027-06-18T23:05:26.765Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 13,
+       "startUtc": "2027-06-16T21:50:32.613Z",
+       "endUtc": "2027-06-17T23:05:14.252Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2027-06-17T23:05:14.252Z",
+       "endUtc": "2027-06-19T00:44:21.746Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 27,
+       "startUtc": "2027-06-17T10:24:45.134Z",
+       "endUtc": "2027-06-17T23:05:14.252Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 28,
+       "startUtc": "2027-06-17T23:05:14.252Z",
+       "endUtc": "2027-06-18T11:51:50.769Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 29,
+       "startUtc": "2027-06-18T11:51:50.769Z",
+       "endUtc": "2027-06-19T00:44:21.746Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 17,
+       "startUtc": "2027-06-17T15:49:10.249Z",
+       "endUtc": "2027-06-18T17:59:09.129Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 18,
+       "startUtc": "2027-06-18T17:59:09.129Z",
+       "endUtc": "2027-06-19T20:31:22.230Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 21,
+       "startUtc": "2027-06-17T00:02:26.017Z",
+       "endUtc": "2027-06-18T00:05:28.868Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 22,
+       "startUtc": "2027-06-18T00:05:28.868Z",
+       "endUtc": "2027-06-19T00:27:25.140Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 13,
+       "startUtc": "2027-06-16T21:50:32.613Z",
+       "endUtc": "2027-06-17T23:05:14.252Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2027-06-17T23:05:14.252Z",
+       "endUtc": "2027-06-19T00:44:21.746Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 27,
+       "startUtc": "2027-06-17T10:24:45.134Z",
+       "endUtc": "2027-06-17T23:05:14.252Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 28,
+       "startUtc": "2027-06-17T23:05:14.252Z",
+       "endUtc": "2027-06-18T11:51:50.769Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 29,
+       "startUtc": "2027-06-18T11:51:50.769Z",
+       "endUtc": "2027-06-19T00:44:21.746Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 17,
+       "startUtc": "2027-06-17T15:51:31.349Z",
+       "endUtc": "2027-06-18T18:01:32.344Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 18,
+       "startUtc": "2027-06-18T18:01:32.344Z",
+       "endUtc": "2027-06-19T20:33:47.333Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 21,
+       "startUtc": "2027-06-17T00:06:45.594Z",
+       "endUtc": "2027-06-18T00:09:51.969Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 22,
+       "startUtc": "2027-06-18T00:09:51.969Z",
+       "endUtc": "2027-06-19T00:31:51.537Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kl-boundary-at-sunrise-2-karana",
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.6869,
+   "date": "2027-06-18",
+   "utcOffsetHours": 8.0,
+   "tags": [
+    "boundary-at-sunrise",
+    "karana",
+    "offsetSeconds:0.080"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2027-06-17T23:05:14.172Z",
+   "sunsetUtc": "2027-06-18T11:23:23.109Z",
+   "nextSunriseUtc": "2027-06-18T23:05:26.765Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 13,
+       "startUtc": "2027-06-16T21:50:32.613Z",
+       "endUtc": "2027-06-17T23:05:14.252Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2027-06-17T23:05:14.252Z",
+       "endUtc": "2027-06-19T00:44:21.746Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 27,
+       "startUtc": "2027-06-17T10:24:45.134Z",
+       "endUtc": "2027-06-17T23:05:14.252Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 28,
+       "startUtc": "2027-06-17T23:05:14.252Z",
+       "endUtc": "2027-06-18T11:51:50.769Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 29,
+       "startUtc": "2027-06-18T11:51:50.769Z",
+       "endUtc": "2027-06-19T00:44:21.746Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 17,
+       "startUtc": "2027-06-17T15:49:10.249Z",
+       "endUtc": "2027-06-18T17:59:09.129Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 18,
+       "startUtc": "2027-06-18T17:59:09.129Z",
+       "endUtc": "2027-06-19T20:31:22.230Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 21,
+       "startUtc": "2027-06-17T00:02:26.017Z",
+       "endUtc": "2027-06-18T00:05:28.868Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 22,
+       "startUtc": "2027-06-18T00:05:28.868Z",
+       "endUtc": "2027-06-19T00:27:25.140Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 13,
+       "startUtc": "2027-06-16T21:50:32.613Z",
+       "endUtc": "2027-06-17T23:05:14.252Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 14,
+       "startUtc": "2027-06-17T23:05:14.252Z",
+       "endUtc": "2027-06-19T00:44:21.746Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 27,
+       "startUtc": "2027-06-17T10:24:45.134Z",
+       "endUtc": "2027-06-17T23:05:14.252Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 28,
+       "startUtc": "2027-06-17T23:05:14.252Z",
+       "endUtc": "2027-06-18T11:51:50.769Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 29,
+       "startUtc": "2027-06-18T11:51:50.769Z",
+       "endUtc": "2027-06-19T00:44:21.746Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 17,
+       "startUtc": "2027-06-17T15:51:31.349Z",
+       "endUtc": "2027-06-18T18:01:32.344Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 18,
+       "startUtc": "2027-06-18T18:01:32.344Z",
+       "endUtc": "2027-06-19T20:33:47.333Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 21,
+       "startUtc": "2027-06-17T00:06:45.594Z",
+       "endUtc": "2027-06-18T00:09:51.969Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 22,
+       "startUtc": "2027-06-18T00:09:51.969Z",
+       "endUtc": "2027-06-19T00:31:51.537Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kl-boundary-at-sunrise-3-nakshatra",
+   "place": "Kuala Lumpur",
+   "latitude": 3.139,
+   "longitude": 101.6869,
+   "date": "2029-09-03",
+   "utcOffsetHours": 8.0,
+   "tags": [
+    "boundary-at-sunrise",
+    "nakshatra",
+    "offsetSeconds:-8.735"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2029-09-02T23:07:41.543Z",
+   "sunsetUtc": "2029-09-03T11:17:26.958Z",
+   "nextSunriseUtc": "2029-09-03T23:07:26.950Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 24,
+       "startUtc": "2029-09-02T18:47:02.837Z",
+       "endUtc": "2029-09-03T19:21:37.429Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 25,
+       "startUtc": "2029-09-03T19:21:37.429Z",
+       "endUtc": "2029-09-04T19:06:24.822Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 48,
+       "startUtc": "2029-09-02T18:47:02.837Z",
+       "endUtc": "2029-09-03T07:10:23.152Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 49,
+       "startUtc": "2029-09-03T07:10:23.152Z",
+       "endUtc": "2029-09-03T19:21:37.429Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 50,
+       "startUtc": "2029-09-03T19:21:37.429Z",
+       "endUtc": "2029-09-04T07:20:20.437Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 5,
+       "startUtc": "2029-09-02T23:07:32.808Z",
+       "endUtc": "2029-09-04T00:12:10.737Z",
+       "startsBeforeSunrise": true
+      }
+     ],
+     "yoga": [
+      {
+       "index": 15,
+       "startUtc": "2029-09-02T17:21:32.956Z",
+       "endUtc": "2029-09-03T16:50:42.739Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 16,
+       "startUtc": "2029-09-03T16:50:42.739Z",
+       "endUtc": "2029-09-04T15:40:52.689Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 24,
+       "startUtc": "2029-09-02T18:47:02.837Z",
+       "endUtc": "2029-09-03T19:21:37.429Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 25,
+       "startUtc": "2029-09-03T19:21:37.429Z",
+       "endUtc": "2029-09-04T19:06:24.822Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 48,
+       "startUtc": "2029-09-02T18:47:02.837Z",
+       "endUtc": "2029-09-03T07:10:23.152Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 49,
+       "startUtc": "2029-09-03T07:10:23.152Z",
+       "endUtc": "2029-09-03T19:21:37.429Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 50,
+       "startUtc": "2029-09-03T19:21:37.429Z",
+       "endUtc": "2029-09-04T07:20:20.437Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 4,
+       "startUtc": "2029-09-01T21:20:13.822Z",
+       "endUtc": "2029-09-02T23:09:51.191Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 5,
+       "startUtc": "2029-09-02T23:09:51.191Z",
+       "endUtc": "2029-09-04T00:14:24.785Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 15,
+       "startUtc": "2029-09-02T17:25:51.485Z",
+       "endUtc": "2029-09-03T16:54:54.482Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 16,
+       "startUtc": "2029-09-03T16:54:54.482Z",
+       "endUtc": "2029-09-04T15:44:57.192Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "tromso-2024-01-15",
+   "place": "Tromso",
+   "latitude": 69.6492,
+   "longitude": 18.9553,
+   "date": "2024-01-15",
+   "utcOffsetHours": 1.0,
+   "tags": [
+    "polar",
+    "near-polar-edge-sunrise-returns"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2024-01-15T10:47:14.501Z",
+   "sunsetUtc": "2024-01-15T11:00:15.310Z",
+   "nextSunriseUtc": "2024-01-16T10:21:03.971Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 4,
+       "startUtc": "2024-01-14T23:29:41.900Z",
+       "endUtc": "2024-01-15T20:47:06.093Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 5,
+       "startUtc": "2024-01-15T20:47:06.093Z",
+       "endUtc": "2024-01-16T18:28:22.990Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 9,
+       "startUtc": "2024-01-15T10:05:43.808Z",
+       "endUtc": "2024-01-15T20:47:06.093Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 10,
+       "startUtc": "2024-01-15T20:47:06.093Z",
+       "endUtc": "2024-01-16T07:34:28.538Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 11,
+       "startUtc": "2024-01-16T07:34:28.538Z",
+       "endUtc": "2024-01-16T18:28:22.990Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 24,
+       "startUtc": "2024-01-15T02:27:25.154Z",
+       "endUtc": "2024-01-16T00:30:38.448Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 25,
+       "startUtc": "2024-01-16T00:30:38.448Z",
+       "endUtc": "2024-01-16T22:58:18.026Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 17,
+       "startUtc": "2024-01-14T20:51:50.959Z",
+       "endUtc": "2024-01-15T17:22:52.775Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 18,
+       "startUtc": "2024-01-15T17:22:52.775Z",
+       "endUtc": "2024-01-16T14:12:36.834Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 4,
+       "startUtc": "2024-01-14T23:29:41.900Z",
+       "endUtc": "2024-01-15T20:47:06.093Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 5,
+       "startUtc": "2024-01-15T20:47:06.093Z",
+       "endUtc": "2024-01-16T18:28:22.990Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 9,
+       "startUtc": "2024-01-15T10:05:43.808Z",
+       "endUtc": "2024-01-15T20:47:06.093Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 10,
+       "startUtc": "2024-01-15T20:47:06.093Z",
+       "endUtc": "2024-01-16T07:34:28.538Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 11,
+       "startUtc": "2024-01-16T07:34:28.538Z",
+       "endUtc": "2024-01-16T18:28:22.990Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 24,
+       "startUtc": "2024-01-15T02:29:24.023Z",
+       "endUtc": "2024-01-16T00:32:39.314Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 25,
+       "startUtc": "2024-01-16T00:32:39.314Z",
+       "endUtc": "2024-01-16T23:00:21.287Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 17,
+       "startUtc": "2024-01-14T20:55:32.480Z",
+       "endUtc": "2024-01-15T17:26:37.309Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 18,
+       "startUtc": "2024-01-15T17:26:37.309Z",
+       "endUtc": "2024-01-16T14:16:25.081Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "tromso-2024-01-14",
+   "place": "Tromso",
+   "latitude": 69.6492,
+   "longitude": 18.9553,
+   "date": "2024-01-14",
+   "utcOffsetHours": 1.0,
+   "tags": [
+    "polar",
+    "near-polar-edge-no-sunrise"
+   ],
+   "sunriseStatus": "no_sunrise_polar_night",
+   "sunriseUtc": null,
+   "sunsetUtc": null,
+   "nextSunriseUtc": null,
+   "items": null
+  },
+  {
+   "id": "tromso-2024-05-17",
+   "place": "Tromso",
+   "latitude": 69.6492,
+   "longitude": 18.9553,
+   "date": "2024-05-17",
+   "utcOffsetHours": 2.0,
+   "tags": [
+    "polar",
+    "near-polar-edge-sunrise-last",
+    "no-sunset-or-next-sunrise"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2024-05-16T23:09:04.657Z",
+   "sunsetUtc": null,
+   "nextSunriseUtc": null,
+   "items": null
+  },
+  {
+   "id": "tromso-2024-05-18",
+   "place": "Tromso",
+   "latitude": 69.6492,
+   "longitude": 18.9553,
+   "date": "2024-05-18",
+   "utcOffsetHours": 2.0,
+   "tags": [
+    "polar",
+    "near-polar-edge-no-sunrise"
+   ],
+   "sunriseStatus": "no_sunrise_polar_day",
+   "sunriseUtc": null,
+   "sunsetUtc": null,
+   "nextSunriseUtc": null,
+   "items": null
+  },
+  {
+   "id": "tromso-2024-07-26",
+   "place": "Tromso",
+   "latitude": 69.6492,
+   "longitude": 18.9553,
+   "date": "2024-07-26",
+   "utcOffsetHours": 2.0,
+   "tags": [
+    "polar",
+    "near-polar-edge-sunrise-returns"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2024-07-25T23:20:15.517Z",
+   "sunsetUtc": "2024-07-26T22:05:16.758Z",
+   "nextSunriseUtc": "2024-07-26T23:37:02.723Z",
+   "items": {
+    "kp_old": {
+     "tithi": [
+      {
+       "index": 20,
+       "startUtc": "2024-07-25T20:28:48.974Z",
+       "endUtc": "2024-07-26T18:00:55.463Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 21,
+       "startUtc": "2024-07-26T18:00:55.463Z",
+       "endUtc": "2024-07-27T15:49:59.374Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 40,
+       "startUtc": "2024-07-25T20:28:48.974Z",
+       "endUtc": "2024-07-26T07:12:55.531Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 41,
+       "startUtc": "2024-07-26T07:12:55.531Z",
+       "endUtc": "2024-07-26T18:00:55.463Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 42,
+       "startUtc": "2024-07-26T18:00:55.463Z",
+       "endUtc": "2024-07-27T04:53:10.954Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 25,
+       "startUtc": "2024-07-25T10:36:55.218Z",
+       "endUtc": "2024-07-26T08:50:34.746Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 26,
+       "startUtc": "2024-07-26T08:50:34.746Z",
+       "endUtc": "2024-07-27T07:19:58.606Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 6,
+       "startUtc": "2024-07-25T22:46:06.794Z",
+       "endUtc": "2024-07-26T19:43:33.699Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 7,
+       "startUtc": "2024-07-26T19:43:33.699Z",
+       "endUtc": "2024-07-27T16:55:07.566Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    },
+    "kp_new": {
+     "tithi": [
+      {
+       "index": 20,
+       "startUtc": "2024-07-25T20:28:48.974Z",
+       "endUtc": "2024-07-26T18:00:55.463Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 21,
+       "startUtc": "2024-07-26T18:00:55.463Z",
+       "endUtc": "2024-07-27T15:49:59.374Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "karana": [
+      {
+       "index": 40,
+       "startUtc": "2024-07-25T20:28:48.974Z",
+       "endUtc": "2024-07-26T07:12:55.531Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 41,
+       "startUtc": "2024-07-26T07:12:55.531Z",
+       "endUtc": "2024-07-26T18:00:55.463Z",
+       "startsBeforeSunrise": false
+      },
+      {
+       "index": 42,
+       "startUtc": "2024-07-26T18:00:55.463Z",
+       "endUtc": "2024-07-27T04:53:10.954Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "nakshatra": [
+      {
+       "index": 25,
+       "startUtc": "2024-07-25T10:38:55.386Z",
+       "endUtc": "2024-07-26T08:52:36.179Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 26,
+       "startUtc": "2024-07-26T08:52:36.179Z",
+       "endUtc": "2024-07-27T07:22:01.603Z",
+       "startsBeforeSunrise": false
+      }
+     ],
+     "yoga": [
+      {
+       "index": 6,
+       "startUtc": "2024-07-25T22:49:53.390Z",
+       "endUtc": "2024-07-26T19:47:22.658Z",
+       "startsBeforeSunrise": true
+      },
+      {
+       "index": 7,
+       "startUtc": "2024-07-26T19:47:22.658Z",
+       "endUtc": "2024-07-27T16:58:59.245Z",
+       "startsBeforeSunrise": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "tromso-2024-07-25",
+   "place": "Tromso",
+   "latitude": 69.6492,
+   "longitude": 18.9553,
+   "date": "2024-07-25",
+   "utcOffsetHours": 2.0,
+   "tags": [
+    "polar",
+    "near-polar-edge-no-sunrise"
+   ],
+   "sunriseStatus": "no_sunrise_polar_day",
+   "sunriseUtc": null,
+   "sunsetUtc": null,
+   "nextSunriseUtc": null,
+   "items": null
+  },
+  {
+   "id": "tromso-2024-11-26",
+   "place": "Tromso",
+   "latitude": 69.6492,
+   "longitude": 18.9553,
+   "date": "2024-11-26",
+   "utcOffsetHours": 1.0,
+   "tags": [
+    "polar",
+    "near-polar-edge-sunrise-last",
+    "no-sunset-or-next-sunrise"
+   ],
+   "sunriseStatus": "ok",
+   "sunriseUtc": "2024-11-26T10:06:19.939Z",
+   "sunsetUtc": "2024-11-26T10:56:06.335Z",
+   "nextSunriseUtc": null,
+   "items": null
+  },
+  {
+   "id": "tromso-2024-11-27",
+   "place": "Tromso",
+   "latitude": 69.6492,
+   "longitude": 18.9553,
+   "date": "2024-11-27",
+   "utcOffsetHours": 1.0,
+   "tags": [
+    "polar",
+    "near-polar-edge-no-sunrise"
+   ],
+   "sunriseStatus": "no_sunrise_polar_night",
+   "sunriseUtc": null,
+   "sunsetUtc": null,
+   "nextSunriseUtc": null,
+   "items": null
+  }
+ ]
+}

@@ -118,6 +118,7 @@ JSON 404. `/api/*` allows any origin (CORS `*`); the API has no cookies or auth.
 - `POST /api/horary` — horary chart for numbers 1–249 with the lagna at the start of the sub (midpoint only behind `useSubMidpoint`), via RAMC inversion.
 - `POST /api/dasha/locate` — Locate Dasa: the running dasha, bhukti, antara and sookshma lords (and the sookshma window's start and end) at a target date and time, from the birth Moon, 120-year sequence in exact integer units. Needs `ayanamsa`, the birth fields and `target: { year, month, day, hour?, minute?, second?, utcOffsetHours?, ambiguousTime? }` (time defaults to 00:00; with `locationId` the offset is resolved at the target; with coordinates `target.utcOffsetHours` is required). A target outside the sequence is 200 with `current: null`.
 - `POST /api/match` — KP Dasavidha Porutham for two charts (rules 1, 3, 4, 6, 7, 8 and 10 only).
+- `POST /api/panchang` — panchang of one civil date and place: sunrise, sunset and every tithi, nakshatra, yoga and karana of the Hindu day (sunrise to next sunrise) with exact UTC start and end. `ayanamsa` required; no time of day (the offset at local noon is used); polar days with no sunrise return a flag and empty lists.
 - `GET /api/reference` — the five reference sections shown on `/reference`.
 
 ### Time and place
