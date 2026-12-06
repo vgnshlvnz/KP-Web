@@ -38,13 +38,17 @@ export * from './kp-lords.js';
 export * from './significators.js';
 export * from './chart-wheels.js';
 export * from './ephemeris.js';
+export * from './retrograde.js';
+export * from './eclipses.js';
 export * from './dasha.js';
 export * from './dasha-locate.js';
 export * from './ruling-planets.js';
+export * from './ruling-motion.js';
 export * from './horary.js';
 export * from './matching.js';
 export * from './lagna-transit.js';
 export * from './transition-info.js';
+export * from './panchang.js';
 
 /**
  * Main engine entrypoint: Computes Placidus house cusps and chart data for KP astrology.

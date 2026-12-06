@@ -17,6 +17,9 @@
  *   POST /api/match            KP Dasavidha Porutham, `calculateMatch`, bare result (rules 1,3,4,6,7,8,10 only)
  *   POST /api/lagna-transit    ascendant sign and star ingress times for one local day (`src/routes/transit.ts`)
  *   POST /api/transition-info  lord-stack changes of one body over a window of at most 24 h (`src/routes/transit.ts`)
+ *   POST /api/retrograde       retrograde windows of Mercury..Saturn, exact stations (UTC calendar days)
+ *   POST /api/eclipses         solar and lunar eclipses in a range of local civil days at `utcOffsetHours`
+ *   POST /api/panchang         panchang of one civil date: sunrise, sunset, tithi, nakshatra, yoga, karana, bare result
  *
  * `public/index.html` asks `POST /api/calculate` for the nine sidereal longitudes, then posts those
  * `{ name, longitude }` rows to `POST /api/chart/calculate` and reads `data`: `julianDateUT`,
@@ -52,7 +55,9 @@ import {
   calculateHoraryChart,
   calculateKPChart,
   calculateMatch,
+  calculatePanchang,
   calculateNutation,
+  calculateRetrograde,
   civilToUtc,
   formatDms,
   getHorary249Table,
@@ -61,6 +66,8 @@ import {
   MATCH_RULE4_ORB_DEG,
   MatchingDateOutOfRangeError,
   PolarLatitudeError,
+  RulingMotionLimitError,
+  searchEclipses,
   toJulianDate,
 } from './engine/index.js';
 import type {
@@ -78,6 +85,7 @@ import { AmbiguousLocalTimeError, computeTimezoneOffset, NonexistentLocalTimeErr
 import { LOCATIONS } from './data/locations.js';
 import { buildReferenceData } from './core/reference.js';
 import { createTransitRoutes } from './routes/transit.js';
+import { handleRulingMotionRequest, handleRulingPlanetsRequest } from './core/ruling-motion-request.js';
 
 // ---------------------------------------------------------------------------
 // Engine configuration: the two decisions that are still open (#23, #24)
@@ -360,7 +368,12 @@ app.get('/api/health', (c) => {
       'POST /api/chart/calculate',
       'POST /api/calculate',
       'POST /api/horary',
+      'POST /api/ruling-planets',
+      'POST /api/ruling-planets/motion',
       'POST /api/match',
+      'POST /api/retrograde',
+      'POST /api/eclipses',
+      'POST /api/panchang',
       'POST /api/dasha/locate',
       'POST /api/lagna-transit',
       'POST /api/transition-info',
@@ -563,6 +576,39 @@ app.post('/api/horary', async (c) => {
   return c.json(location ? { ...result, location } : result);
 });
 
+/**
+ * Ruling planets now, or at `at`: `calculateChart` for that instant, read for the Lagna, the Moon and
+ * `rulingPlanets` (`src/core/ruling-motion-request.ts`). Body: `ayanamsa` (required), the place (EITHER `locationId` OR
+ * `latitude` + `longitude` + `utcOffsetHours`), and `at` (ISO-8601 with an offset; without it the server clock is used
+ * and the response says `instantSource: "server_clock"`). `rulingPlanetSet` and `nodeAgentRuleSet` come from
+ * `ENGINE_CONFIG` (TODO(#23), TODO(#24)); they are echoed in `config` and are not request fields. `no-store`: the
+ * answer depends on the clock.
+ */
+app.post('/api/ruling-planets', async (c) => {
+  const body = await readJsonBody(c.req);
+  const ayanamsa = requireAyanamsa(body);
+  c.header('Cache-Control', 'no-store');
+  return c.json(handleRulingPlanetsRequest(body, { options: engineOptions(ayanamsa), now: () => new Date() }));
+});
+
+/**
+ * How the Lagna and Moon lords at sign, star, sub and sub-sub, and the day lord, change over a window: `start` and
+ * `end` (ISO-8601 with an offset), `mode` `"steps"` (`stepSeconds`) or `"changes"` (`levels`, `bodies`). 400 for bad
+ * input or a request over the caps; 422 for the Lagna at a polar latitude (`PolarLatitudeError`, as horary) or for
+ * more rows than the cap found during the walk.
+ */
+app.post('/api/ruling-planets/motion', async (c) => {
+  const body = await readJsonBody(c.req);
+  const ayanamsa = requireAyanamsa(body);
+  c.header('Cache-Control', 'no-store');
+  try {
+    return c.json(handleRulingMotionRequest(body, { options: engineOptions(ayanamsa), now: () => new Date() }));
+  } catch (err) {
+    if (err instanceof RulingMotionLimitError) return c.json(errorBody(c.req.path, err.message), 422);
+    throw err;
+  }
+});
+
 /** `body[key]` must be a plain JSON object (one of the two people in a matching request). */
 function personField(body: Body, key: 'boy' | 'girl'): Body {
   const raw = body[key];
@@ -745,6 +791,81 @@ app.post('/api/match', async (c) => {
     girl: { ...result.girl, location: girlLocation },
     checking: { ...checking, offsetSource },
   });
+});
+
+/**
+ * `POST /api/retrograde` (signed-in, work package `retro-eclipse`, #146): retrograde windows of Mercury, Venus, Mars,
+ * Jupiter and Saturn (`calculateRetrograde`). `{ year }` OR `{ startDate, endDate }` (UTC calendar days, inclusive,
+ * at most `RETROGRADE_MAX_RANGE_DAYS`), optional `planets`. Stations are exact and not clipped to the range. The
+ * result does not depend on the ayanamsa, so none is asked for.
+ */
+app.post('/api/retrograde', async (c) => {
+  const body = await readJsonBody(c.req);
+  return c.json(
+    calculateRetrograde({
+      year: body.year === undefined ? undefined : numberField(body, 'year', undefined),
+      startDate: body.startDate as string | undefined,
+      endDate: body.endDate as string | undefined,
+      planets: body.planets as string[] | undefined,
+    })
+  );
+});
+
+/**
+ * `POST /api/eclipses` (signed-in, `retro-eclipse`, #146): solar and lunar eclipses in `[startDate, endDate]` (local
+ * civil days at `utcOffsetHours`, at most `ECLIPSE_MAX_RANGE_YEARS` years). `utcOffsetHours` is required (fixed offset for
+ * `peakLocal`, no silent UTC). `ayanamsa` is required if and only if `includePositions` is true; a given
+ * `ayanamsa` is validated even when it is not needed.
+ */
+app.post('/api/eclipses', async (c) => {
+  const body = await readJsonBody(c.req);
+  const utcOffsetHours = numberField(body, 'utcOffsetHours', undefined);
+  const includePositions = body.includePositions;
+  if (includePositions !== undefined && typeof includePositions !== 'boolean') {
+    throw new BadRequestError('"includePositions" must be true or false.');
+  }
+  const ayanamsa = includePositions === true || body.ayanamsa !== undefined ? requireAyanamsa(body) : undefined;
+  return c.json(
+    searchEclipses({
+      startDate: body.startDate as string,
+      endDate: body.endDate as string,
+      utcOffsetHours,
+      kinds: body.kinds === undefined ? undefined : (body.kinds as Array<'solar' | 'lunar'>),
+      includePositions: includePositions === true,
+      ayanamsa,
+    })
+  );
+});
+
+/**
+ * Panchang of one civil date: `calculatePanchang`. Flat body: `ayanamsa` (REQUIRED, no default), `year`, `month`,
+ * `day`, and the place as EITHER `locationId` OR `latitude` + `longitude` + `utcOffsetHours` (never both), plus
+ * `ambiguousTime` when `locationId` is used. There is no time of day: the UTC offset is the one in force at local
+ * noon of the date (a DST gap or an unchosen overlap at noon is 400, as for a birth time), so `hour`, `minute`
+ * and `second` are 400 if sent. Sunrise is the Sun's upper limb with standard refraction; with no sunrise (polar)
+ * the answer is 200 with `sunriseStatus` set and the four lists empty (TODO(#29 Q8)). Single date only.
+ */
+app.post('/api/panchang', async (c) => {
+  const body = await readJsonBody(c.req);
+  const ayanamsa = requireAyanamsa(body);
+  for (const k of ['hour', 'minute', 'second']) {
+    if (body[k] !== undefined) {
+      throw new BadRequestError(`"${k}" is not accepted: the panchang is for a whole date (the offset used is the one at local noon).`);
+    }
+  }
+  const { input, location } = parseDateTimeLocation({ ...body, hour: 12, minute: 0, second: 0 }, 'required');
+  const result = calculatePanchang(
+    {
+      year: input.year,
+      month: input.month,
+      day: input.day,
+      latitude: input.latitude,
+      longitude: input.longitude,
+      utcOffsetHours: input.utcOffsetHours ?? 0,
+    },
+    { ayanamsa }
+  );
+  return c.json(location ? { ...result, location } : result);
 });
 
 /**

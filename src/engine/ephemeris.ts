@@ -128,7 +128,7 @@ export function calculateMeanLunarNode(jd: number): number {
   return normalizeDegrees(omega);
 }
 
-interface TropicalCoordinates {
+export interface TropicalCoordinates {
   lon: number;
   lat: number;
   dist: number;

@@ -46,7 +46,7 @@ Rahu and Ketu act as agents for the planets they are tied to. Schools disagree o
 
 ### Ruling planets
 
-The set is the ascendant's star lord and sign lord, the Moon's star lord and sign lord, plus the day lord. The day lord changes at **sunrise**, not midnight. Offer ruling planets for the birth moment and a live "now" view. The exact inclusion rules (for example nodes) are an open decision.
+The set is the ascendant's star lord and sign lord, the Moon's star lord and sign lord, plus the day lord. The day lord changes at **sunrise**, not midnight. Ruling planets are offered for the birth moment (`POST /api/calculate`) and as a live "now" view (`POST /api/ruling-planets`), and `POST /api/ruling-planets/motion` shows how the Lagna and Moon lords and the day lord change over a window. The exact inclusion rules (for example nodes) are an open decision (#24).
 
 ### Vimshottari dasha
 
@@ -116,11 +116,16 @@ JSON 404. `/api/*` allows any origin (CORS `*`); the API has no cookies or auth.
 - `POST /api/chart/cusps` and `POST /api/chart/calculate` — Placidus cusps, planets, significators and wheels as `{ success, data }` (the page's contract).
 - `POST /api/calculate` — the full natal or event chart, bare: planetary positions, Placidus cusps, sign/star/sub/sub-sub lords, 4-level significators, ruling planets, Vimshottari dasha.
 - `POST /api/horary` — horary chart for numbers 1–249 with the lagna at the start of the sub (midpoint only behind `useSubMidpoint`), via RAMC inversion.
+- `POST /api/ruling-planets` — the Lagna and Moon lords and the ruling-planet list now (server clock) or at `at` (ISO-8601 with an offset); the `rulingPlanets` equal `calculateChart`'s at that instant. Ayanamsa required; place by `locationId` or by `latitude`, `longitude` and `utcOffsetHours`. `Cache-Control: no-store`.
+- `POST /api/ruling-planets/motion` — `start` and `end` with an offset, then `mode: "steps"` (`stepSeconds`) or `mode: "changes"` (`levels` of sign, star, sub, sub_sub; `bodies` lagna, moon): every instant at which a lord changes, found by walking the boundaries, plus day-lord changes at sunrise. 400 over the caps (31 days, 1000 step rows, about 2000 changes); 422 for the Lagna at a polar latitude (a Moon-only request is allowed there; the Lagna and `rulingPlanetsList` are then `null`, with the warning `lagna_unavailable_polar`). The ruling list follows the interim `rulingPlanetSet` from `ENGINE_CONFIG` and is not the owner's decision (#23, #24); both responses say so in `note`.
 - `POST /api/dasha/locate` — Locate Dasa: the running dasha, bhukti, antara and sookshma lords (and the sookshma window's start and end) at a target date and time, from the birth Moon, 120-year sequence in exact integer units. Needs `ayanamsa`, the birth fields and `target: { year, month, day, hour?, minute?, second?, utcOffsetHours?, ambiguousTime? }` (time defaults to 00:00; with `locationId` the offset is resolved at the target; with coordinates `target.utcOffsetHours` is required). A target outside the sequence is 200 with `current: null`.
 - `POST /api/lagna-transit` — Lagna Transit: for one local civil day (`year`, `month`, `day`, place, `ayanamsa`), the instants the sidereal ascendant enters each of the 12 signs and 27 stars, to the millisecond. A day whose zone offset changes (DST) or whose midnight does not exist is 400; inside the polar circle the answer is 200 with a `polar_fallback` warning. See `docs/lagna-transit.md`.
 - `POST /api/transition-info` — Transition Information: for one body (`Asc`, `Sun` to `Saturn`, `Rahu`, `Ketu`) over a window of at most 24 hours (the chart fields `year` to `second` are the start, plus `body`, `durationSeconds` 1 to 86400 and optional `includeSsss`), the table of sign, star, sub, sub-sub and sub-sub-sub (optionally sub-sub-sub-sub) lord changes. More than 2000 rows is 400. See `docs/lagna-transit.md`.
 - `POST /api/match` — KP Dasavidha Porutham for two charts (rules 1, 3, 4, 6, 7, 8 and 10 only).
+- `POST /api/panchang` — panchang of one civil date and place: sunrise, sunset and every tithi, nakshatra, yoga and karana of the Hindu day (sunrise to next sunrise) with exact UTC start and end. `ayanamsa` required; no time of day (the offset at local noon is used); polar days with no sunrise return a flag and empty lists.
 - `GET /api/reference` — the five reference sections shown on `/reference`.
+- `POST /api/retrograde` (signed in) — retrograde windows of Mercury, Venus, Mars, Jupiter and Saturn. Body: `{ "year": 2026 }` or `{ "startDate": "2026-01-01", "endDate": "2026-12-31" }` (UTC calendar days, both included, at most 3660 days, years 1800-2200), optional `planets`. Stations are exact (found to 1 second from the sign change of the longitude speed) and are not clipped to the range; `startsBeforeRange` / `endsAfterRange` mark windows that straddle it. Sun, Moon, Rahu, Ketu, Uranus, Neptune and Pluto are a 400 with the reason. No ayanamsa is needed.
+- `POST /api/eclipses` (signed in) — solar and lunar eclipses in a date range (at most 25 years, years 1800-2200). Body: `{ "startDate", "endDate", "utcOffsetHours" }` (offset required, -14 to 14, fixed; the dates are local civil days at that offset, both included, so `range.startUtc` / `range.endExclusiveUtc` are the UTC instants of local midnight), optional `kinds` (`["solar","lunar"]`) and `includePositions` (adds the Sun and Moon at the peak; then `ayanamsa` is required). The peak is the NASA greatest eclipse from astronomy-engine; `peakLocal` is the peak at the fixed offset, seconds rounded, with the date rolled over at midnight. Hybrid solar eclipses are not distinguished: astronomy-engine's kind is reported (the 20 April 2023 eclipse is `total`). Non-central umbral eclipses (NASA types A+/-, T+/-) are reported as `partial` because astronomy-engine does so, and borderline lunar events follow its shadow convention (issue #150; no classifier is added). With `includePositions`, the sidereal output for `kp_straight_line` and `kp_ayanamsa` depends on `utcOffsetHours`, because those two ayanamsas read the local civil date. astronomy-engine extrapolates delta-T beyond about 2030, so UTC instants far in the future carry that uncertainty; accuracy outside 1901-2100 is not pinned by tests.
 
 ### Time and place
 
@@ -157,7 +162,7 @@ These are filed as `decision` issues and should be settled in writing before the
 - Planet table (cuspal house plus lords).
 - South and North Indian chart wheels.
 - Four-level significators, house-wise and planet-wise, with documented Rahu/Ketu rules.
-- Ruling planets for the birth moment and a live "now" view; day lord at sunrise.
+- Ruling planets for the birth moment and a live "now" view (API done: `/api/ruling-planets`, with a motion window); day lord at sunrise.
 - Vimshottari dasha down to antara.
 - Horary 1–249: lagna at the start of the sub, RAMC inversion, toggle vs midpoint.
 - Timezone and geocoding layer.
