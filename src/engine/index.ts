@@ -42,6 +42,7 @@ export * from './dasha.js';
 export * from './ruling-planets.js';
 export * from './horary.js';
 export * from './matching.js';
+export * from './panchang.js';
 
 /**
  * Main engine entrypoint: Computes Placidus house cusps and chart data for KP astrology.

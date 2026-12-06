@@ -15,6 +15,7 @@
  *   POST /api/calculate        natal chart, `calculateChart`, bare result
  *   POST /api/horary           horary chart, `calculateHoraryChart`, bare result
  *   POST /api/match            KP Dasavidha Porutham, `calculateMatch`, bare result (rules 1,3,4,6,7,8,10 only)
+ *   POST /api/panchang         panchang of one civil date: sunrise, sunset, tithi, nakshatra, yoga, karana, bare result
  *
  * `public/index.html` asks `POST /api/calculate` for the nine sidereal longitudes, then posts those
  * `{ name, longitude }` rows to `POST /api/chart/calculate` and reads `data`: `julianDateUT`,
@@ -50,6 +51,7 @@ import {
   calculateHoraryChart,
   calculateKPChart,
   calculateMatch,
+  calculatePanchang,
   calculateNutation,
   formatDms,
   getHorary249Table,
@@ -356,6 +358,7 @@ app.get('/api/health', (c) => {
       'POST /api/calculate',
       'POST /api/horary',
       'POST /api/match',
+      'POST /api/panchang',
     ],
   });
 });
@@ -648,6 +651,37 @@ app.post('/api/match', async (c) => {
     girl: { ...result.girl, location: girlLocation },
     checking: { ...checking, offsetSource },
   });
+});
+
+/**
+ * Panchang of one civil date: `calculatePanchang`. Flat body: `ayanamsa` (REQUIRED, no default), `year`, `month`,
+ * `day`, and the place as EITHER `locationId` OR `latitude` + `longitude` + `utcOffsetHours` (never both), plus
+ * `ambiguousTime` when `locationId` is used. There is no time of day: the UTC offset is the one in force at local
+ * noon of the date (a DST gap or an unchosen overlap at noon is 400, as for a birth time), so `hour`, `minute`
+ * and `second` are 400 if sent. Sunrise is the Sun's upper limb with standard refraction; with no sunrise (polar)
+ * the answer is 200 with `sunriseStatus` set and the four lists empty (TODO(#29 Q8)). Single date only.
+ */
+app.post('/api/panchang', async (c) => {
+  const body = await readJsonBody(c.req);
+  const ayanamsa = requireAyanamsa(body);
+  for (const k of ['hour', 'minute', 'second']) {
+    if (body[k] !== undefined) {
+      throw new BadRequestError(`"${k}" is not accepted: the panchang is for a whole date (the offset used is the one at local noon).`);
+    }
+  }
+  const { input, location } = parseDateTimeLocation({ ...body, hour: 12, minute: 0, second: 0 }, 'required');
+  const result = calculatePanchang(
+    {
+      year: input.year,
+      month: input.month,
+      day: input.day,
+      latitude: input.latitude,
+      longitude: input.longitude,
+      utcOffsetHours: input.utcOffsetHours ?? 0,
+    },
+    { ayanamsa }
+  );
+  return c.json(location ? { ...result, location } : result);
 });
 
 export default app;
