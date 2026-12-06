@@ -22,6 +22,8 @@ const post = (path: string, body: unknown) =>
 const ARCSEC = 1 / 3600;
 const DELHI = 916;
 const KL = 1096;
+const SABAH = 1102;
+const SARAWAK = 1103;
 const NEW_YORK = 1398;
 
 /** India | Delhi, 15 Aug 1947 00:00 IST = 14 Aug 1947 18:30 UT. */
@@ -156,6 +158,72 @@ describe('the offset is the one in force at the birth date', () => {
   it('Kuala Lumpur 1981-12-31 23:45 is the 30-minute gap: 400', async () => {
     const res = await post('/api/calculate', { year: 1981, month: 12, day: 31, hour: 23, minute: 45, ayanamsa: 'kp_old', locationId: KL });
     expect(res.status).toBe(400);
+  });
+
+  // Malaysia's whole history through the API (#140). Expected offsets are the tzdb's; see test/timezone.test.ts.
+  it('Peninsular Malaysia by era: +7, +7:20, +7:30, +9 under occupation, +7:30, then +8', async () => {
+    const eras: Array<[year: number, month: number, day: number, hours: number]> = [
+      [1920, 6, 15, 7],
+      [1934, 6, 15, 7 + 20 / 60],
+      [1938, 6, 15, 7 + 20 / 60],
+      [1941, 10, 15, 7.5],
+      [1944, 6, 15, 9],
+      [1946, 6, 15, 7.5],
+      [1957, 8, 31, 7.5],
+      [1975, 6, 15, 7.5],
+      [1982, 6, 15, 8],
+    ];
+    // Kuala Lumpur, Penang, Johor Bahru, Malacca, Ipoh, Selangor and the country-only row share one history.
+    for (const id of [KL, 1097, 1098, 1099, 1100, 1101, 371]) {
+      for (const [year, month, day, hours] of eras) {
+        const loc = await offsetOf(id, year, month, day);
+        expect(loc.timezone, `id ${id}`).toBe('Asia/Kuala_Lumpur');
+        expect(loc.utcOffsetHours, `id ${id} ${year}-${month}-${day}`).toBeCloseTo(hours, 9);
+      }
+    }
+  });
+
+  it('Sabah and Sarawak by era: +7:30, +8 (with +8:20 from 14 Sep to 14 Dec, 1935-1941), +9, then +8', async () => {
+    const eras: Array<[year: number, month: number, day: number, hours: number]> = [
+      [1930, 6, 15, 7.5],
+      [1934, 10, 15, 8],
+      [1936, 6, 15, 8],
+      [1936, 10, 15, 8 + 20 / 60],
+      [1941, 10, 15, 8 + 20 / 60],
+      [1944, 6, 15, 9],
+      [1946, 6, 15, 8],
+      [1975, 6, 15, 8],
+      [1981, 12, 31, 8],
+      [1982, 6, 15, 8],
+    ];
+    for (const id of [SABAH, SARAWAK]) {
+      for (const [year, month, day, hours] of eras) {
+        const loc = await offsetOf(id, year, month, day);
+        expect(loc.timezone, `id ${id}`).toBe('Asia/Kuching');
+        expect(loc.utcOffsetHours, `id ${id} ${year}-${month}-${day}`).toBeCloseTo(hours, 9);
+      }
+    }
+  });
+
+  it('Malayan changes of standard time are refused as skipped times without being called daylight saving', async () => {
+    for (const [year, month, day, hour, minute] of [[1933, 1, 1, 0, 10], [1941, 9, 1, 0, 5], [1942, 2, 16, 0, 45], [1981, 12, 31, 23, 45]]) {
+      const res = await post('/api/calculate', { year, month, day, hour, minute, ayanamsa: 'kp_old', locationId: KL });
+      expect(res.status, `${year}-${month}-${day}`).toBe(400);
+      const error = ((await res.json()) as any).error as string;
+      expect(error).toContain('does not exist in timezone "Asia/Kuala_Lumpur": the clocks were set forward');
+      expect(error).not.toMatch(/daylight|spring-forward/i);
+    }
+  });
+
+  it('11 Sep 1945 23:00 in Kuala Lumpur occurred twice (+9 then +7:30): 400 until the caller chooses', async () => {
+    const repeated = { year: 1945, month: 9, day: 11, hour: 23, minute: 0, ayanamsa: 'kp_old', locationId: KL };
+    const ask = await post('/api/calculate', repeated);
+    expect(ask.status).toBe(400);
+    expect(((await ask.json()) as any).error).toContain('occurs twice');
+    const earlier = (await (await post('/api/calculate', { ...repeated, ambiguousTime: 'earlier' })).json()) as any;
+    const later = (await (await post('/api/calculate', { ...repeated, ambiguousTime: 'later' })).json()) as any;
+    expect(earlier.location.utcOffsetHours).toBe(9);
+    expect(later.location.utcOffsetHours).toBe(7.5);
   });
 
   it('India: +5.5 in 1950 and 2024, +6.5 in the 1943 war time', async () => {
