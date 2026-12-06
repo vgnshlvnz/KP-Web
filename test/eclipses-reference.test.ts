@@ -26,10 +26,13 @@ import { calculateEphemeris, calculateMeanLunarNode } from '../src/engine/epheme
  * KP-Qt anchors vs the engine (UT): +10.79 .. +22.94 s (max 22.94 s on 2026-02-17); astronomy-engine's Delta-T at those dates is
  * 74.6 .. 76.0 s. Part of that spread is the anchors' own source (a screenshot), NASA's TD for 2025-03-29 minus Delta-T is 10:47:21 UT.
  *
- * Kind conventions (owner Q3): the engine reports astronomy-engine's kind. Differences from NASA, measured over 2000-2030:
- *   hybrid (NASA H, H3: 2005-04-08, 2013-11-03, 2023-04-20)  -> 'total' in all three (NASA magnitude at greatest eclipse > 1);
- *   non-central annular 2014-04-29 (NASA type "A-", the axis misses the Earth) -> 'partial' (astronomy-engine has no non-central class).
- * Both are asserted below so a change is seen.
+ * Kind conventions (owner Q3): a NASA hybrid (H, H3: 2005-04-08, 2013-11-03, 2023-04-20) is reported with astronomy-engine's
+ * kind, 'total' in all three; that is asserted below.
+ * NOT a convention, a disagreement with the catalogue (issue #150): NASA types A-, A+, T-, T+ (non-central annular/total, "Ecl.
+ * Type" key https://eclipse.gsfc.nasa.gov/SEcat5/SEcatkey.html) come back 'partial' from the engine, and two lunar eclipses with
+ * umbral magnitude -0.0017 / -0.0031 come back 'partial' where NASA says penumbral. In 2000-2030 only 2014-04-29 (A-) is affected.
+ * The 70-row loops below therefore skip the non-central rows, and `it.fails` tests state the NASA kind for all 10 events of
+ * 1901-2100; `it.fails` turns red the day the engine agrees with NASA, which is the cue to delete the marker.
  *
  * The tests go through `POST /api/eclipses`, the contract of the package, not through internal exports.
  */
@@ -85,10 +88,12 @@ function nasaTt(row: readonly [string, string, string]): number {
   const [hh, mm, ss] = row[1].split(':').map(Number);
   return (Date.UTC(y, m - 1, d, hh, mm, ss) - J2000_MS) / 86_400_000;
 }
+/** NASA solar types A+, A-, T+, T-: non-central umbral eclipses (#150). */
+const NON_CENTRAL = /^[AT][+-]$/;
 const wrap180 = (x: number) => ((((x + 180) % 360) + 360) % 360) - 180;
 
 function solarKind(type: string): Eclipse['kind'] {
-  if (/^[AT][+-]$/.test(type)) return 'partial'; // non-central, one limit: no central line for astronomy-engine
+  // NASA's first character is the class, also for the non-central types A+, A-, T+, T- (key: SEcatkey.html).
   if (type.startsWith('A')) return 'annular';
   if (type.startsWith('T')) return 'total';
   if (type.startsWith('H')) return 'total'; // hybrid: astronomy-engine's kind (owner Q3)
@@ -297,7 +302,7 @@ describe('eclipses 2000-2030 against the NASA catalogue (one to one)', () => {
       const residual = (engineTt(e) - nasaTt(row)) * 86_400;
       worst = Math.max(worst, Math.abs(residual));
       expect(Math.abs(residual), `${row[0]} ${row[2]} residual ${residual.toFixed(2)} s`).toBeLessThanOrEqual(SOLAR_TOL_S);
-      expect(e.kind, `${row[0]} NASA ${row[2]}`).toBe(solarKind(row[2]));
+      if (!NON_CENTRAL.test(row[2])) expect(e.kind, `${row[0]} NASA ${row[2]}`).toBe(solarKind(row[2])); // #150 for the others
       expect(e.label).toBe('Solar ' + e.kind[0].toUpperCase() + e.kind.slice(1));
     }
     expect(worst).toBeGreaterThan(0); // the comparison ran
@@ -316,13 +321,38 @@ describe('eclipses 2000-2030 against the NASA catalogue (one to one)', () => {
     }
   });
 
-  it('kind differences from NASA are the two documented ones: hybrids are total, non-central 2014-04-29 is partial', () => {
+  it('hybrids (NASA H) are reported with astronomy-engine\'s kind, total (owner Q3)', () => {
     const hybrids = NASA_SOLAR.filter((r) => r[2].startsWith('H'));
     expect(hybrids.map((r) => r[0])).toEqual(['2005-04-08', '2013-11-03', '2023-04-20']);
     for (const r of hybrids) expect(matchEvent(solar, r).kind, r[0]).toBe('total');
-    const nonCentral = NASA_SOLAR.filter((r) => /^[AT][+-]$/.test(r[2]));
-    expect(nonCentral.map((r) => [r[0], r[2]])).toEqual([['2014-04-29', 'A-']]);
-    expect(matchEvent(solar, nonCentral[0]).kind).toBe('partial');
+  });
+
+  it('the only non-central umbral eclipse of 2000-2030 is 2014-04-29 (NASA A-), skipped in the kind loop above (#150)', () => {
+    expect(NASA_SOLAR.filter((r) => NON_CENTRAL.test(r[2])).map((r) => [r[0], r[2]])).toEqual([['2014-04-29', 'A-']]);
+  });
+});
+
+/**
+ * Known disagreement with the catalogue, issue #150: the NASA kind is the expectation; the engine says 'partial'. Each row is the
+ * NASA "Ecl. Type" of SE1901-2000 / SE2001-2100 (solar) or LE1901-2000 / LE2001-2100 (lunar).
+ */
+describe('KNOWN DISAGREEMENT #150: NASA kind where the engine differs', () => {
+  const ROWS: Array<['solar' | 'lunar', string, string, Eclipse['kind']]> = [
+    ['solar', '1928-05-19', 'T-', 'total'],
+    ['solar', '1950-03-18', 'A-', 'annular'],
+    ['solar', '1957-04-30', 'A+', 'annular'],
+    ['solar', '1957-10-23', 'T-', 'total'],
+    ['solar', '1967-11-02', 'T-', 'total'],
+    ['solar', '2014-04-29', 'A-', 'annular'],
+    ['solar', '2043-04-09', 'T+', 'total'],
+    ['solar', '2043-10-03', 'A-', 'annular'],
+    ['lunar', '1988-03-03', 'Nx', 'penumbral'], // umbral magnitude -0.0017
+    ['lunar', '2042-09-29', 'N', 'penumbral'], // umbral magnitude -0.0031
+  ];
+  it.fails.each(ROWS)('%s %s (NASA %s) is %s', async (type, date, _nasa, kind) => {
+    const r = await search(date, date, { kinds: [type] });
+    expect(r.count).toBe(1);
+    expect(r.eclipses[0].kind).toBe(kind);
   });
 });
 

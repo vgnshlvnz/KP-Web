@@ -2,7 +2,7 @@
 
 Provenance (recorded into the JSON header as well):
   tool      pyswisseph (Swiss Ephemeris, AGPL) used LOCALLY as a test oracle only. It is NOT a dependency of KP-Web.
-  ephemeris Swiss Ephemeris files sepl_18.se1 / seplm*.se1 (JPL DE431 based), set_ephe_path on a local copy
+  ephemeris Swiss Ephemeris planet file sepl_18.se1 (1800-2400, JPL DE431 based; SWIEPH flag asserted), set_ephe_path to a local copy
   command   uv run --offline --with pyswisseph python -I test/fixtures/gen-retro-stations-swe.py <ephe-dir> > test/fixtures/retro-stations-swe.json
             (<ephe-dir> held /home/y2kpoochi/KPAstro/KPAstro/Bin/EPH when this file was generated)
 
@@ -14,7 +14,7 @@ Time scale: everything is computed on a TERRESTRIAL TIME Julian Day with swe.cal
 depend on Swiss Ephemeris' Delta-T model. Each event is [kind, jdTT] with jdTT rounded to 1e-9 d (0.09 ms). The test converts
 the engine's UTC station to TT with astronomy-engine's own clock and compares in TT.
 Each calc result is checked for the SWIEPH flag, so a silent fall-back to the Moshier ephemeris would abort the run.
-Planets: Mercury, Venus, Mars, Jupiter, Saturn.  Eras: 1800-1809, 1900-2100, 2190-2199 (calendar years, UTC).
+Planets: Mercury, Venus, Mars, Jupiter, Saturn.  Eras: Jan 1 of 1800 .. Dec 31 of 1809, 1900 .. 2100, 2190 .. 2199, scanned as Julian Days on the TT scale (the era edges are therefore TT, not UTC; the test compares only stations 3 days inside each requested range).
 """
 import json
 import sys
