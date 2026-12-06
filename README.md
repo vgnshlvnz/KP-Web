@@ -99,6 +99,7 @@ Everything except `/login` and `/match` needs a signed-in user. Sign-in is a 6-d
 - `/` — natal chart (cusps, planets, lords, significators, South and North Indian wheels).
 - `/match` — KP Dasavidha Porutham (horoscope matching). **Free: no login needed.**
 - `/animate` — animated chart over time.
+- `/reference` — reference tables: nakshatras, Vimshottari dasa periods, planets, signs and house matters.
 
 ### API endpoints
 
@@ -116,6 +117,7 @@ JSON 404. `/api/*` allows any origin (CORS `*`); the API has no cookies or auth.
 - `POST /api/calculate` — the full natal or event chart, bare: planetary positions, Placidus cusps, sign/star/sub/sub-sub lords, 4-level significators, ruling planets, Vimshottari dasha.
 - `POST /api/horary` — horary chart for numbers 1–249 with the lagna at the start of the sub (midpoint only behind `useSubMidpoint`), via RAMC inversion.
 - `POST /api/match` — KP Dasavidha Porutham for two charts (rules 1, 3, 4, 6, 7, 8 and 10 only).
+- `GET /api/reference` — the five reference sections shown on `/reference`.
 
 ### Time and place
 
