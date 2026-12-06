@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import * as Astronomy from 'astronomy-engine';
 import app from '../src/index.js';
 import { calculateEphemeris, calculateMeanLunarNode } from '../src/engine/ephemeris.js';
@@ -34,8 +34,15 @@ import { calculateEphemeris, calculateMeanLunarNode } from '../src/engine/epheme
  * The 70-row loops below therefore skip the non-central rows, and `it.fails` tests state the NASA kind for all 10 events of
  * 1901-2100; `it.fails` turns red the day the engine agrees with NASA, which is the cue to delete the marker.
  *
+ * Range semantics (issue #146 spec, KP-Qt `livedata.cpp:1666-1668`): `startDate` and `endDate` are LOCAL civil dates at the fixed
+ * `utcOffsetHours`, both inclusive, i.e. the half-open instant range [startDate 00:00 local, endDate+1 00:00 local). With offset 0
+ * this is the UTC day, so the offset-0 searches below are unaffected; the "local date range" tests use other offsets.
+ *
  * The tests go through `POST /api/eclipses`, the contract of the package, not through internal exports.
  */
+
+// Loaded full runs must not hit the 5 s default (the file's own requests take well under 1 s each).
+vi.setConfig({ testTimeout: 30_000 });
 
 const SOLAR_TOL_S = 6;
 const LUNAR_TOTAL_TOL_S = 6;
@@ -333,23 +340,47 @@ describe('eclipses 2000-2030 against the NASA catalogue (one to one)', () => {
 });
 
 /**
+ * The ten events of issue #150. `it.fails` below passes on ANY throw (a 500, a count of 0), so first state today's behaviour
+ * positively, outside `it.fails`: exactly one event in a one-day range, kind 'partial', and a peak within PIN_TOL_S of NASA's TD
+ * (TT). Measured residuals of the ten: solar -2.10 .. +1.37 s, lunar -1.00 and +1.65 s; pinned 5 s (measured max 2.10 plus margin).
+ * NASA TD times: SE1901-2000 / SE2001-2100 and LE1901-2000 / LE2001-2100, the "TD of Greatest Eclipse" column.
+ * For the two lunar events the engine's `partial` is astronomy-engine's umbral shadow convention against NASA's umbral magnitudes
+ * -0.0017 (1988-03-03) and -0.0031 (2042-09-29): the Moon misses the umbra by 0.2-0.3 % of its diameter in NASA's model.
+ */
+const PIN_TOL_S = 5;
+const TEN: Array<['solar' | 'lunar', string, string, string, Eclipse['kind']]> = [
+  // [type, UTC date, NASA type, NASA TD of greatest eclipse, NASA kind]
+  ['solar', '1928-05-19', 'T-', '13:24:20', 'total'],
+  ['solar', '1950-03-18', 'A-', '15:32:01', 'annular'],
+  ['solar', '1957-04-30', 'A+', '00:05:28', 'annular'],
+  ['solar', '1957-10-23', 'T-', '04:54:02', 'total'],
+  ['solar', '1967-11-02', 'T-', '05:38:56', 'total'],
+  ['solar', '2014-04-29', 'A-', '06:04:33', 'annular'],
+  ['solar', '2043-04-09', 'T+', '18:57:49', 'total'],
+  ['solar', '2043-10-03', 'A-', '03:01:49', 'annular'],
+  ['lunar', '1988-03-03', 'Nx', '16:13:41', 'penumbral'],
+  ['lunar', '2042-09-29', 'N', '10:45:47', 'penumbral'],
+];
+
+describe('the ten #150 events today: one event, kind partial, time as NASA (positive pins, not it.fails)', () => {
+  it.each(TEN)('%s %s (NASA %s %s): count 1, partial, peak within 5 s of NASA TD', async (type, date, _nasaType, td) => {
+    const r = await search(date, date, { kinds: [type] });
+    expect(r.count).toBe(1);
+    const e = r.eclipses[0];
+    expect(e.type).toBe(type);
+    expect(e.kind).toBe('partial');
+    const residual = (engineTt(e) - nasaTt([date, td, ''])) * 86_400;
+    expect(Math.abs(residual), `residual ${residual.toFixed(2)} s`).toBeLessThanOrEqual(PIN_TOL_S);
+  });
+});
+
+/**
  * Known disagreement with the catalogue, issue #150: the NASA kind is the expectation; the engine says 'partial'. Each row is the
  * NASA "Ecl. Type" of SE1901-2000 / SE2001-2100 (solar) or LE1901-2000 / LE2001-2100 (lunar).
  */
 describe('KNOWN DISAGREEMENT #150: NASA kind where the engine differs', () => {
-  const ROWS: Array<['solar' | 'lunar', string, string, Eclipse['kind']]> = [
-    ['solar', '1928-05-19', 'T-', 'total'],
-    ['solar', '1950-03-18', 'A-', 'annular'],
-    ['solar', '1957-04-30', 'A+', 'annular'],
-    ['solar', '1957-10-23', 'T-', 'total'],
-    ['solar', '1967-11-02', 'T-', 'total'],
-    ['solar', '2014-04-29', 'A-', 'annular'],
-    ['solar', '2043-04-09', 'T+', 'total'],
-    ['solar', '2043-10-03', 'A-', 'annular'],
-    ['lunar', '1988-03-03', 'Nx', 'penumbral'], // umbral magnitude -0.0017
-    ['lunar', '2042-09-29', 'N', 'penumbral'], // umbral magnitude -0.0031
-  ];
-  it.fails.each(ROWS)('%s %s (NASA %s) is %s', async (type, date, _nasa, kind) => {
+  // Only the kind is expected to differ; the positive pins above fail first if the count, type or time ever break.
+  it.fails.each(TEN)('%s %s (NASA %s %s) is, per NASA, %s', async (type, date, _nasaType, _td, kind) => {
     const r = await search(date, date, { kinds: [type] });
     expect(r.count).toBe(1);
     expect(r.eclipses[0].kind).toBe(kind);
@@ -428,33 +459,103 @@ describe('the year 2000 (selftest.cpp:242-287)', () => {
   });
 });
 
-describe('local time (eclipsesearch.cpp:41-56)', () => {
-  it('2025-09-21 19:41 UT at UTC+8 is the 22nd, 03:41, seconds rounded', async () => {
-    const r = await search('2025-09-21', '2025-09-21', { kinds: ['solar'], utcOffsetHours: 8 });
+describe('local time and local date ranges (eclipsesearch.cpp:41-56, livedata.cpp:1666-1668)', () => {
+  it('2025-09-21 19:41 UT at UTC+8 is the 22nd, 03:41, seconds rounded; the range is the LOCAL date 2025-09-22', async () => {
+    const r = await search('2025-09-22', '2025-09-22', { kinds: ['solar'], utcOffsetHours: 8 });
     expect(r.count).toBe(1);
     expect(r.eclipses[0].peakUtc).toMatch(/^2025-09-21T19:41:4[89]/); // engine peak 19:41:48.9
     expect(r.eclipses[0].peakLocal).toBe('2025-09-22T03:41:49+08:00');
   });
 
-  it('a negative offset moves the date back and the offset is shown', async () => {
-    const r = await search('2025-03-29', '2025-03-29', { kinds: ['solar'], utcOffsetHours: -5.5 });
-    expect(r.eclipses[0].peakLocal).toMatch(/^2025-03-29T05:17:\d\d-05:30$/);
+  it('the same eclipse is NOT in the local date 2025-09-21 at UTC+8 (that day ends at 16:00 UT)', async () => {
+    const r = await search('2025-09-21', '2025-09-21', { kinds: ['solar'], utcOffsetHours: 8 });
+    expect(r.count).toBe(0);
+    expect(r.eclipses).toEqual([]);
+  });
+
+  it('the range echoes its local dates, offset and the instants it covers: [00:00 local of startDate, 00:00 local after endDate)', async () => {
+    const r = await search('2025-09-22', '2025-09-22', { kinds: ['solar'], utcOffsetHours: 8 });
+    const range = r.range as { startDate: string; endDate: string; utcOffsetHours?: number; startUtc: string; endExclusiveUtc: string };
+    expect(range.startDate).toBe('2025-09-22');
+    expect(range.endDate).toBe('2025-09-22');
+    expect(range.utcOffsetHours ?? (r as { utcOffsetHours?: number }).utcOffsetHours).toBe(8);
+    expect(Date.parse(range.startUtc)).toBe(Date.parse('2025-09-21T16:00:00Z'));
+    expect(Date.parse(range.endExclusiveUtc)).toBe(Date.parse('2025-09-22T16:00:00Z'));
+  });
+
+  it('a negative offset: 2025-03-29 10:47 UT at -5.5 is 05:17 on the 29th; at -12 it is 22:47 on the 28th, so it belongs to the local 28th only', async () => {
+    const a = await search('2025-03-29', '2025-03-29', { kinds: ['solar'], utcOffsetHours: -5.5 });
+    expect(a.count).toBe(1);
+    expect(a.eclipses[0].peakLocal).toMatch(/^2025-03-29T05:17:\d\d-05:30$/);
+    const onThe28th = await search('2025-03-28', '2025-03-28', { kinds: ['solar'], utcOffsetHours: -12 });
+    expect(onThe28th.count).toBe(1);
+    expect(onThe28th.eclipses[0].peakLocal).toMatch(/^2025-03-28T22:47:\d\d-12:00$/);
+    expect((await search('2025-03-29', '2025-03-29', { kinds: ['solar'], utcOffsetHours: -12 })).count).toBe(0);
+  });
+
+  /**
+   * Boundaries. The peak is placed 0.05 s either side of a local midnight by choosing the offset from the engine's own
+   * julianDayUt (the offset is applied to the engine's rounding to a millisecond, 0.5 ms, far inside the 50 ms margin).
+   * The range is half-open: the instant of local midnight belongs to the day that starts there, not to the one that ends.
+   */
+  async function peakOf(date: string): Promise<number> {
+    const base = await search(date, date, { kinds: ['solar'] });
+    return ((base.eclipses[0].julianDayUt + 0.5) % 1) * 86_400; // seconds since UT midnight
+  }
+  const count = async (d: string, offset: number) => (await search(d, d, { kinds: ['solar'], utcOffsetHours: offset })).count;
+
+  it('0.05 s after local midnight (positive offset): in the day that starts there, not in the day before', async () => {
+    const utcSec = await peakOf('2025-03-29'); // 10:47:25.9 UT
+    const offset = (86_400.05 - utcSec) / 3600; // local 2025-03-30 00:00:00.05
+    expect(offset).toBeLessThan(14);
+    expect(await count('2025-03-30', offset)).toBe(1);
+    expect(await count('2025-03-29', offset)).toBe(0);
+  });
+
+  it('0.05 s before local midnight (positive offset): in the day that ends there, not in the next; peakLocal rounds to the next day 00:00:00', async () => {
+    const utcSec = await peakOf('2025-03-29');
+    const offset = (86_399.95 - utcSec) / 3600; // local 2025-03-29 23:59:59.95
+    const r = await search('2025-03-29', '2025-03-29', { kinds: ['solar'], utcOffsetHours: offset });
+    expect(r.count).toBe(1);
+    expect(r.eclipses[0].peakLocal.slice(0, 19)).toBe('2025-03-30T00:00:00'); // seconds round half up, the date rolls (eclipsesearch.cpp:41-56)
+    expect(await count('2025-03-30', offset)).toBe(0);
+  });
+
+  it('0.05 s either side of local midnight with a NEGATIVE offset (peak at 00:00:00.05 on the 29th, and at 23:59:59.95 on the 28th)', async () => {
+    const utcSec = await peakOf('2025-03-29');
+    const after = (0.05 - utcSec) / 3600; // local 2025-03-29 00:00:00.05
+    expect(after).toBeGreaterThan(-14);
+    expect(await count('2025-03-29', after)).toBe(1);
+    expect(await count('2025-03-28', after)).toBe(0);
+    const before = (-0.05 - utcSec) / 3600; // local 2025-03-28 23:59:59.95
+    expect(await count('2025-03-28', before)).toBe(1);
+    expect(await count('2025-03-29', before)).toBe(0);
+  });
+
+  it('consecutive local-date ranges neither lose nor repeat an eclipse (UTC-9.5, month by month over 2025 = the whole year)', async () => {
+    const whole = await search('2025-01-01', '2025-12-31', { utcOffsetHours: -9.5 });
+    const ends = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const parts: string[] = [];
+    for (let m = 0; m < 12; m++) {
+      const mm = String(m + 1).padStart(2, '0');
+      const r = await search(`2025-${mm}-01`, `2025-${mm}-${ends[m]}`, { utcOffsetHours: -9.5 });
+      parts.push(...r.eclipses.map((e) => e.peakUtc));
+    }
+    expect(whole.count).toBe(4); // NASA 2025: lunar Mar 14, Sep 7; solar Mar 29, Sep 21
+    expect(parts).toEqual(whole.eclipses.map((e) => e.peakUtc));
   });
 
   it('seconds round to nearest and the date rolls over at midnight: local 23:59:59.8 is next-day 00:00:00, 23:59:59.2 is 23:59:59', async () => {
-    const base = await search('2025-03-29', '2025-03-29', { kinds: ['solar'] });
-    const jdUt = base.eclipses[0].julianDayUt;
-    const utcSecOfDay = ((jdUt + 0.5) % 1) * 86_400; // seconds since UT midnight, from the JD
+    const utcSec = await peakOf('2025-03-29');
     for (const [targetSec, expected] of [
-      [86_399.8, '2025-03-30T00:00:00+13:00'],
-      [86_399.2, '2025-03-29T23:59:59+13:00'],
+      [86_399.8, '2025-03-30T00:00:00'],
+      [86_399.2, '2025-03-29T23:59:59'],
     ] as const) {
-      // 13 h east plus enough extra to land on targetSec of the local day (offset < 14 h)
-      const offset = (targetSec - utcSecOfDay) / 3600;
+      const offset = (targetSec - utcSec) / 3600;
       expect(offset).toBeGreaterThan(-14);
       expect(offset).toBeLessThan(14);
       const r = await search('2025-03-29', '2025-03-29', { kinds: ['solar'], utcOffsetHours: offset });
-      expect(r.eclipses[0].peakLocal.slice(0, 19)).toBe(expected.slice(0, 19));
+      expect(r.eclipses[0].peakLocal.slice(0, 19)).toBe(expected);
     }
   });
 });

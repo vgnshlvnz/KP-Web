@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
@@ -15,6 +15,8 @@ import { isPublicPath } from '../src/auth/gate.js';
  * The central-eclipse points are NASA's "Lat." / "Long." columns of the Five Millennium Catalog of Solar Eclipses
  * (https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html), whole degrees; the tolerance below is the measured maximum plus margin.
  */
+
+vi.setConfig({ testTimeout: 30_000 });
 
 const jsonPost = (path: string, body: unknown, raw?: string) =>
   app.request(path, {

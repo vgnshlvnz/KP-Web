@@ -3,8 +3,9 @@
 Provenance (recorded into the JSON header as well):
   tool      pyswisseph (Swiss Ephemeris, AGPL) used LOCALLY as a test oracle only. It is NOT a dependency of KP-Web.
   ephemeris Swiss Ephemeris planet file sepl_18.se1 (1800-2400, JPL DE431 based; SWIEPH flag asserted), set_ephe_path to a local copy
-  command   uv run --offline --with pyswisseph python -I test/fixtures/gen-retro-stations-swe.py <ephe-dir> > test/fixtures/retro-stations-swe.json
-            (<ephe-dir> held /home/y2kpoochi/KPAstro/KPAstro/Bin/EPH when this file was generated)
+  command   SE_EPHE_PATH=<dir with sepl_18.se1/semo_18.se1> uv run --offline --with pyswisseph python -I test/fixtures/gen-retro-stations-swe.py > test/fixtures/retro-stations-swe.json
+            The Swiss Ephemeris data files are NOT in this repository, so regenerating needs them; the committed JSON is
+            reproducible only with those files (the tests read the JSON and never need pyswisseph or the files).
 
 Definition (the same one KP-Web's isRetrograde uses, see src/engine/ephemeris.ts): the speed of the apparent geocentric
 true-of-date tropical ecliptic longitude is the central difference of the longitude over +-30 minutes. A station is the
@@ -17,11 +18,14 @@ Each calc result is checked for the SWIEPH flag, so a silent fall-back to the Mo
 Planets: Mercury, Venus, Mars, Jupiter, Saturn.  Eras: Jan 1 of 1800 .. Dec 31 of 1809, 1900 .. 2100, 2190 .. 2199, scanned as Julian Days on the TT scale (the era edges are therefore TT, not UTC; the test compares only stations 3 days inside each requested range).
 """
 import json
+import os
 import sys
 
 import swisseph as swe
 
-EPHE = sys.argv[1]
+EPHE = os.environ.get('SE_EPHE_PATH') or (sys.argv[1] if len(sys.argv) > 1 else None)
+if not EPHE:
+    raise SystemExit('set SE_EPHE_PATH to the directory holding sepl_18.se1 / semo_18.se1')
 swe.set_ephe_path(EPHE)
 FLAGS = swe.FLG_SWIEPH
 PLANETS = {'Mercury': swe.MERCURY, 'Venus': swe.VENUS, 'Mars': swe.MARS, 'Jupiter': swe.JUPITER, 'Saturn': swe.SATURN}
@@ -61,7 +65,7 @@ def bisect(body, a, b, rising):
 out = {
     'provenance': {
         'tool': 'pyswisseph ' + str(getattr(swe, '__version__', '?')) + ', Swiss Ephemeris ' + str(swe.version),
-        'command': 'uv run --offline --with pyswisseph python -I test/fixtures/gen-retro-stations-swe.py <ephe-dir>',
+        'command': 'SE_EPHE_PATH=<dir with sepl_18.se1/semo_18.se1> uv run --offline --with pyswisseph python -I test/fixtures/gen-retro-stations-swe.py',
         'definition': 'central-difference speed of apparent geocentric true-of-date tropical longitude over +-30 min; station = sign change, bisected to <0.5 s; R = direct->retrograde, D = retrograde->direct; times are Julian Day TT (swe.calc), events [kind, jdTT]',
         'eras': ERAS,
         'ephemerisFiles': 'sepl_18.se1 (SWIEPH flag asserted on every call)',

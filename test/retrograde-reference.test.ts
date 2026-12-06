@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as Astronomy from 'astronomy-engine';
@@ -37,6 +37,9 @@ import { calculateEphemeris } from '../src/engine/ephemeris.js';
  * What was not found: a published table of ecliptic-longitude stations that could be fetched and cited (the AstroPixels pages are
  * right-ascension tables, whose stations differ from longitude stations by days). No uncited dates are asserted.
  */
+
+// A heavily loaded full run must not hit the 5 s default: the noon oracle and the per-planet station comparisons take 1-4 s alone.
+vi.setConfig({ testTimeout: 30_000 });
 
 type Name = 'Mercury' | 'Venus' | 'Mars' | 'Jupiter' | 'Saturn';
 const NAMES: Name[] = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
