@@ -12,7 +12,8 @@
  *   (`lagnatransit.cpp:169-170`, `setKpDate`).
  * - Polar circle: KP-Qt walks the day in 2 minute steps, halves a step where the ascendant moves 20 degrees or
  *   more, and bisects each crossing to 1e-4 s (`lagnatransit.cpp` 94-132, 134-159). That sampled method is the
- *   fallback here, with a `polar_fallback` warning (owner question Q4 default).
+ *   fallback here, with a `polar_fallback` warning (owner question Q4 default), adapted to backward motion of the
+ *   ascendant (see `sampledAscendantCrossings`).
  *
  * KP-Web differences (decisions already made, not changed here):
  * - Non-polar latitudes are solved by INVERSION, not sampling: each boundary B gives a tropical target
@@ -223,43 +224,58 @@ export interface SampledCrossingsOptions {
  * method, `lagnatransit.cpp` 77-159): steps of `POLAR_SAMPLE_STEP_MS`, a step is halved while the ascendant moves
  * `POLAR_MAX_STEP_TRAVEL_DEG` or more in it (down to `POLAR_MIN_STEP_MS`), each crossing is bisected to
  * `POLAR_BISECT_TOLERANCE_MS`. Returns `{ index, ms }` with `index` the span entered and `ms` the exact instant.
- * It assumes the ascendant moves forward inside a step, so it works at any latitude; at non-polar latitudes
- * it is the oracle for the inversion.
+ *
+ * KP-Web adaptation (flagged on #148): KP-Qt measures the motion of a step as the FORWARD arc `norm360(cur - prev)`,
+ * so a step in which the ascendant moves backwards counts as almost 360 degrees and lists every boundary of the
+ * circle (measured at 69.65 N: 190,464 sign entries in one day). Inside the polar circle the ascendant does move
+ * backwards for about a sixth of the day, so here the motion of a step is the SIGNED arc in (-180, 180]. A backward
+ * crossing of a boundary enters the span BELOW it. A step that still moves `POLAR_MAX_STEP_TRAVEL_DEG` or more at the
+ * minimum step is a jump of the ascendant, not a crossing of the boundaries it skips over, and lists nothing.
+ * At non-polar latitudes the ascendant only moves forward, the two methods agree, and this is the oracle for the
+ * inversion.
  */
 export function sampledAscendantCrossings(opts: SampledCrossingsOptions): Array<{ index: number; ms: number }> {
   const { startMs, endMs, place, ayanamsa, civilDate, spanDeg, count } = opts;
   const options = { ayanamsa, civilDate };
   const asc = (t: number): number => ascendantStateAt(t, place, options).siderealAscendantDeg;
-  const forward = (from: number, to: number): number => normalizeDegrees(to - from);
+  const signed = (from: number, to: number): number => ((((to - from + 180) % 360) + 360) % 360) - 180;
   const out: Array<{ index: number; ms: number }> = [];
 
-  const bisect = (tLo0: number, tHi0: number, startAsc: number, targetDist: number): number => {
+  /** Bisect `[tLo, tHi]` for the first instant the signed progress from `startAsc` reaches `dist` (forward) or `-dist`. */
+  const bisect = (tLo0: number, tHi0: number, startAsc: number, dist: number, forward: boolean): number => {
     let tLo = tLo0;
     let tHi = tHi0;
     for (let i = 0; i < 80 && tHi - tLo >= POLAR_BISECT_TOLERANCE_MS; i++) {
       const mid = 0.5 * (tLo + tHi);
-      if (forward(startAsc, asc(mid)) >= targetDist) tHi = mid;
+      const moved = signed(startAsc, asc(mid));
+      if (forward ? moved >= dist : moved <= -dist) tHi = mid;
       else tLo = mid;
     }
     return 0.5 * (tLo + tHi);
   };
 
   const span = (t: number, tNext: number, prev: number, cur: number): void => {
-    const travel = forward(prev, cur);
-    if (!(travel > 0)) return;
-    if (travel >= POLAR_MAX_STEP_TRAVEL_DEG && tNext - t > POLAR_MIN_STEP_MS) {
-      const midT = 0.5 * (t + tNext);
-      const midAsc = asc(midT);
-      span(t, midT, prev, midAsc);
-      span(midT, tNext, midAsc, cur);
-      return;
+    const delta = signed(prev, cur);
+    if (delta === 0) return;
+    if (Math.abs(delta) >= POLAR_MAX_STEP_TRAVEL_DEG) {
+      if (tNext - t > POLAR_MIN_STEP_MS) {
+        const midT = 0.5 * (t + tNext);
+        const midAsc = asc(midT);
+        span(t, midT, prev, midAsc);
+        span(midT, tNext, midAsc, cur);
+      }
+      return; // a jump at the minimum step: no boundary is crossed
     }
-    let dist = spanDeg - (prev % spanDeg);
-    if (dist < 1e-9) dist = spanDeg; // already on a boundary: the next one
+    const forward = delta > 0;
+    const travel = Math.abs(delta);
+    // Distance from `prev` to the first boundary in the direction of motion; a start on a boundary leaves it.
+    let dist = forward ? spanDeg - (prev % spanDeg) : prev % spanDeg;
+    if (dist < 1e-9) dist = spanDeg;
     while (dist <= travel + 1e-9) {
-      const target = normalizeDegrees(prev + dist);
-      const ms = bisect(t, tNext, prev, dist);
-      out.push({ index: Math.floor(target / spanDeg + 1e-8) % count, ms });
+      const boundary = normalizeDegrees(forward ? prev + dist : prev - dist);
+      const multiple = Math.round(boundary / spanDeg);
+      const index = forward ? multiple % count : (multiple - 1 + count) % count;
+      out.push({ index, ms: bisect(t, tNext, prev, dist, forward) });
       dist += spanDeg;
     }
   };
@@ -305,7 +321,7 @@ export function calculateLagnaTransit(input: LagnaTransitInput): LagnaTransitRes
         `Latitude ${latitude} is inside the polar circle (|latitude| >= 90 - true obliquity): Placidus houses are ` +
         'undefined and the ascendant is not a one-to-one function of the sidereal time. The ingress times were found by ' +
         `sampling every ${POLAR_SAMPLE_STEP_MS / 60000} minutes, halving the step where the ascendant jumps ` +
-        `${POLAR_MAX_STEP_TRAVEL_DEG} degrees or more, so entries can repeat or be missing where it jumps.`,
+        `${POLAR_MAX_STEP_TRAVEL_DEG} degrees or more, so entries can repeat where the ascendant moves backwards and can be missing where it jumps.`,
     });
     for (const kind of ['sign', 'star'] as const) {
       const spec = SPANS[kind];

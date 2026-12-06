@@ -15,6 +15,8 @@
  *   POST /api/calculate        natal chart, `calculateChart`, bare result
  *   POST /api/horary           horary chart, `calculateHoraryChart`, bare result
  *   POST /api/match            KP Dasavidha Porutham, `calculateMatch`, bare result (rules 1,3,4,6,7,8,10 only)
+ *   POST /api/lagna-transit    ascendant sign and star ingress times for one local day (`src/routes/transit.ts`)
+ *   POST /api/transition-info  lord-stack changes of one body over a window of at most 24 h (`src/routes/transit.ts`)
  *
  * `public/index.html` asks `POST /api/calculate` for the nine sidereal longitudes, then posts those
  * `{ name, longitude }` rows to `POST /api/chart/calculate` and reads `data`: `julianDateUT`,
@@ -75,6 +77,7 @@ import { getLocation, listLocationsByCountry, PRE_IANA_RELIABLE_YEAR } from './c
 import { AmbiguousLocalTimeError, computeTimezoneOffset, NonexistentLocalTimeError } from './core/timezone.js';
 import { LOCATIONS } from './data/locations.js';
 import { buildReferenceData } from './core/reference.js';
+import { createTransitRoutes } from './routes/transit.js';
 
 // ---------------------------------------------------------------------------
 // Engine configuration: the two decisions that are still open (#23, #24)
@@ -359,6 +362,8 @@ app.get('/api/health', (c) => {
       'POST /api/horary',
       'POST /api/match',
       'POST /api/dasha/locate',
+      'POST /api/lagna-transit',
+      'POST /api/transition-info',
     ],
   });
 });
@@ -793,5 +798,9 @@ app.post('/api/dasha/locate', async (c) => {
     warnings: located.warnings,
   });
 });
+
+// Lagna Transit and Transition Information (#148): the request helpers are injected so `src/routes/transit.ts`
+// reads a request exactly as `/api/calculate` does; input errors are RangeError / BadRequestError, answered 400 above.
+app.route('/api', createTransitRoutes({ readJsonBody, requireAyanamsa, parseDateTimeLocation, BadRequestError }));
 
 export default app;
