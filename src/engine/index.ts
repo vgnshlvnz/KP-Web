@@ -38,6 +38,8 @@ export * from './kp-lords.js';
 export * from './significators.js';
 export * from './chart-wheels.js';
 export * from './ephemeris.js';
+export * from './retrograde.js';
+export * from './eclipses.js';
 export * from './dasha.js';
 export * from './dasha-locate.js';
 export * from './ruling-planets.js';

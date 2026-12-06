@@ -15,6 +15,8 @@
  *   POST /api/calculate        natal chart, `calculateChart`, bare result
  *   POST /api/horary           horary chart, `calculateHoraryChart`, bare result
  *   POST /api/match            KP Dasavidha Porutham, `calculateMatch`, bare result (rules 1,3,4,6,7,8,10 only)
+ *   POST /api/retrograde       retrograde windows of Mercury..Saturn, exact stations (UTC calendar days)
+ *   POST /api/eclipses         solar and lunar eclipses in a range of local civil days at `utcOffsetHours`
  *   POST /api/panchang         panchang of one civil date: sunrise, sunset, tithi, nakshatra, yoga, karana, bare result
  *
  * `public/index.html` asks `POST /api/calculate` for the nine sidereal longitudes, then posts those
@@ -53,6 +55,7 @@ import {
   calculateMatch,
   calculatePanchang,
   calculateNutation,
+  calculateRetrograde,
   civilToUtc,
   formatDms,
   getHorary249Table,
@@ -61,6 +64,7 @@ import {
   MATCH_RULE4_ORB_DEG,
   MatchingDateOutOfRangeError,
   PolarLatitudeError,
+  searchEclipses,
   toJulianDate,
 } from './engine/index.js';
 import type {
@@ -360,6 +364,8 @@ app.get('/api/health', (c) => {
       'POST /api/calculate',
       'POST /api/horary',
       'POST /api/match',
+      'POST /api/retrograde',
+      'POST /api/eclipses',
       'POST /api/panchang',
       'POST /api/dasha/locate',
     ],
@@ -743,6 +749,50 @@ app.post('/api/match', async (c) => {
     girl: { ...result.girl, location: girlLocation },
     checking: { ...checking, offsetSource },
   });
+});
+
+/**
+ * `POST /api/retrograde` (signed-in, work package `retro-eclipse`, #146): retrograde windows of Mercury, Venus, Mars,
+ * Jupiter and Saturn (`calculateRetrograde`). `{ year }` OR `{ startDate, endDate }` (UTC calendar days, inclusive,
+ * at most `RETROGRADE_MAX_RANGE_DAYS`), optional `planets`. Stations are exact and not clipped to the range. The
+ * result does not depend on the ayanamsa, so none is asked for.
+ */
+app.post('/api/retrograde', async (c) => {
+  const body = await readJsonBody(c.req);
+  return c.json(
+    calculateRetrograde({
+      year: body.year === undefined ? undefined : numberField(body, 'year', undefined),
+      startDate: body.startDate as string | undefined,
+      endDate: body.endDate as string | undefined,
+      planets: body.planets as string[] | undefined,
+    })
+  );
+});
+
+/**
+ * `POST /api/eclipses` (signed-in, `retro-eclipse`, #146): solar and lunar eclipses in `[startDate, endDate]` (local
+ * civil days at `utcOffsetHours`, at most `ECLIPSE_MAX_RANGE_YEARS` years). `utcOffsetHours` is required (fixed offset for
+ * `peakLocal`, no silent UTC). `ayanamsa` is required if and only if `includePositions` is true; a given
+ * `ayanamsa` is validated even when it is not needed.
+ */
+app.post('/api/eclipses', async (c) => {
+  const body = await readJsonBody(c.req);
+  const utcOffsetHours = numberField(body, 'utcOffsetHours', undefined);
+  const includePositions = body.includePositions;
+  if (includePositions !== undefined && typeof includePositions !== 'boolean') {
+    throw new BadRequestError('"includePositions" must be true or false.');
+  }
+  const ayanamsa = includePositions === true || body.ayanamsa !== undefined ? requireAyanamsa(body) : undefined;
+  return c.json(
+    searchEclipses({
+      startDate: body.startDate as string,
+      endDate: body.endDate as string,
+      utcOffsetHours,
+      kinds: body.kinds === undefined ? undefined : (body.kinds as Array<'solar' | 'lunar'>),
+      includePositions: includePositions === true,
+      ayanamsa,
+    })
+  );
 });
 
 /**
