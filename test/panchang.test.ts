@@ -512,10 +512,28 @@ describe('edge cases', () => {
     expect(last.sunriseStatus).toBe('no_sunrise_polar_day');
     expect(last.sunriseUtc).not.toBeNull();
     expect(last.nextSunriseUtc).toBeNull();
-    expect(last.dayLord).toBeNull();
+    // A sunrise exists, so the day lord is the weekday's lord (the day lord changes at sunrise); 18 May 2026 is a Monday.
+    expect(last.dayLord).toBe('Moon');
     for (const key of ELEMENTS) expect(last[key]).toEqual([]);
     expect(last.warnings[0].code).toBe('no_sunrise');
   });
+
+  it.each([
+    ['2024-05-17 (Friday)', 2024, 5, 17, 2, 'Venus'],
+    ['2024-11-26 (Tuesday)', 2024, 11, 26, 1, 'Mars'],
+  ] as const)(
+    'Tromso %s: a sunrise but no second one keeps the day lord of ruling-planets.ts at sunrise + 1 h (%s); lists stay empty',
+    (_n, year, month, d, off, lord) => {
+      const r = calculatePanchang({ year, month, day: d, ...TROMSO, utcOffsetHours: off }, { ayanamsa: 'kp_new' });
+      expect(r.sunriseUtc).not.toBeNull();
+      expect(r.nextSunriseUtc).toBeNull();
+      expect(r.sunriseStatus).toMatch(/^no_sunrise_polar_/);
+      for (const key of ELEMENTS) expect(r[key]).toEqual([]);
+      const rp = calculateDayLord(new Date(ms(r.sunriseUtc!) + 3_600_000), TROMSO);
+      expect(rp.dayLord).toBe(lord); // source: ruling-planets.ts, the most recent sunrise's weekday
+      expect(r.dayLord).toBe(rp.dayLord);
+    }
+  );
 
   it('near_boundary: KL 2026-05-24 has a tithi and a karana boundary 40.3 s before the next sunrise', () => {
     const r = calculatePanchang(day(2026, 5, 24), { ayanamsa: 'kp_new' });

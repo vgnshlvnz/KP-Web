@@ -14,7 +14,7 @@
  *  - 4240-4248 `arcIndex`: index = floor(value / width); 4432-4467 `fill`: the element active at
  *    sunrise (start found by searching back from sunrise), then each following boundary up to the
  *    next sunrise. NOT ported: the 6-step cap, the 0.5 s fudge on the end, and the "--" labels.
- *  - 4402-4430 `moonSid`, `sunSid`, `elong`, `yogaLon`: the four quantities. Nakshatra =
+ *  - 4412-4430 `moonSid`, `sunSid`, `elong`, `yogaLon`: the four quantities. Nakshatra =
  *    sidereal Moon / (360/27); tithi = (Moon - Sun) / 12; yoga = (sidereal Sun + sidereal Moon) /
  *    (360/27); karana = (Moon - Sun) / 6.
  *  - 4226-4232 `karanaLabel`: karana 0 is the fixed Kimstughna, 1 to 56 are the seven movable karanas
@@ -37,8 +37,13 @@
  *    unknown one). Tithi and karana depend only on Moon minus Sun, in which the ayanamsa cancels.
  *  - Polar: when the civil date has no sunrise, or the Hindu day has no next sunrise, the result
  *    carries `sunriseStatus` 'no_sunrise_polar_night' / 'no_sunrise_polar_day', the four element lists
- *    are empty and a `no_sunrise` warning explains it. TODO(#29 Q8): what a polar day reports beyond
- *    the flag is the owner's decision.
+ *    are empty and a `no_sunrise` warning explains it. `dayLord` is the civil date's weekday lord
+ *    whenever there is a sunrise (the day lord changes at that sunrise, as in `ruling-planets.ts`) and
+ *    null when there is none. TODO(#29 Q8): what a polar day reports beyond the flag is the owner's
+ *    decision. In particular a day WITH a sunrise but no next sunrise is currently reported under the
+ *    existing `no_sunrise_*` statuses with empty lists, which loses valid data (the sunrise, the
+ *    sunset and the running elements up to the day's end are all well defined); the owner can decide
+ *    whether it needs its own status or partial lists.
  *  - The UTC offset of the civil date is a caller input (the offset in force at local noon, owner
  *    question Q6). It only fixes where local midnight is, and the local clock strings the caller
  *    builds; it never changes an element boundary or the sunrise instant.
@@ -305,7 +310,7 @@ export interface PanchangResult {
   /** 0 = Sunday, the weekday of the civil date. */
   weekday: number;
   weekdayName: string;
-  /** Lord of the weekday; null when there is no sunrise (the day lord changes at sunrise). */
+  /** Lord of the weekday; null only when the civil date has no sunrise (the day lord changes at sunrise). */
   dayLord: KPPlanetLord | null;
   ayanamsa: AyanamsaMode;
   sunriseUtc: string | null;
@@ -714,7 +719,8 @@ export function calculatePanchang(input: PanchangInput, options: PanchangOptions
     const why = times.sunriseMs === null ? 'No sunrise on this civil date' : 'No second sunrise ends this Hindu day';
     return {
       ...base,
-      dayLord: null,
+      // The weekday lord holds from the sunrise; with no sunrise there is no day lord.
+      dayLord: times.sunriseMs === null ? null : DAY_LORDS[weekday],
       tithi: [],
       nakshatra: [],
       yoga: [],
@@ -725,7 +731,7 @@ export function calculatePanchang(input: PanchangInput, options: PanchangOptions
           subject: 'sunrise',
           message:
             `${why} (${times.status}): the Hindu day is undefined, so no tithi, nakshatra, yoga or karana ` +
-            'is listed and there is no day lord. No substitute sunrise is used.',
+            `is listed${times.sunriseMs === null ? ' and there is no day lord' : ''}. No substitute sunrise is used.`,
         },
       ],
     };
