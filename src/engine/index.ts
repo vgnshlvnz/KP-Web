@@ -41,6 +41,7 @@ export * from './ephemeris.js';
 export * from './retrograde.js';
 export * from './eclipses.js';
 export * from './dasha.js';
+export * from './dasha-locate.js';
 export * from './ruling-planets.js';
 export * from './horary.js';
 export * from './matching.js';
