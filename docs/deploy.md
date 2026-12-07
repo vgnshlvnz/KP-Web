@@ -220,6 +220,8 @@ and deploys on every push to the production branch. Workers Builds uses the **da
 into `name` in `wrangler.jsonc` before the build runs. Keep `name` in `wrangler.jsonc` the same as the dashboard Worker
 (`kp-web-cloudflare`), so `npm run deploy` from your machine and Git builds update the same Worker, not two.
 
+The Node version is pinned by `.node-version` (22): vitest needs Node 21 or newer (`Map.groupBy`) and some tests import `node:sqlite` (Node 22.13 or newer), so an older default build image cannot run the suite.
+
 Build settings: build command `npm run typecheck && npm test` (the tests alone do not type-check), deploy command
 `npx wrangler deploy`.
 

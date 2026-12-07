@@ -10,15 +10,16 @@ import {
   DAY_LORDS,
   calculateDayLord,
   calculateRulingPlanets,
+  type DayLordPlace,
   type RulingPlanetOptions,
 } from '../src/engine/ruling-planets.js';
-import type { Coordinates } from '../src/engine/types.js';
 
-const KL: Coordinates = { latitude: 3.139, longitude: 101.6869 };
-const GREENWICH: Coordinates = { latitude: 51.4779, longitude: -0.0015 };
-const CHENNAI: Coordinates = { latitude: 13.0827, longitude: 80.2707 };
-const PJ: Coordinates = { latitude: 3.1073, longitude: 101.6067 };
-const TROMSO: Coordinates = { latitude: 69.6492, longitude: 18.9553 };
+// Every place carries its civil UTC offset (#154): the weekday of the sunrise is the civil date's.
+const KL: DayLordPlace = { latitude: 3.139, longitude: 101.6869, utcOffsetHours: 8 };
+const GREENWICH: DayLordPlace = { latitude: 51.4779, longitude: -0.0015, utcOffsetHours: 0 };
+const CHENNAI: DayLordPlace = { latitude: 13.0827, longitude: 80.2707, utcOffsetHours: 5.5 };
+const PJ: DayLordPlace = { latitude: 3.1073, longitude: 101.6067, utcOffsetHours: 8 };
+const TROMSO: DayLordPlace = { latitude: 69.6492, longitude: 18.9553, utcOffsetHours: 1 };
 
 /** Julian Day (UT) to a UTC instant in ms. JD 2440587.5 is 1970-01-01T00:00:00Z. */
 const jdToMs = (jd: number): number => Math.round((jd - 2440587.5) * 86400000);
@@ -30,7 +31,7 @@ const RP_OPTIONS: RulingPlanetOptions = {
 interface DayCase {
   name: string;
   moment: string; // ISO with explicit offset, as in Appendix A headings
-  coords: Coordinates;
+  coords: DayLordPlace;
   seSunriseJd: number; // A.7
   dayLord: string;
 }
@@ -139,7 +140,7 @@ describe('calculateDayLord: no sunrise is explicit, never 06:00 local', () => {
   });
 
   it('southern hemisphere mirrors it: Antarctic latitude in June is polar night', () => {
-    const r = calculateDayLord(new Date('2010-06-21T12:00:00Z'), { latitude: -75, longitude: 0 });
+    const r = calculateDayLord(new Date('2010-06-21T12:00:00Z'), { latitude: -75, longitude: 0, utcOffsetHours: 0 });
     expect(r.sunriseStatus).toBe('no_sunrise_polar_night');
   });
 });
@@ -149,9 +150,9 @@ describe('calculateDayLord: validation', () => {
 
   it('rejects an invalid date and out-of-range coordinates', () => {
     expect(() => calculateDayLord(new Date('nope'), GREENWICH)).toThrow(RangeError);
-    expect(() => calculateDayLord(moment, { latitude: 91, longitude: 0 })).toThrow(RangeError);
-    expect(() => calculateDayLord(moment, { latitude: 0, longitude: 181 })).toThrow(RangeError);
-    expect(() => calculateDayLord(moment, { latitude: NaN, longitude: 0 })).toThrow(RangeError);
+    expect(() => calculateDayLord(moment, { latitude: 91, longitude: 0, utcOffsetHours: 0 })).toThrow(RangeError);
+    expect(() => calculateDayLord(moment, { latitude: 0, longitude: 181, utcOffsetHours: 0 })).toThrow(RangeError);
+    expect(() => calculateDayLord(moment, { latitude: NaN, longitude: 0, utcOffsetHours: 0 })).toThrow(RangeError);
   });
 });
 
@@ -197,5 +198,60 @@ describe('calculateRulingPlanets', () => {
     expect(() =>
       calculateRulingPlanets(asc, moon, moment, KL, {} as unknown as RulingPlanetOptions),
     ).toThrow(/Unknown RulingPlanetSet/);
+  });
+});
+
+describe('calculateDayLord: the weekday is the civil date at the UTC offset, not local mean time (#154)', () => {
+  // Apia, Samoa, UTC+13 (Samoa has had no DST since 2021), longitude -171.76: local mean time is
+  // 11 h 27 min BEHIND UTC, 24 h 27 min behind the civil clock. Queried at sunrise + 1 h, as in the issue.
+  const APIA: DayLordPlace = { latitude: -13.833, longitude: -171.76, utcOffsetHours: 13 };
+
+  it.each([
+    ['2023-03-05', 'Sun'], // Sunday
+    ['2023-03-06', 'Moon'], // Monday
+    ['2023-03-07', 'Mars'], // Tuesday
+  ] as const)('Apia %s: the day lord is the civil weekday lord %s (was one day early)', (date, lord) => {
+    // Civil noon of the date: the sunrise a few hours before it is that date's own sunrise.
+    const noonUtcMs = Date.parse(`${date}T12:00:00Z`) - 13 * 3_600_000;
+    const found = calculateDayLord(new Date(noonUtcMs), APIA);
+    if (found.sunriseStatus !== 'ok') throw new Error('Apia has a sunrise every day');
+    // Query again at sunrise + 1 h, exactly as the issue did.
+    const r = calculateDayLord(new Date(Date.parse(found.sunriseUtc) + 3_600_000), APIA);
+    expect(r.dayLord).toBe(lord);
+    // The sunrise's civil date at +13 is `date`.
+    expect(new Date(Date.parse(found.sunriseUtc) + 13 * 3_600_000).toISOString().slice(0, 10)).toBe(date);
+  });
+
+  it('the offset decides it: the same instant with the mean-time zone (-11.45) gives the day before', () => {
+    const at = new Date(Date.parse('2023-03-06T12:00:00Z') - 13 * 3_600_000);
+    expect(calculateDayLord(at, APIA).dayLord).toBe('Moon');
+    expect(calculateDayLord(at, { ...APIA, utcOffsetHours: -171.76 / 15 }).dayLord).toBe('Sun');
+  });
+
+  it('a zone near its meridian is unchanged: Kuala Lumpur and Chennai give the same lord either way', () => {
+    const at = new Date('1992-03-11T06:14:00+08:00');
+    expect(calculateDayLord(at, KL).dayLord).toBe('Mars');
+    expect(calculateDayLord(at, { ...KL, utcOffsetHours: KL.longitude / 15 }).dayLord).toBe('Mars');
+  });
+
+  it('historical local-mean-time offsets beyond 14 h are accepted (Manila 1800 -15.94 h, Juneau 1860 +15.04 h)', () => {
+    const manila: DayLordPlace = { latitude: 14.6, longitude: 120.98, utcOffsetHours: -15.9356 };
+    const juneau: DayLordPlace = { latitude: 58.3, longitude: -134.42, utcOffsetHours: 15.0386 };
+    for (const [place, instant] of [[manila, '1800-06-01T04:00:00Z'], [juneau, '1860-06-01T20:00:00Z']] as const) {
+      const r = calculateDayLord(new Date(instant), place);
+      expect(r.sunriseStatus).toBe('ok');
+      expect(r.dayLord).not.toBeNull();
+    }
+  });
+
+  it('the offset is required: missing, non-finite or out of range is an error, never UTC', () => {
+    const moment = new Date('2000-01-01T12:00:00Z');
+    const bad = (utcOffsetHours: unknown) =>
+      calculateDayLord(moment, { latitude: 0, longitude: 0, utcOffsetHours } as unknown as DayLordPlace);
+    expect(() => bad(undefined)).toThrow(RangeError);
+    expect(() => bad(NaN)).toThrow(RangeError);
+    expect(() => bad(24.5)).toThrow(RangeError);
+    expect(() => bad(-25)).toThrow(RangeError);
+    expect(() => bad('8')).toThrow(RangeError);
   });
 });

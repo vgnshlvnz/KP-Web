@@ -11,11 +11,18 @@
  * the wrong pair of instants and kept today's weekday. Here the sunrise is searched BACKWARD from
  * the moment, so the pre-sunrise case is the normal case.
  *
- * Weekday of the sunrise: calendar day at the place in local mean time (UTC + longitude / 15 h),
- * which is what Stack B used. This function takes no time zone. Sunrise falls well inside the
- * local morning at every latitude where the sun rises and sets each day, so local mean time and
- * civil time give the same date. Only just inside the polar circles (sunrise within minutes of
- * local midnight) could the civil date differ.
+ * Weekday of the sunrise: the CIVIL calendar date of the sunrise at the place's UTC offset (#154,
+ * owner convention Q7, the same rule `panchang.ts` uses). Stack B used local MEAN time
+ * (UTC + longitude / 15 h); that is one day off where the zone is far from its meridian (Apia,
+ * UTC+13 at longitude -171.76: local mean time is 24.5 h behind the civil clock). The offset is a
+ * required input: a missing offset is never treated as UTC or derived from the longitude.
+ * The offset is the one in force at the moment asked about, applied to the sunrise found up to
+ * 48 h earlier. A DST change in between moves the sunrise's civil time by an hour, which changes
+ * its date only if sunrise falls within an hour of local midnight (polar edges). A jump of a whole
+ * day (Apia skipped 2011-12-30, -10 h to +14 h) shifts the weekday of every sunrise in the 48 h
+ * look-back until it lets go: a motion window across such a jump shows one spurious day-lord row.
+ * The accepted range is |offset| <= 24, the routes' own limit: historical local mean times of
+ * more than 14 h (Manila before 1844, about -15.9 h; Juneau before 1867, about +15.0 h) are real.
  *
  * Polar night / polar day
  * -----------------------
@@ -64,6 +71,14 @@ const SUNRISE_CENTER_ALTITUDE_DEG = -(16 + 34) / 60;
 
 const MS_PER_HOUR = 3600 * 1000;
 
+/**
+ * A place for the day lord: coordinates plus the UTC offset in force there, in hours east of
+ * Greenwich (Kuala Lumpur +8, Apia in 2023 +13). Required, no default (#154).
+ */
+export interface DayLordPlace extends Coordinates {
+  utcOffsetHours: number;
+}
+
 export type NoSunriseStatus = 'no_sunrise_polar_night' | 'no_sunrise_polar_day';
 
 /** Day lord found: the sunrise that fixed it is reported. */
@@ -83,7 +98,7 @@ export interface DayLordNotFound {
 
 export type DayLordResult = DayLordFound | DayLordNotFound;
 
-function assertValidInputs(dateUtc: Date, coordinates: Coordinates): void {
+function assertValidInputs(dateUtc: Date, coordinates: DayLordPlace): void {
   if (!(dateUtc instanceof Date) || Number.isNaN(dateUtc.getTime())) {
     throw new RangeError('dateUtc must be a valid Date');
   }
@@ -93,6 +108,10 @@ function assertValidInputs(dateUtc: Date, coordinates: Coordinates): void {
   }
   if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
     throw new RangeError(`longitude must be within [-180, 180], got ${longitude}`);
+  }
+  const offset = (coordinates as { utcOffsetHours?: unknown }).utcOffsetHours;
+  if (typeof offset !== 'number' || !Number.isFinite(offset) || offset < -24 || offset > 24) {
+    throw new RangeError(`utcOffsetHours is required and must be within [-24, 24], got ${String(offset)}`);
   }
 }
 
@@ -116,7 +135,7 @@ function findMostRecentSunrise(dateUtc: Date, observer: Astronomy.Observer): Dat
  * Day lord at a place and moment. The day lord changes at sunrise (upper limb, standard
  * refraction: #29 (owner, 2026-11-21)), not at midnight.
  */
-export function calculateDayLord(dateUtc: Date, coordinates: Coordinates): DayLordResult {
+export function calculateDayLord(dateUtc: Date, coordinates: DayLordPlace): DayLordResult {
   assertValidInputs(dateUtc, coordinates);
 
   const observer = new Astronomy.Observer(coordinates.latitude, coordinates.longitude, 0);
@@ -135,8 +154,8 @@ export function calculateDayLord(dateUtc: Date, coordinates: Coordinates): DayLo
     return { sunriseStatus, dayLord: null, sunriseUtc: null };
   }
 
-  // Weekday of the sunrise's calendar day at the place (local mean time).
-  const localMs = sunrise.getTime() + (coordinates.longitude / 15) * MS_PER_HOUR;
+  // Weekday of the sunrise's civil calendar date at the place's UTC offset (#154).
+  const localMs = sunrise.getTime() + coordinates.utcOffsetHours * MS_PER_HOUR;
   const weekday = new Date(localMs).getUTCDay(); // 0 = Sunday
 
   return {
@@ -181,7 +200,7 @@ export function calculateRulingPlanets(
   ascendant: Pick<KpLords, 'signLord' | 'starLord'>,
   moon: Pick<KpLords, 'signLord' | 'starLord'>,
   dateUtc: Date,
-  coordinates: Coordinates,
+  coordinates: DayLordPlace,
   options: RulingPlanetOptions,
 ): RulingPlanetsResult {
   // TODO(#24): further named sets are added only when the owner decides.
