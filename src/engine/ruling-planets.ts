@@ -73,7 +73,7 @@ const MS_PER_HOUR = 3600 * 1000;
 
 /**
  * A place for the day lord: coordinates plus the UTC offset in force there, in hours east of
- * Greenwich (Kuala Lumpur +8, Apia in March 2023 +13). Required, no default (#154).
+ * Greenwich (Kuala Lumpur +8, Apia in 2023 +13). Required, no default (#154).
  */
 export interface DayLordPlace extends Coordinates {
   utcOffsetHours: number;

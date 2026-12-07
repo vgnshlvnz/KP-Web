@@ -202,7 +202,7 @@ describe('calculateRulingPlanets', () => {
 });
 
 describe('calculateDayLord: the weekday is the civil date at the UTC offset, not local mean time (#154)', () => {
-  // Apia, Samoa, UTC+13 (Daylight Time in March 2023), longitude -171.76: local mean time is
+  // Apia, Samoa, UTC+13 (Samoa has had no DST since 2021), longitude -171.76: local mean time is
   // 11 h 27 min BEHIND UTC, 24 h 27 min behind the civil clock. Queried at sunrise + 1 h, as in the issue.
   const APIA: DayLordPlace = { latitude: -13.833, longitude: -171.76, utcOffsetHours: 13 };
 
