@@ -18,7 +18,11 @@
  * required input: a missing offset is never treated as UTC or derived from the longitude.
  * The offset is the one in force at the moment asked about, applied to the sunrise found up to
  * 48 h earlier. A DST change in between moves the sunrise's civil time by an hour, which changes
- * its date only if sunrise falls within an hour of local midnight (polar edges).
+ * its date only if sunrise falls within an hour of local midnight (polar edges). A jump of a whole
+ * day (Apia skipped 2011-12-30, -10 h to +14 h) shifts the weekday of every sunrise in the 48 h
+ * look-back until it lets go: a motion window across such a jump shows one spurious day-lord row.
+ * The accepted range is |offset| <= 24, the routes' own limit: historical local mean times of
+ * more than 14 h (Manila before 1844, about -15.9 h; Juneau before 1867, about +15.0 h) are real.
  *
  * Polar night / polar day
  * -----------------------
@@ -106,8 +110,8 @@ function assertValidInputs(dateUtc: Date, coordinates: DayLordPlace): void {
     throw new RangeError(`longitude must be within [-180, 180], got ${longitude}`);
   }
   const offset = (coordinates as { utcOffsetHours?: unknown }).utcOffsetHours;
-  if (typeof offset !== 'number' || !Number.isFinite(offset) || offset < -14 || offset > 14) {
-    throw new RangeError(`utcOffsetHours is required and must be within [-14, 14], got ${String(offset)}`);
+  if (typeof offset !== 'number' || !Number.isFinite(offset) || offset < -24 || offset > 24) {
+    throw new RangeError(`utcOffsetHours is required and must be within [-24, 24], got ${String(offset)}`);
   }
 }
 

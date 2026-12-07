@@ -234,13 +234,24 @@ describe('calculateDayLord: the weekday is the civil date at the UTC offset, not
     expect(calculateDayLord(at, { ...KL, utcOffsetHours: KL.longitude / 15 }).dayLord).toBe('Mars');
   });
 
+  it('historical local-mean-time offsets beyond 14 h are accepted (Manila 1800 -15.94 h, Juneau 1860 +15.04 h)', () => {
+    const manila: DayLordPlace = { latitude: 14.6, longitude: 120.98, utcOffsetHours: -15.9356 };
+    const juneau: DayLordPlace = { latitude: 58.3, longitude: -134.42, utcOffsetHours: 15.0386 };
+    for (const [place, instant] of [[manila, '1800-06-01T04:00:00Z'], [juneau, '1860-06-01T20:00:00Z']] as const) {
+      const r = calculateDayLord(new Date(instant), place);
+      expect(r.sunriseStatus).toBe('ok');
+      expect(r.dayLord).not.toBeNull();
+    }
+  });
+
   it('the offset is required: missing, non-finite or out of range is an error, never UTC', () => {
     const moment = new Date('2000-01-01T12:00:00Z');
     const bad = (utcOffsetHours: unknown) =>
       calculateDayLord(moment, { latitude: 0, longitude: 0, utcOffsetHours } as unknown as DayLordPlace);
     expect(() => bad(undefined)).toThrow(RangeError);
     expect(() => bad(NaN)).toThrow(RangeError);
-    expect(() => bad(15)).toThrow(RangeError);
+    expect(() => bad(24.5)).toThrow(RangeError);
+    expect(() => bad(-25)).toThrow(RangeError);
     expect(() => bad('8')).toThrow(RangeError);
   });
 });
