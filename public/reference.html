@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KP-Web — Reference</title>
+  <link rel="stylesheet" href="/styles/kp-m3-tokens.css">
+  <script src="/vendor/material-web-2.5.0.js"></script>
+  <style>
+    /* Reset only plain elements: a global * rule would override Material Web's :host padding. */
+    :where(div, span, p, h1, h2, h3, table, td, th, header, ul, li) { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      font: 400 1rem/1.5rem var(--font-plain);
+      background: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+      padding: var(--space-4);
+    }
+    @media (min-width: 600px) { body { padding: var(--space-6); } }
+
+    header {
+      max-width: 1200px;
+      margin: 0 auto var(--space-6) auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+    header h1 { font: 400 1.5rem/2rem var(--font-brand); color: var(--md-sys-color-primary); }
+    header p { font: 400 0.875rem/1.25rem var(--font-plain); letter-spacing: 0.015625rem; color: var(--md-sys-color-on-surface-variant); }
+    .header-actions { display: flex; align-items: center; gap: var(--space-4); }
+    header nav { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+    header nav a { font: 500 0.875rem/1.25rem var(--font-plain); color: var(--md-sys-color-primary); text-decoration: none; }
+    header nav a:focus-visible, header nav a:hover { text-decoration: underline; }
+
+    main { max-width: 1200px; margin: 0 auto; }
+
+    md-tabs.sections { margin-bottom: var(--space-4); --md-primary-tab-container-color: var(--md-sys-color-surface); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--md-sys-color-surface-container-low);
+      border-radius: var(--md-sys-shape-corner-medium);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+    .card h2 { font: 400 1.375rem/1.75rem var(--font-plain); color: var(--md-sys-color-on-surface); margin-bottom: var(--space-2); }
+    .supporting { font: 400 0.875rem/1.25rem var(--font-plain); color: var(--md-sys-color-on-surface-variant); margin-bottom: var(--space-4); }
+    .picker { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-bottom: var(--space-4); }
+    .picker md-outlined-select, .picker md-outlined-text-field { width: 100%; max-width: 360px; min-width: 0; }
+
+    #statusLine {
+      font: 500 0.875rem/1.25rem var(--font-plain);
+      color: var(--md-sys-color-on-surface);
+      background: var(--md-sys-color-surface-container);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--md-sys-shape-corner-medium);
+      margin-bottom: var(--space-4);
+    }
+    #statusLine.is-error { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+    #statusLine[hidden] { display: none; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font: 400 0.875rem/1.25rem var(--font-plain); text-align: left; }
+    th, td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--md-sys-color-outline-variant); vertical-align: top; }
+    th { font: 500 0.75rem/1rem var(--font-plain); letter-spacing: 0.03125rem; color: var(--md-sys-color-on-surface-variant); background: var(--md-sys-color-surface-container); }
+    tbody th { width: 14rem; background: none; font: 500 0.875rem/1.25rem var(--font-plain); letter-spacing: 0; color: var(--md-sys-color-on-surface-variant); }
+    tbody tr:hover td { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+    td.num { font-family: var(--font-mono); white-space: nowrap; color: var(--md-sys-color-primary); }
+    tfoot td { font-weight: 500; border-bottom: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>KP-Web — Reference</h1>
+      <p>Nakshatras, Vimshottari dasa periods, planets, signs and house matters.</p>
+    </div>
+    <div class="header-actions">
+      <nav>
+        <a href="/index.html">Back to chart calculator</a>
+        <a href="/animate.html">Animate Chart</a>
+        <a href="/match.html">Horoscope Match</a>
+      </nav>
+      <md-icon-button id="btnTheme" aria-label="Switch to light theme"><md-icon><svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M579-381q41-41 41-99t-41-99q-41-41-99-41t-99 41q-41 41-41 99t41 99q41 41 99 41t99-41Zm-240.5 42.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM200-450H40v-60h160v60Zm720 0H760v-60h160v60ZM450-760v-160h60v160h-60Zm0 720v-160h60v160h-60ZM262-658l-100-97 43-44 96 100-39 41Zm494 496-98-100 41-41 99 98-42 43Zm-99-537 98-99 44 42-99 98-43-41ZM162-205l99-98 42 42-98 99-43-43Zm318-275Z"/></svg></md-icon></md-icon-button>
+    </div>
+  </header>
+
+  <main>
+    <div id="statusLine" role="status" aria-live="polite">Loading the reference tables…</div>
+
+    <md-tabs class="sections" id="sectionTabs" aria-label="Reference sections">
+      <md-primary-tab data-tab="tab-nakshatras" active>Nakshatras</md-primary-tab>
+      <md-primary-tab data-tab="tab-dasa">Dasa Periods</md-primary-tab>
+      <md-primary-tab data-tab="tab-planets">Planets</md-primary-tab>
+      <md-primary-tab data-tab="tab-signs">Signs</md-primary-tab>
+      <md-primary-tab data-tab="tab-houses">House Matters</md-primary-tab>
+    </md-tabs>
+
+    <div class="tab-panel active" id="tab-nakshatras">
+      <div class="card">
+        <h2>Characteristics of Nakshatras</h2>
+        <p class="supporting">Each star spans 13°20′ of the sidereal zodiac, counted from 0° Aries.</p>
+        <div class="picker">
+          <md-outlined-select id="selStar" label="Select a star"></md-outlined-select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <tbody id="starRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-dasa">
+      <div class="card">
+        <h2>Vimshottari Dasa Periods</h2>
+        <p class="supporting">The nine dasa lords in order, with the length of each major period.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lord</th><th>Period (years)</th></tr></thead>
+            <tbody id="dasaRows"></tbody>
+            <tfoot><tr><td>Total</td><td class="num" id="dasaTotal">—</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-planets">
+      <div class="card">
+        <h2>Characteristics of Planets</h2>
+        <p class="supporting">The seven planets from Sun to Saturn.</p>
+        <div class="picker">
+          <md-outlined-select id="selPlanet" label="Select a planet"></md-outlined-select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Characteristic</th><th>Description</th></tr></thead>
+            <tbody id="planetRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-signs">
+      <div class="card">
+        <h2>Characteristics of Signs</h2>
+        <p class="supporting">The twelve signs from Aries to Pisces.</p>
+        <div class="picker">
+          <md-outlined-select id="selSign" label="Select a sign"></md-outlined-select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Characteristic</th><th>Description</th></tr></thead>
+            <tbody id="signRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-houses">
+      <div class="card">
+        <h2>House Matters</h2>
+        <p class="supporting">The houses to check for a matter. Type part of a topic to narrow the list.</p>
+        <div class="picker">
+          <md-outlined-text-field id="inpMatter" label="Search a matter" maxlength="60"></md-outlined-text-field>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Topic</th><th>Houses</th></tr></thead>
+            <tbody id="matterRows"></tbody>
+          </table>
+        </div>
+        <p class="supporting" id="matterEmpty" hidden>No matter contains that text.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Nothing on this page is stored: no browser storage and no cookies.
+    // Icons are inline Material Symbols (Outlined, weight 400) so the page needs no icon font.
+    const ICON_LIGHT_MODE = '<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M579-381q41-41 41-99t-41-99q-41-41-99-41t-99 41q-41 41-41 99t41 99q41 41 99 41t99-41Zm-240.5 42.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM200-450H40v-60h160v60Zm720 0H760v-60h160v60ZM450-760v-160h60v160h-60Zm0 720v-160h60v160h-60ZM262-658l-100-97 43-44 96 100-39 41Zm494 496-98-100 41-41 99 98-42 43Zm-99-537 98-99 44 42-99 98-43-41ZM162-205l99-98 42 42-98 99-43-43Zm318-275Z"/></svg>';
+    const ICON_DARK_MODE = '<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q8 0 17 .5t23 1.5q-36 32-56 79t-20 99q0 90 63 153t153 63q52 0 99-18.5t79-51.5q1 12 1.5 19.5t.5 14.5q0 150-105 255T480-120Zm0-60q109 0 190-67.5T771-406q-25 11-53.67 16.5Q688.67-384 660-384q-114.69 0-195.34-80.66Q384-545.31 384-660q0-24 5-51.5t18-62.5q-98 27-162.5 109.5T180-480q0 125 87.5 212.5T480-180Zm-4-297Z"/></svg>';
+    const themeBtn = document.getElementById('btnTheme');
+    themeBtn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const toLight = root.dataset.theme !== 'light';
+      root.dataset.theme = toLight ? 'light' : 'dark';
+      themeBtn.querySelector('md-icon').innerHTML = toLight ? ICON_DARK_MODE : ICON_LIGHT_MODE;
+      themeBtn.setAttribute('aria-label', toLight ? 'Switch to dark theme' : 'Switch to light theme');
+    });
+
+    function el(id) { return document.getElementById(id); }
+
+    // ---- Tabs ----------------------------------------------------------------
+    const sectionTabs = el('sectionTabs');
+    sectionTabs.addEventListener('change', () => {
+      document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.remove('active'));
+      el(sectionTabs.activeTab.dataset.tab).classList.add('active');
+    });
+
+    // ---- Table helpers: every value is set as text, never as HTML ---------------
+    function cell(tag, text, className) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    /** Label | value rows: the label is a row header. */
+    function fillLabelled(tbody, rows) {
+      tbody.replaceChildren(...rows.map((row) => {
+        const tr = document.createElement('tr');
+        const th = cell('th', row.label);
+        th.scope = 'row';
+        tr.append(th, cell('td', row.value));
+        return tr;
+      }));
+    }
+
+    /** Options are the list positions; the first is selected once the select has seen its options. */
+    async function fillSelect(select, names) {
+      select.replaceChildren(...names.map((name, i) => {
+        const opt = document.createElement('md-select-option');
+        opt.setAttribute('value', String(i));
+        const headline = document.createElement('div');
+        headline.slot = 'headline';
+        headline.textContent = name;
+        opt.append(headline);
+        return opt;
+      }));
+      await select.updateComplete;
+      select.value = '0';
+    }
+
+    // ---- Sections ------------------------------------------------------------
+    let reference = null;
+
+    function showStar() {
+      const star = reference.nakshatras[Number(el('selStar').value) || 0];
+      fillLabelled(el('starRows'), [
+        { label: 'Gender', value: star.gender },
+        { label: 'Longitude', value: star.longitude },
+        { label: 'Sign', value: star.sign },
+        { label: 'Lord', value: star.lord },
+      ]);
+    }
+
+    function showPlanet() {
+      fillLabelled(el('planetRows'), reference.planets[Number(el('selPlanet').value) || 0].rows);
+    }
+
+    function showSign() {
+      fillLabelled(el('signRows'), reference.signs[Number(el('selSign').value) || 0].rows);
+    }
+
+    function showDasa() {
+      el('dasaRows').replaceChildren(...reference.dasaPeriods.periods.map((period) => {
+        const tr = document.createElement('tr');
+        tr.append(cell('td', period.lord), cell('td', String(period.years), 'num'));
+        return tr;
+      }));
+      el('dasaTotal').textContent = String(reference.dasaPeriods.totalYears);
+    }
+
+    /** Topics containing the typed text, ignoring case; an empty box lists every matter. */
+    function matchingMatters(matters, query) {
+      const q = query.trim().toLowerCase();
+      return matters.filter((matter) => matter.topic.toLowerCase().includes(q));
+    }
+
+    function showMatters() {
+      const found = matchingMatters(reference.houseMatters, el('inpMatter').value);
+      el('matterRows').replaceChildren(...found.map((matter) => {
+        const tr = document.createElement('tr');
+        tr.append(cell('td', matter.topic), cell('td', matter.houses, 'num'));
+        return tr;
+      }));
+      el('matterEmpty').hidden = found.length > 0;
+    }
+
+    // ---- Load ----------------------------------------------------------------
+    async function loadReference() {
+      const line = el('statusLine');
+      try {
+        const res = await fetch('/api/reference');
+        if (!res.ok) throw new Error('The reference tables could not be loaded (HTTP ' + res.status + ').');
+        reference = await res.json();
+      } catch (err) {
+        line.textContent = err instanceof Error ? err.message : 'The reference tables could not be loaded.';
+        line.classList.add('is-error');
+        return;
+      }
+      await Promise.all([
+        fillSelect(el('selStar'), reference.nakshatras.map((star) => star.number + '. ' + star.name)),
+        fillSelect(el('selPlanet'), reference.planets.map((planet) => planet.name)),
+        fillSelect(el('selSign'), reference.signs.map((sign) => sign.number + '. ' + sign.name)),
+      ]);
+      el('selStar').addEventListener('change', showStar);
+      el('selPlanet').addEventListener('change', showPlanet);
+      el('selSign').addEventListener('change', showSign);
+      el('inpMatter').addEventListener('input', showMatters);
+      showStar();
+      showDasa();
+      showPlanet();
+      showSign();
+      showMatters();
+      line.hidden = true;
+    }
+    loadReference();
+  </script>
+  <script src="/js/session-bar.js" defer></script>
+</body>
+</html>
