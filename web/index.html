@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KP Web — live prototype</title>
+<style>
+:root{
+  --bg:#f4f3ef; --surface:#fff; --ink:#1b2130; --ink2:#3a4254; --muted:#5a6475;
+  --line:#dedbd3; --line2:#ece9e2; --pri:#1d4e89; --pri-soft:#e6eef8;
+  --now:#a84a08; --now-soft:#fdf0e3; --ok:#1b6e45; --warn:#7a5000; --warn-soft:#fff3cf;
+  --side:#151a26; --side-ink:#d3d9e4; --side-muted:#929bae;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{margin:0;font-weight:650}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100%}
+/* ---------- sidebar ---------- */
+.side{background:var(--side);color:var(--side-ink);padding:14px 10px 16px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px}
+.brand .logo{width:28px;height:28px;border-radius:7px;background:#f2a43a;color:#151a26;font-weight:800;display:grid;place-items:center;font-size:13px;letter-spacing:.3px}
+.brand b{font-size:15px;color:#fff}
+.brand small{display:block;color:var(--side-muted);font-size:11px;margin-top:-2px}
+.find{display:flex;align-items:center;justify-content:space-between;background:#1f2636;border:1px solid #2c3549;border-radius:8px;padding:7px 10px;color:var(--side-muted);font-size:13px;margin:0 2px 10px;width:calc(100% - 4px);cursor:pointer}
+kbd{font:11px ui-monospace,Menlo,Consolas,monospace;border:1px solid #3a445b;border-radius:4px;padding:0 5px;color:var(--side-muted)}
+.grp{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--side-muted);padding:12px 10px 4px}
+.nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;color:var(--side-ink);text-decoration:none;font-size:13.5px;border-left:3px solid transparent}
+.nav a:hover{background:#1f2636}
+.nav a.on{background:#232c40;color:#fff;border-left-color:#f2a43a;font-weight:600}
+.side .foot{margin-top:auto;padding-top:10px;border-top:1px solid #262e41}
+/* ---------- context bar ---------- */
+.main{min-width:0;display:flex;flex-direction:column}
+.ctx{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:10px 20px;flex-wrap:wrap}
+.who{min-width:260px;flex:1}
+.who .nm{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who .meta{color:var(--muted);font-size:13px}
+.tag{font-size:11px;font-weight:600;border-radius:99px;padding:1px 8px;background:var(--pri-soft);color:var(--pri)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.now{background:var(--now-soft);color:var(--now)}
+.tag.mut{background:#eceae4;color:var(--ink2)}
+.pick{display:flex;flex-direction:column;gap:1px;position:relative}
+.pick label,.lbl{font-size:11px;color:var(--muted);letter-spacing:.2px}
+.pick button{background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:5px 26px 5px 10px;font-weight:600;cursor:pointer;text-align:left;position:relative;white-space:nowrap}
+.pick button:after{content:"";position:absolute;right:10px;top:50%;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-70%) rotate(45deg)}
+.pick button span{font-weight:400;color:var(--muted);margin-left:6px}
+.menu{position:absolute;top:100%;left:0;margin-top:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(20,26,40,.16);padding:6px;min-width:300px;z-index:40}
+.menu div{padding:7px 10px;border-radius:6px;display:flex;justify-content:space-between;gap:16px;cursor:pointer}
+.menu div:hover{background:var(--pri-soft)}
+.menu div.sel{font-weight:650}
+.menu div.sel:before{content:"✓";position:absolute;left:8px;color:var(--pri)}
+.menu div{padding-left:28px;position:relative}
+.menu div.off{color:var(--muted);cursor:not-allowed}
+.menu small{color:var(--muted)}
+.rpnow{display:flex;flex-direction:column;gap:2px;cursor:pointer;text-decoration:none;color:inherit}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#bdb9ae}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.btn.ghost{border-color:transparent;color:var(--pri)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid #f2a43a;outline-offset:2px}
+/* ---------- content ---------- */
+.view{padding:18px 20px 60px;max-width:1500px;width:100%}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:2px 0 14px;flex-wrap:wrap}
+.ph h1{font-size:20px}
+.ph p{margin:3px 0 0;color:var(--muted);max-width:78ch}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.card>.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.card>.hd h2,.card>.hd h3{font-size:13.5px}
+.card>.bd{padding:12px 14px}
+.stack>*+*{margin-top:14px}
+.cols{display:grid;gap:14px}
+.c2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cw{grid-template-columns:minmax(0,1fr)}
+@media (min-width:1700px){.cw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cw.m{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.ws{display:grid;grid-template-columns:392px minmax(0,1fr);gap:16px;align-items:start}
+.lcol{scrollbar-width:thin;position:sticky;top:76px;max-height:calc(100vh - 110px);overflow:auto;padding-bottom:4px}
+.note{color:var(--muted);font-size:12.5px}
+.banner{background:var(--warn-soft);color:var(--warn);border:1px solid #ecd58a;border-radius:8px;padding:8px 12px;font-size:13px}
+.info{background:var(--pri-soft);color:#173e6e;border:1px solid #c5d7ee;border-radius:8px;padding:8px 12px;font-size:13px}
+/* segmented + tabs */
+.seg{display:inline-flex;background:#eceae4;border-radius:8px;padding:2px}
+.seg button{border:0;background:transparent;padding:4px 11px;border-radius:6px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--ink2)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(20,26,40,.18)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow:auto}
+.tabs a{padding:9px 14px;text-decoration:none;color:var(--ink2);font-weight:600;border-bottom:2.5px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--pri);border-bottom-color:var(--pri)}
+.tabs a small{font-weight:500;color:var(--muted);margin-left:5px;font-size:12px}
+@media (max-width:1640px){.tabs a small{display:none}}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pills a{padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);text-decoration:none;color:var(--ink2);font-weight:600;font-size:13px}
+.pills a.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* tables */
+.tw{overflow:auto}
+table.t{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.t th{font-size:11.5px;font-weight:650;color:var(--ink2);text-align:left;padding:7px 10px;background:#f7f6f2;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
+.t th small{display:block;font-weight:500;color:var(--muted);font-size:10.5px}
+.t td{padding:6px 9px;border-bottom:1px solid var(--line2);vertical-align:middle;white-space:nowrap}
+.t tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:#faf9f5}
+.t td.num,.t th.num{text-align:right}
+.t td.wrap{white-space:normal}
+.t tr.cur td{background:var(--now-soft)}
+.t tr.tot td{font-weight:700;background:#f7f6f2}
+.t.mx td,.t.mx th{padding:5px 6px;text-align:center;font-size:11.5px;border-right:1px solid var(--line2)}
+.t.mx td:first-child,.t.mx th:first-child{text-align:left;position:sticky;left:0;background:#f7f6f2;font-weight:650}
+.t.mx td b{display:block;font-size:11.5px}.t.mx td span{color:var(--muted);font-size:10.5px}
+.hn{display:inline-block;min-width:20px;text-align:center;border-radius:4px;background:#eceae4;padding:0 4px;margin-right:2px;font-size:12px;font-weight:600}
+.rom{font-weight:700;color:var(--ink2)}
+/* planet chips */
+.pl{background:#f0efea;color:#3a4254;display:inline-block;min-width:26px;text-align:center;border-radius:5px;padding:0 5px;font-size:12px;font-weight:700;line-height:19px}
+.pl sup{font-size:8.5px;margin-left:1px}
+.p-Su{background:#fdebc8;color:#7a3d00}.p-Mo{background:#e3e8ef;color:#2f3b4d}.p-Ma{background:#fde0de;color:#8f1d16}
+.p-Me{background:#d9f2e1;color:#11562e}.p-Ju{background:#fbf0b4;color:#6b4a00}.p-Ve{background:#fbdfee;color:#8c1650}
+.p-Sa{background:#e1e4fb;color:#2c2f86}.p-Ra{background:#d5dae2;color:#1f2733}.p-Ke{background:#f3ddc9;color:#6b3410}
+.p-Fo,.p-Ur,.p-Ne,.p-Pl,.p-Asc{background:#f0efea;color:#3a4254}
+/* key/value */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:13px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600}
+.kv2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+/* south chart */
+.south{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);aspect-ratio:1;border:1.5px solid var(--ink);background:var(--surface)}
+.south .cell{border:.75px solid var(--ink);padding:3px 5px;font-size:11.5px;line-height:1.32;position:relative;overflow:hidden}
+.south .cell .sg{position:absolute;right:4px;bottom:2px;font-size:10px;color:var(--muted);font-weight:600}
+.south .cell.asc{background:var(--now-soft)}
+.south .cell.asc:before{content:"";position:absolute;left:0;top:0;border-top:14px solid var(--now);border-right:14px solid transparent}
+.south .mid{grid-column:2/4;grid-row:2/4;border:.75px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:12px;color:var(--ink2)}
+.south .mid b{font-size:13px;color:var(--ink)}
+.cu{color:var(--now);font-weight:700}
+.south .row{display:flex;justify-content:space-between;gap:4px}
+.south .row i{font-style:normal;color:var(--ink2)}
+.north text{font:600 11.5px system-ui,sans-serif;fill:var(--ink)}
+.north text.n{font-weight:500;font-size:10px;fill:var(--muted)}
+.north line,.north rect{stroke:var(--ink);fill:none}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+/* params */
+.params{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;padding:12px 14px}
+.f{display:flex;flex-direction:column;gap:3px}
+.f>span{font-size:11.5px;color:var(--muted);font-weight:600}
+.f input,.f select,.inp{border:1px solid #c9c5ba;border-radius:7px;padding:6px 9px;background:var(--surface);min-width:0;height:34px}
+.f input[type=checkbox],.f input[type=radio]{height:auto}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;height:34px}
+.place{display:flex;align-items:center;gap:8px;border:1px dashed #c9c5ba;border-radius:7px;padding:5px 9px;height:34px;background:#faf9f5}
+.status{padding:8px 14px;border-top:1px solid var(--line2);color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* dasa */
+.chain{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.chain .lv{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--surface)}
+.chain .lv small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.chain .lv b{font-size:15px;display:flex;align-items:center;gap:6px;margin:2px 0}
+.tl{position:relative;height:46px;display:flex;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.tl div{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:11.5px;font-weight:700;border-right:1px solid rgba(255,255,255,.8);min-width:0;overflow:hidden}
+.tl div small{font-weight:500;font-size:10px;opacity:.85}
+.tlwrap{position:relative;padding:18px 0 20px}
+.mark{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--now)}
+.mark span{position:absolute;top:-2px;left:4px;font-size:11px;font-weight:700;color:var(--now);white-space:nowrap}
+.mark.b{border-left-color:var(--ink2)}.mark.b span{color:var(--ink2);top:auto;bottom:-2px}
+.tree{font-size:13px}
+.tree .r{display:grid;grid-template-columns:1fr auto;gap:10px;padding:5px 10px;border-bottom:1px solid var(--line2);align-items:center}
+.tree .r.l1{padding-left:30px}.tree .r.l2{padding-left:52px}.tree .r.l3{padding-left:74px}
+.tree .r.cur{background:var(--now-soft)}
+.tree .r .tg{display:inline-block;width:14px;color:var(--muted)}
+.tree .d{color:var(--ink2);font-variant-numeric:tabular-nums}
+/* misc */
+.big{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.bar{height:8px;border-radius:99px;background:#eceae4;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:var(--pri)}
+.transport{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.transport .btn{min-width:84px;text-align:center}
+.paper{background:#fff;border:1px solid var(--line);box-shadow:0 6px 20px rgba(20,26,40,.10);aspect-ratio:210/297;padding:22px 24px;font-size:9.5px;line-height:1.4;overflow:hidden}
+.paper h4{margin:0;font-size:15px;color:#101070;border-bottom:2px solid #101070;padding-bottom:3px;display:flex;justify-content:space-between}
+.rl{display:grid;grid-template-columns:22px 1fr 60px;gap:8px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line2)}
+.rl .pg{border:1px solid #c9c5ba;border-radius:6px;text-align:center;padding:2px 0;font-variant-numeric:tabular-nums;background:#fff}
+.rl.off{color:var(--muted)}.rl.off .pg{background:#f2f0ea;color:#a39f94}
+.list a{display:flex;justify-content:space-between;padding:7px 12px;border-bottom:1px solid var(--line2);text-decoration:none;color:var(--ink)}
+.list a.on{background:var(--pri-soft);font-weight:650}
+.drawer{position:fixed;inset:0;z-index:60;display:none}
+.drawer.open{display:block}
+.drawer .scrim{position:absolute;inset:0;background:rgba(20,26,40,.42)}
+.drawer .panel{position:absolute;top:0;right:0;bottom:0;width:min(1140px,96vw);background:var(--bg);box-shadow:-10px 0 40px rgba(20,26,40,.25);display:flex;flex-direction:column}
+.drawer .panel>header{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.drawer .panel>div.body{padding:16px 18px;overflow:auto;flex:1}
+.drawer .panel>footer{background:var(--surface);border-top:1px solid var(--line);padding:12px 18px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.dcols{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.fgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 12px}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}.s6{grid-column:span 6}
+.mockbar{position:fixed;left:232px;right:0;bottom:0;background:#151a26;color:#d3d9e4;font-size:12px;padding:5px 20px;z-index:30;display:flex;justify-content:space-between;gap:16px}
+.mockbar a{color:#f2c57a}
+@media (max-width:1180px){.lcol{position:static;max-height:none}.ws{grid-template-columns:minmax(0,1fr)}.c3{grid-template-columns:1fr 1fr}.chain{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){
+  .dcols{grid-template-columns:minmax(0,1fr)}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .cols{grid-template-columns:minmax(0,1fr) !important}
+  .side{max-width:100vw}
+  .mockbar span:first-child{display:none}
+  .params{padding:10px}.place{height:auto;flex-wrap:wrap}
+  .side{position:static;height:auto;flex-direction:row;align-items:center;padding:8px 10px;overflow:auto;gap:4px}
+  .side .brand{padding:0 8px 0 2px}.side .brand small,.find,.grp,.side .foot .grp,kbd{display:none}
+  .nav,.side .foot{display:flex;gap:2px;margin:0;padding:0;border:0}
+  .nav a{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}
+  .nav a.on{border-bottom-color:#f2a43a}
+  .c2,.c3,.kv2,.chain{grid-template-columns:minmax(0,1fr)}
+  .ctx{position:static;padding:10px 12px;gap:10px}.view{padding:12px 12px 70px}
+  .mockbar{left:0}.fgrid{grid-template-columns:1fr 1fr}.s3,.s4,.s6{grid-column:span 2}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Main navigation">
+    <div class="brand"><div class="logo">KP</div><div><b>KP Web</b><small>Krishnamurti Paddhati</small></div></div>
+    <button class="find" title="Jump to any tool, tab or client">Search or jump to… <kbd>Ctrl K</kbd></button>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot nav" id="navfoot"></div>
+  </aside>
+  <div class="main">
+    <header class="ctx" id="ctx"></header>
+    <main class="view" id="view"></main>
+  </div>
+</div>
+<div class="drawer" id="drawer"></div>
+<div class="mockbar"><span>Live prototype · Chart and Ruling Planets run on KP-Qt's own engine (commit 6dde147) through a local server. Screens marked “sample” are not wired yet. Buttons that save, print or export do nothing here.</span><span><a href="#map">Function map: where each KP-Qt function went</a></span></div>
+<script>
+/* ------------------------------------------------------------------ live data layer
+ * D is built from the KP-Qt engine through the local server (kp-server):
+ *   POST /api/chart   -> livedata::build() record sets + vars + angles
+ *   POST /api/preview -> one computeChart() (drawer live table)
+ *   POST /api/rp      -> livedata::rulingPlanets()
+ *   GET  /api/places  -> locations.db cities table
+ * buildD() below is the JS port of the mock's build.py (same D shape). */
+let D=null, LIVE=null;
+
+async function api(path, body){
+  const opt = body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : undefined;
+  const r = await fetch(path, opt);
+  let j=null; try{ j=await r.json(); }catch(e){}
+  if(!r.ok) throw new Error((j&&j.error)||('HTTP '+r.status));
+  return j;
+}
+function rpBody(input, when){
+  return {y:when.y,m:when.m,d:when.d,hour:when.hour,tz:input.tz,lat:input.lat,lon:input.lon,
+          ayanamsa:input.ayanamsa,hsys:input.hsys};
+}
+function nowInTz(tz){
+  const u=new Date(Date.now()+tz*3600*1000);
+  return {y:u.getUTCFullYear(),m:u.getUTCMonth()+1,d:u.getUTCDate(),
+          hour:u.getUTCHours()+u.getUTCMinutes()/60+u.getUTCSeconds()/60000,tz:tz};
+}
+const fmtAyan=x=>{const t=x*3600,dd=Math.floor(t/3600),mm=Math.floor((t-dd*3600)/60),ss=Math.round(t-dd*3600-mm*60);
+  return `${dd}° ${String(mm).padStart(2,'0')}′ ${String(ss).padStart(2,'0')}″`;};
+const tzStr=t=>{const m=Math.round(t*60),s=m<0?'-':'+';const a=Math.abs(m);return `UTC${s}${Math.floor(a/60)}:${String(a%60).padStart(2,'0')}`;};
+
+function buildD(raw, rpNow, rpBirth){
+  const Sx=raw.sets, Vx=raw.vars;
+  const rowsOf=(name,fields,limit)=>{ const s=Sx[name]; if(!s) return [];
+    const f=s.fields; const idx=fields?fields.map(x=>f.indexOf(x)):f.map((_,i)=>i);
+    const out=s.rows.map(r=>idx.map(i=>(i>=0&&i<r.length)?r[i]:''));
+    return limit?out.slice(0,limit):out; };
+  const tree=Sx.DasaTree?Sx.DasaTree.rows:[];
+  const lvl=[0,1,2,3].map(n=>tree.filter(r=>r[0]===String(n)));
+  const dparse=x=>{const [d,m,y]=x.split('/');return new Date(+y,MON[m],+d);};
+  const chain=on=>{ const out=[]; let parent=null;
+    for(let n=0;n<4;n++){ let hit=null;
+      for(let gi=0;gi<lvl[n].length;gi++){ const r=lvl[n][gi];
+        if(n>0&&r[1]!==String(parent)) continue;
+        if(dparse(r[3])<=on&&on<dparse(r[4])){hit=[gi,r];break;} }
+      if(!hit) break; parent=hit[0];
+      out.push({gi:hit[0],p:hit[1][2],from:hit[1][3],to:hit[1][4]}); }
+    return out; };
+  const kids=(n,parentGi)=>lvl[n].filter(r=>r[1]===String(parentGi)).map(r=>[r[2],r[3],r[4]]);
+  const now0=new Date(); const today=new Date(now0.getFullYear(),now0.getMonth(),now0.getDate());
+  const bd=S.input.date.split('-').map(Number); const birth=new Date(bd[0],bd[1]-1,bd[2]);
+  const tc=chain(today), bc=chain(birth);
+  const dasa=lvl[0].map((m,i)=>({p:m[2],from:m[3],to:m[4],kids:kids(1,i)}));
+  const antara=tc.length>1?kids(2,tc[1].gi):[];
+  const sook=tc.length>2?kids(3,tc[2].gi):[];
+  const fig=rowsOf('BasicChartFigure')[0]||[];
+  const ap=rowsOf('ArabicParts',['apPart','apPos','apSgl','apStar','apSbl','apSigA','apSigB','apSigC'])
+    .sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+  return {
+    cusps:rowsOf('BasicChartHouse'),
+    planets:rowsOf('BasicChartPlanet'),
+    outer:[9,10,11].map(p=>parseFloat(fig[14+p]||'0')),
+    birth:rowsOf('BirthData')[0]||[],
+    sigHouse:rowsOf('SignificatorsHouse'),
+    sigPlanet:rowsOf('PlanetHouseSignficators',['PViewName','PViewTypeA','PViewTypeB','PViewTypeC','PViewTypeD','PViewTypeE','PViewTypeF']),
+    sig2:rowsOf('Significators2',['Planet_A','Sublord_B','Significators_of_A','Significators_of_B']),
+    cuspLinks:rowsOf('CuspalLinks',['Cusp','CuspSublordA','CuspStarlordOfA','CuspSublordOfA','CuspEffectiveLinks']),
+    planetLinks:rowsOf('CuspalLinks',['Planet','PlanetStarlord','PlanetSublord','PlanetEffectiveLinks']),
+    fourStep:rowsOf('FourStepSignficators'),
+    fourStepInfo:Vx.FourStepTheoryBasicData||'',
+    mst:rowsOf('MSTDetails',['A','F1B','F2B','F2C','F3B','F3C','DF3B','DF3C','DF3D','F4B','F4C','F4D','DF4B','DF4C','DF4D','DF4E']),
+    shadbala:rowsOf('Shadbala'),
+    sigStrength:rowsOf('SignificationStrength'),
+    planetCount:rowsOf('PlanetCount')[0]||[],
+    dasa:dasa,antara:antara,sook:sook,
+    todayChain:tc,birthChain:bc,
+    dasaCurrent:Vx.DasaCurrent||'',
+    wpa:rowsOf('WPA'),wha:rowsOf('WHA'),vpa:rowsOf('VPA'),vha:rowsOf('VHA'),
+    arabic:ap,
+    mpp:rowsOf('MPP',null,12),mppCount:(Sx.MPP?Sx.MPP.rows.length:0),
+    mpel:rowsOf('MPEL',null,6),mpelCount:(Sx.MPEL?Sx.MPEL.rows.length:0),
+    bav:rowsOf('BAV',['Planets','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII']),
+    lagnaTransit:rowsOf('LagnaTransit',['Sign','SignTime','Star','StarTime']),
+    transition:rowsOf('tableTransitionInformation',['CurTime','SignLord','StarLord','SubLord','SSLord','SSSLord','SSSSLord'],12),
+    rahuAgent:Vx.RahuAsAgentFor||'',ketuAgent:Vx.KetuAsAgentFor||'',
+    selfStrong:Vx.SelfStrongPlanet||'',
+    sunRise:Vx.SunRise||'',sunSet:Vx.SunSet||'',
+    rpNow:rpNow,rpBirth:rpBirth,
+    vars:Vx, angles:raw.angles||null, birthPanchang:raw.birthPanchang||null,
+    ayanamsaDeg:(typeof raw.ayanamsaDeg==='number'?raw.ayanamsaDeg:parseFloat(Vx.AyanDeg||'0')),
+  };
+}
+
+async function loadChart(input){
+  const raw = await api('/api/chart', input);
+  const [Y,M,Dd]=input.date.split('-').map(Number);
+  const [h,mi,s]=input.time.split(':').map(Number);
+  const rpBirth = await api('/api/rp', rpBody(input,{y:Y,m:M,d:Dd,hour:h+mi/60+s/3600,tz:input.tz}));
+  const rpNow = await api('/api/rp', rpBody(input, nowInTz(input.tz)));
+  return buildD(raw, rpNow, rpBirth);
+}
+async function reloadChart(){
+  S.busy='Computing chart on the KP-Qt engine…'; render();
+  try{ D=await loadChart(S.input); S.err=''; }
+  catch(err){ S.err=err.message||String(err); }
+  S.busy=''; render();
+}
+const birthClock=()=>{const [Y,M,D]=S.input.date.split('-').map(Number);const [h,mi,s]=S.input.time.split(':').map(Number);return new Date(Y,M-1,D,h,mi,s);};
+async function boot(){
+  S.clock=birthClock();
+  S.rp.when=nowInTz(S.input.tz);
+  try{ D=await loadChart(S.input); }
+  catch(err){
+    /* No engine server (e.g. the published static site): fall back to the
+     * sample chart computed by KP-Qt's own engine, clearly labelled. */
+    try{
+      const s=await fetch('sample-data.json').then(r=>{ if(!r.ok) throw new Error('no sample data'); return r.json(); });
+      D=buildD(s.raw, s.rpNow, s.rpBirth);
+      S.offline=true;
+    }catch(e2){ S.err=err.message||String(err); }
+  }
+  if(D) S.rp.data=D.rpNow;
+  route();
+  if(location.search.includes('drawer')) drawer('new');
+  if(location.search.includes('menu')) { S.menu='ayan'; shell(); }
+  if(location.search.includes('north')) { S.mode='north'; render(); }
+}
+/* ------------------------------------------------------------------ constants */
+const AB={Sun:'Su',Moon:'Mo',Mars:'Ma',Mercury:'Me',Jupiter:'Ju',Venus:'Ve',Saturn:'Sa',Rahu:'Ra',Ketu:'Ke',Fortuna:'Fo',Uranus:'Ur',Neptune:'Ne',Pluto:'Pl'};
+const NAME=Object.fromEntries(Object.entries(AB).map(([k,v])=>[v,k]));
+const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const SAB=['Ar','Ta','Ge','Cn','Le','Vi','Li','Sc','Sg','Cp','Aq','Pi'];
+const SCODE={Ar:0,Ta:1,Ge:2,Cn:3,Ca:3,Le:4,Vi:5,Li:6,Sc:7,Sq:8,Sg:8,Cp:9,Cb:9,Aq:10,Pi:11};
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const STARS=['Aswini','Bharani','Krittika','Rohini','Mrigasira','Aridra','Punarvasu','Pushyami','Ashlesha','Magha','Poorva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Visakha','Anuradha','Jyeshta','Moola','Poorvashada','Uttarashada','Sravana','Dhanishta','Satabhisha','Poorvabhadra','Uttarabhadra','Revati'];
+const STARG=['Male','Female','Female','Female','Eunuch','Female','Male','Male','Female','Female','Female','Female','Male','Female','Female','Female','Male','Female','Eunuch','Female','Female','Male','Female','Eunuch','Male','Male','Female'];
+const VIM=[['Ketu',7],['Venus',20],['Sun',6],['Moon',10],['Mars',7],['Rahu',18],['Jupiter',16],['Saturn',19],['Mercury',17]];
+const AYAN=[['Nil Ayanamsa (Sayana)','tropical, ayanamsa 0'],['KP Ayanamsa',''],['KP Straight Line',''],['Lahiri','default'],['B.V.Raman',''],['Fagan Bradley',''],['Yukteshwar',''],['J.N.Bhasin',''],['Usha Shashi',''],['KP Straight Line (Adjusted)',''],['User Defined','not available: no epoch or rate entered',1]];
+const HOUSES=['Alcabitus','Campanus','Equal House','Koch','Placidus','Porphyry','Regiomontanus','Topocentric','Vehlow','Meridian','Gauquelin (36)','Horizon'];
+function liveAngles(){
+  const A=D.angles;
+  const f=t=>t?t.replace(/'/g,'′').replace(/"/g,'″'):'—';
+  if(!A) return [['Ascendant','—'],['Midheaven','—'],['ARMC','—'],['Vertex','—']];
+  return [['Ascendant',f(A.asc.text)],['Midheaven',f(A.mc.text)],['ARMC',f(A.armc.text)],['Vertex',f(A.vertex.text)]];
+}
+const castUT=()=>{const [Y,M,Dd]=S.input.date.split('-').map(Number);const [h,mi,s]=S.input.time.split(':').map(Number);
+  const t=new Date(Date.UTC(Y,M-1,Dd,h,mi,s)-S.input.tz*3600000);const p=n=>String(n).padStart(2,'0');
+  return `${t.getUTCFullYear()}-${p(t.getUTCMonth()+1)}-${p(t.getUTCDate())} ${p(t.getUTCHours())}:${p(t.getUTCMinutes())}:${p(t.getUTCSeconds())} UT`;};
+const PANCH=[
+ ['01/Nov/2026','Sun',[['Punarvasu (Sid)','06:56'],['Pushyami (Sid)','08:08']],[['Saptami (K)','06:56'],['Ashtami (K)','17:22']],[['Sadh','06:56'],['Shub','17:07']],[['Bav','06:56'],['Bala','17:22'],['Kaul','28:28']],'06:56:42','18:56:50'],
+ ['02/Nov/2026','Mon',[['Pushyami (Sid)','--'],['Ashlesha (Sid)','06:59'],['Magha (Mar)','30:15']],[['Ashtami (K)','--'],['Navami (K)','15:40']],[['Shub','--'],['Shuk','14:34']],[['Kaul','--'],['Tait','15:40'],['Gar','26:59']],'06:56:44','18:56:45'],
+ ['03/Nov/2026','Tue',[['Magha (Sid)','--'],['P.Phalguni (Sid)','29:55']],[['Navami (K)','--'],['Dasami (K)','14:24']],[['Shuk','--'],['Brah','12:21']],[['Gar','--'],['Vani','14:24'],['Badr','25:56']],'06:56:48','18:56:41'],
+ ['04/Nov/2026','Wed',[['P.Phalguni (Amr)','--'],['U.Phalguni (Amr)','29:58']],[['Dasami (K)','--'],['Ekadasi (K)','13:33']],[['Brah','--'],['Indr','10:28']],[['Badr','--'],['Bav','13:33'],['Bala','25:16']],'06:56:52','18:56:37'],
+ ['05/Nov/2026','Thu',[['U.Phalguni (Mar)','--'],['Hasta (Sid)','30:24']],[['Ekadasi (K)','--'],['Dvadasi (K)','13:06']],[['Indr','--'],['Vaid','08:54']],[['Bala','--'],['Kaul','13:06'],['Tait','25:00']],'06:56:57','18:56:34']];
+const RPM=[['21/Nov/2026','07:30:00 PM','Venus','Moon','Rahu','Saturn','Jupiter','Mercury','Sun','Moon'],['21/Nov/2026','07:45:00 PM','Venus','Moon','Saturn','Mercury','Jupiter','Mercury','Sun','Rahu'],['21/Nov/2026','08:00:00 PM','Venus','Moon','Ketu','Ketu','Jupiter','Mercury','Sun','Saturn'],['21/Nov/2026','08:15:00 PM','Venus','Moon','Sun','Ketu','Jupiter','Mercury','Sun','Mercury'],['21/Nov/2026','08:30:00 PM','Venus','Mars','Jupiter','Mercury','Jupiter','Mercury','Sun','Venus'],['21/Nov/2026','08:45:00 PM','Mercury','Mars','Mercury','Mercury','Jupiter','Mercury','Moon','Mars'],['21/Nov/2026','09:00:00 PM','Mercury','Mars','Venus','Rahu','Jupiter','Mercury','Moon','Rahu'],['21/Nov/2026','09:15:00 PM','Mercury','Rahu','Rahu','Jupiter','Jupiter','Mercury','Moon','Jupiter']];
+const ECL=[['Solar','Partial','29/Mar/2025, 10:47:19 AM','29/Mar/2025, 06:47:19 PM'],['Solar','Partial','21/Sep/2025, 07:41:54 PM','22/Sep/2025, 03:41:54 AM'],['Solar','Annular','17/Feb/2026, 12:11:46 PM','17/Feb/2026, 08:11:46 PM'],['Solar','Total','12/Aug/2026, 05:45:54 PM','13/Aug/2026, 01:45:54 AM'],['Solar','Annular','06/Feb/2027, 03:59:32 PM','06/Feb/2027, 11:59:32 PM'],['Solar','Total','02/Aug/2027, 10:06:34 AM','02/Aug/2027, 06:06:34 PM']];
+const MATCH=[['Characteristics compatibility',50],['Harmony in married life',100,1],['Attitudes and urges',0],['General happiness',100],['Mutual understanding between the couple',50,1],['Pleasure and happiness after marriage',50],['General suitability for marriage',66.67],['Likelihood of marriage with this boy and this girl',83.33],['Smoothness in married life',66.67,1],['Whether the period lords now operating in both charts indicate desirability of matching',33.33]];
+const REPORTS=['Condensed report','Summary','Bhava Chart','Rasi and Navamsa Chart','Significators','Effective Significators (Significators2)','Dasa Summary','Dasa-Bhukti-Anthra','Dasa-Bhukti-Anthra-Sookshma','Western Aspects','Vedic Aspects','Cuspal Links','KB Significators','4 Step Theory','MST','Arabic Parts','Mid Points','Bhinnna Ashtakavarga'];
+const HMAT=[['School admission','4-9-11'],['Success in education','4-11'],['Higher studies','4-9-11'],['College admission','4-6-11'],['Getting a job','2-6-10'],['Tranfer','3-10-12'],['Promotion','2-6-10-11'],['Litigation','6-11'],['Marriage','2-7-11'],['Child birth','2-5-11'],['Divorce','1-6-10'],['Purchase of house','2-4-11 (Fixed sign)'],['Purchase of car','2-4-11 (Movable sign)'],['Overseas travel','3-9-12'],['Return of missing son','3-11']];
+
+/* ------------------------------------------------------------------ helpers */
+const $=s=>document.querySelector(s);
+function P(x){ if(!x) return ''; const retro=/\[R\]/.test(x); const k=x.replace('[R]','').trim(); const ab=AB[k]||k;
+  return `<span class="pl p-${ab}" title="${NAME[ab]||ab}${retro?' (retrograde)':''}">${ab}${retro?'<sup>R</sup>':''}</span>`; }
+const PL=s=>(s||'').split(/,\s*/).filter(Boolean).map(P).join(' ');
+const HN=s=>(s||'').split(/[,\-]\s*/).filter(Boolean).map(n=>`<span class="hn">${n}</span>`).join('');
+function T(head,rows,o={}){
+  const th=head.map(x=>typeof x==='string'?`<th>${x}</th>`:`<th class="${x.c||''}" title="${x.t||''}">${x.h}${x.s?`<small>${x.s}</small>`:''}</th>`).join('');
+  const tr=rows.map(r=>`<tr${r.cls?` class="${r.cls}"`:''}>${r.map((c,i)=>`<td class="${(o.num||[]).includes(i)?'num ':''}${(o.wrap||[]).includes(i)?'wrap':''}">${c??''}</td>`).join('')}</tr>`).join('');
+  return `<div class="tw"${o.h?` style="max-height:${o.h}px"`:''}><table class="t ${o.cls||''}"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`;
+}
+const card=(title,body,extra='')=>`<section class="card"><div class="hd"><h2>${title}</h2><div class="acts">${extra}</div></div>${body}</section>`;
+const pos=p=>{const [d,m,s]=p.split(':').map(Number);return {d,m,s,dm:`${d}°${String(m).padStart(2,'0')}′`,dms:`${d}° ${String(m).padStart(2,'0')}′ ${String(s).padStart(2,'0')}″`}};
+const lonOf=(code,p)=>{const q=pos(p);return SCODE[code]*30+q.d+q.m/60+q.s/3600};
+function houseOf(lon){ const cl=D?D.cusps.map(c=>lonOf(c[1],c[2])):[]; for(let i=0;i<12;i++){const a=cl[i],b=cl[(i+1)%12]; if(a<=b? (lon>=a&&lon<b):(lon>=a||lon<b)) return i+1;} return 12; }
+const exportBtns=(extra='')=>`${extra}<button class="btn sm">Preview</button><button class="btn sm">Print</button><button class="btn sm">Export CSV</button>`;
+const placeCtl=()=>`<label class="f"><span>Place · time zone</span><div class="place"><b>${S.input.city}${S.input.country?', '+S.input.country:''}</b><span class="note">${S.input.lat}, ${S.input.lon} · ${tzStr(S.input.tz)}</span><button class="btn sm ghost" data-drawer="edit">Change</button></div></label>`;
+const W=w=>typeof w==='number'?w+'px':w;
+const fld=(l,v,w=120,t='text')=>`<label class="f"><span>${l}</span><input type="${t}" value="${v}" style="width:${W(w)}"></label>`;
+const sel=(l,opts,cur,w=150)=>`<label class="f"><span>${l}</span><select style="width:${W(w)}">${opts.map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('')}</select></label>`;
+const chk=(l,on=false,dis=false)=>`<label class="chk"><input type="checkbox"${on?' checked':''}${dis?' disabled':''}> ${l}</label>`;
+const usingLine=()=>`<span class="note">Uses the chart context: ${S.ayan} · ${S.hsys}</span>`;
+
+/* ------------------------------------------------------------------ state + routing */
+const S={screen:'chart',tab:'overview',sub:'',mode:'south',shift:0,more:false,menu:'',ayan:'Lahiri',hsys:'Placidus',run:false,runCount:0,clock:new Date(1985,2,15,6,30,0),
+  input:{firstName:'Vishnupaatha',lastName:'Sharma',date:'1985-03-15',time:'06:30:00',lat:3.1667,lon:101.7,alt:0,tz:8,city:'Kuala Lumpur',state:'Kuala Lumpur',country:'Malaysia',ayanamsa:'Lahiri',hsys:'Placidus'},
+  busy:'',err:'',rp:{data:null,when:null,loading:false,err:''}};
+const NAVS=[
+ ['Chart',[['chart','Chart',''],['clients','Clients','']]],
+ ['Timing',[['rp','Ruling Planets','Ctrl R'],['rpm','Ruling Planets Motion',''],['transition','Transition Information',''],['lagna','Lagna Transit',''],['timechart','Time Chart','Ctrl T'],['animate','Animate Chart','']]],
+ ['Almanac',[['panchang','Panchang',''],['eclipse','Eclipse Search','']]],
+ ['Compare',[['match','Match Horoscopes','']]],
+ ['Output',[['reports','Reports','Ctrl G']]],
+ ['Library',[['reference','Reference',''],['ayanamsa','Ayanamsa Calculator','']]]];
+function route(){ const [a,b,c]=(location.hash.replace('#','')||'chart/overview').split('/'); S.screen=a||'chart'; S.tab=b||''; S.sub=c||''; render(); }
+window.addEventListener('hashchange',route);
+
+function shell(){
+  $('#nav').innerHTML=NAVS.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([id,l,k])=>`<a href="#${id}" class="${S.screen===id?'on':''}"${S.screen===id?' aria-current="page"':''}><span>${l}</span>${k?`<kbd>${k}</kbd>`:''}</a>`).join('')).join('');
+  $('#navfoot').innerHTML=[['settings','Settings','Ctrl L'],['map','Function map',''],['about','About','']].map(([id,l,k])=>`<a href="#${id}" class="${S.screen===id?'on':''}"><span>${l}</span>${k?`<kbd>${k}</kbd>`:''}</a>`).join('');
+  const rp=D.rpNow, V=D.vars||{}, i=S.input;
+  const [Y,M,Dd]=i.date.split('-').map(Number);
+  const dayName=V.BirthDay||new Date(Y,M-1,Dd).toLocaleDateString('en-GB',{weekday:'long'});
+  const place=[i.city,i.country].filter(Boolean).join(', ');
+  const dm=(x,pos,neg)=>{const a=Math.abs(x);const d=Math.floor(a),m=Math.round((a-d)*60);return `${d}°${String(m).padStart(2,'0')}′ ${x>=0?pos:neg}`;};
+  $('#ctx').innerHTML=`
+   <div class="who"><div class="nm">${V.Name||((i.firstName+' '+i.lastName).trim()||'Unnamed chart')} <span class="tag">Natal chart</span>${V.ClientID?`<span class="tag mut">${V.ClientID}</span>`:''}</div>
+     <div class="meta">${dayName} ${Dd} ${Object.keys(MON)[M-1]} ${Y} · ${i.time} · ${tzStr(i.tz)} · ${place} · ${dm(i.lat,'N','S')}, ${dm(i.lon,'E','W')}</div></div>
+   <div class="pick"><label>Ayanamsa</label><button data-menu="ayan" aria-haspopup="listbox">${S.ayan}<span>${fmtAyan(D.ayanamsaDeg||0)}</span></button>${S.menu==='ayan'?`<div class="menu" role="listbox">${AYAN.map(a=>`<div class="${a[0]===S.ayan?'sel':''} ${a[2]?'off':''}" data-ayan="${a[2]?'':a[0]}"><span>${a[0]}</span><small>${a[1]}</small></div>`).join('')}</div>`:''}</div>
+   <div class="pick"><label>House system</label><button data-menu="hsys" aria-haspopup="listbox">${S.hsys}</button>${S.menu==='hsys'?`<div class="menu" role="listbox" style="min-width:200px">${HOUSES.map(h=>`<div class="${h===S.hsys?'sel':''}" data-hsys="${h}"><span>${h}</span></div>`).join('')}</div>`:''}</div>
+   <a class="rpnow" href="#rp" title="Open Ruling Planets"><span class="lbl">Ruling planets now · ${rp.vedicDay}</span><span>${rp.unique.map(P).join(' ')}</span></a>
+   <div class="acts"><button class="btn" data-drawer="edit">Edit birth data</button><button class="btn pri" data-drawer="new">New chart <kbd style="border-color:#6f93c2;color:#dbe7f6">Ctrl B</kbd></button></div>`;
+}
+
+/* ------------------------------------------------------------------ chart figures */
+function bodies(){ // [abbr, signIdx, posObj, house, retro]
+  const out=D.planets.map(p=>{const retro=/\[R\]/.test(p[0]);return {ab:p[0].replace('[R]',''),s:SCODE[p[1]],q:pos(p[2]),h:ROM.indexOf(p[3])+1,retro}});
+  ['Ur','Ne','Pl'].forEach((ab,i)=>{const lon=D.outer[i];const s=Math.floor(lon/30);const d=lon-s*30;const dd=Math.floor(d);const mm=Math.floor((d-dd)*60);
+    out.push({ab,s,q:{dm:`${dd}°${String(mm).padStart(2,'0')}′`},h:houseOf(lon),retro:false,outer:true})});
+  return out;
+}
+function southChart(){
+  const SC=[[1,0],[2,0],[3,0],[3,1],[3,2],[3,3],[2,3],[1,3],[0,3],[0,2],[0,1],[0,0]];
+  const B=bodies(); let cells='';
+  for(let s=0;s<12;s++){
+    const [c,r]=SC[s]; const cu=D.cusps.filter(x=>SCODE[x[1]]===s); const bs=B.filter(b=>b.s===s);
+    const isAsc=cu.some(x=>x[0]==='I');
+    cells+=`<div class="cell ${isAsc?'asc':''}" style="grid-column:${c+1};grid-row:${r+1}" title="${SIGNS[s]}">`+
+      cu.map(x=>`<div class="row cu"><span>${x[0]==='I'?'Asc':x[0]}</span><span>${pos(x[2]).dm}</span></div>`).join('')+
+      bs.map(b=>`<div class="row"><span>${P(b.ab+(b.retro?'[R]':''))}</span><i>${b.q.dm}</i></div>`).join('')+
+      `<span class="sg">${SAB[s]}</span></div>`;
+  }
+  return `<div class="south" role="img" aria-label="South Indian chart: signs fixed, cusps and planets with degrees">${cells}
+    <div class="mid"><b>Rasi with KP cusps</b><span>${(D.vars&&D.vars.Name)||''}</span><span>${S.input.date} · ${S.input.time}</span><span class="note" style="margin-top:6px">Lagna ${(D.vars&&D.vars.LagnaSign)||''} · Moon in ${(D.vars&&D.vars.MoonStar)||''}</span></div></div>`;
+}
+function northChart(){
+  const C=[[.5,.25],[.25,.1],[.1,.25],[.25,.5],[.1,.75],[.25,.9],[.5,.75],[.75,.9],[.9,.75],[.75,.5],[.9,.25],[.75,.1]];
+  const W=380,B=bodies(); let t='';
+  for(let d=1;d<=12;d++){
+    const a=((d-1+S.shift)%12)+1; const [x,y]=C[d-1]; const bs=B.filter(b=>b.h===a);
+    const names=bs.map(b=>b.ab+(b.retro?'ᴿ':'')), pairs=[]; for(let i=0;i<names.length;i+=2) pairs.push(names.slice(i,i+2).join('  '));
+    const lines=[`<tspan class="n" x="${x*W}" dy="0">${d}${S.shift?` (${ROM[a-1]})`:''}</tspan>`].concat(pairs.map(s=>`<tspan x="${x*W}" dy="14">${s}</tspan>`));
+    t+=`<text text-anchor="middle" x="${x*W}" y="${y*W-(pairs.length*14)/2+3}">${lines.join('')}</text>`;
+  }
+  return `<svg class="north" viewBox="0 0 ${W} ${W}" role="img" aria-label="North Indian Nirayana Bhava Chalit chart: planets by Placidus house">
+    <rect x="1" y="1" width="${W-2}" height="${W-2}" stroke-width="2"/>
+    <line x1="1" y1="1" x2="${W-1}" y2="${W-1}"/><line x1="${W-1}" y1="1" x2="1" y2="${W-1}"/>
+    <line x1="${W/2}" y1="1" x2="${W-1}" y2="${W/2}"/><line x1="${W-1}" y1="${W/2}" x2="${W/2}" y2="${W-1}"/>
+    <line x1="${W/2}" y1="${W-1}" x2="1" y2="${W/2}"/><line x1="1" y1="${W/2}" x2="${W/2}" y2="1"/>${t}</svg>`;
+}
+function chartCard(){
+  return `<section class="card"><div class="hd"><div class="seg" role="tablist" aria-label="Chart figure">
+      <button class="${S.mode==='south'?'on':''}" data-mode="south">Rasi + cusps (South)</button>
+      <button class="${S.mode==='north'?'on':''}" data-mode="north">Bhava Chalit (North)</button></div>
+      ${S.mode==='north'?`<div class="acts" style="align-items:center"><span class="lbl">Move Lagna <kbd style="color:var(--muted);border-color:var(--line)">Ctrl M</kbd></span><button class="btn sm" data-shift="-1" aria-label="Previous house as lagna">−</button><b style="min-width:54px;text-align:center">${S.shift?'House '+(S.shift+1):'Natal'}</b><button class="btn sm" data-shift="1" aria-label="Next house as lagna">+</button></div>`:''}</div>
+    <div class="bd">${S.mode==='south'?southChart():northChart()}
+      <div class="legend" style="margin-top:9px">${S.mode==='south'?`<span><b class="cu">Asc, II…XII</b> cusp degrees</span><span>ᴿ retrograde</span><span>shaded cell = lagna sign</span>`:`<span>Small number = house${S.shift?' (natal house in brackets)':''}</span><span>Planets by Placidus cusp</span>`}</div></div></section>`;
+}
+function momentCard(){
+  const b=D.rpBirth, V=D.vars||{}, bp=D.birthPanchang;
+  const sm=(l,v)=>`<span class="note">${l}</span> ${v}`;
+  const pk=(el)=>{const it=bp&&bp[el]&&bp[el][0];return it?`${it.label} ${sm('at',it.when)}`:'—';};
+  const pada=V.Pada?`, Pada ${String(V.Pada).match(/\((\d+)\)/)?String(V.Pada).match(/\((\d+)\)/)[1]:''}`:'';
+  const dasaB=V.DasaCurrent?(()=>{const w=String(V.DasaCurrent).split(' ');return `${P(w[0])} ${w.slice(1).join(' ')}`;})():'—';
+  const beforeRise=(()=>{try{const [h,mi]=S.input.time.split(':').map(Number);const [rh,rm]=String(V.SunRise||'0:0').split(':').map(Number);return h*60+mi<rh*60+rm;}catch(e){return false;}})();
+  const rowsK=[['Tithi',`${V.Tithi||'—'} · ${sm('karana',pk('karana'))} · ${sm('yoga',pk('yoga'))}`],
+    ['Star',`${V.MoonStar||'—'}${pada} · ${sm('lord',P((D.birth[3])||''))}`],['Rasi',`${V.Rasi||'—'} · ${sm('lord',P(V.RasiLord||''))}`],['Lagna',`${V.LagnaSign||'—'} · ${sm('lord',P(V.LagnaLord||''))}`],
+    ['Moon lords',`${P(D.birth[2]||'')} sign · ${P(D.birth[3]||'')} star · ${P(D.birth[4]||'')} sub`],
+    ['Dasa at birth',dasaB],
+    ['Ruling planets',`${b.unique.map(P).join(' ')} <span class="note">at chart time</span>`],
+    ['Weekday',`${V.BirthDay||'—'} · ${sm('lord',P(D.birth[0]||''))}`],
+    ['Day lord (KP)',`${P(b.dayLord)} <span class="note">Vedic ${b.vedicDay}: ${beforeRise?'born before sunrise':'born after sunrise'}</span>`],
+    ['Sun',`${sm('rise',V.SunRise||'—')} · ${sm('set',V.SunSet||'—')}`]];
+  return `<section class="card"><div class="hd"><h2>Birth moment</h2><span class="note">Info Window + Basic Data</span></div><div class="bd">
+    <dl class="kv" style="gap:6px 14px">${rowsK.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div></section>`;
+}
+
+/* ------------------------------------------------------------------ workspace tabs */
+const WT=[['overview','Overview','Basic Data · Basic Chart'],['sig','Significators','6 views'],['dasa','Dasa',''],['aspects','Aspects','Western · Vedic'],['points','Points','Arabic Parts · MidPoints'],['strength','Strength','Metrics · Relationships · BAV']];
+function lordCols(r,from){ return r.slice(from,from+6).map(P); }
+function tabOverview(){
+  const cus=D.cusps.map(c=>[`<span class="rom">${c[0]}</span>`,SIGNS[SCODE[c[1]]],pos(c[2]).dms,c[3],...lordCols(c,4)]);
+  const B=D.planets.map(p=>{const r=[P(p[0])+' '+(NAME[p[0].replace('[R]','')]||''),SIGNS[SCODE[p[1]]],pos(p[2]).dms,`<span class="rom">${p[3]}</span>`,p[4],...lordCols(p,5)];
+    if(S.more) r.push(pos(p[11]).dms,p[12],p[13]||'—'); return r;});
+  const lh=[{h:'Sign',s:'lord'},{h:'Star',s:'lord'},{h:'Sub',s:'lord'},{h:'SS',s:'sub-sub'},{h:'SSS',s:''},{h:'SSSS',s:''}];
+  return `<div class="stack">
+   <div class="card"><div class="bd" style="display:flex;gap:22px;flex-wrap:wrap">${liveAngles().map(a=>`<div><div class="lbl">${a[0]}</div><b>${a[1]}</b></div>`).join('')}<div><div class="lbl">Cast for</div><b>${castUT()}</b></div></div></div>
+   ${card('House cusps',T(['House','Sign','Position','Star (pada)',...lh],cus))}
+   ${card('Planets',T(['Planet','Sign','Position','House','Star (pada)',...lh,...(S.more?['Absolute position',{h:'Speed',s:'°/day',c:'num'},'Dignity']:[])],B,{num:S.more?[12]:[]}),
+      `<label class="chk" style="height:auto"><input type="checkbox" data-more ${S.more?'checked':''}> More columns <kbd style="color:var(--muted);border-color:var(--line)">F7</kbd></label>`)}
+  </div>`;
+}
+const SIGT=[['significators','Significators'],['sig2','Significators-2'],['kb','KB Significators'],['cuspal','Cuspal Links'],['fourstep','4 Step Theory'],['mst','MST']];
+function tabSig(){
+  const sub=S.sub||'significators'; let body='';
+  const AF=[{h:'A',s:"in occupant's star",t:"Planets in occupant's stars"},{h:'B',s:'occupant',t:'Occupant of house'},{h:'C',s:"in owner's star",t:"Planets in owner's stars"},{h:'D',s:'owner',t:'House owner'},{h:'E',s:'aspected',t:'Planets aspected by A, B, C and D'},{h:'F',s:'cusp sub lord',t:'Cuspal sublord'}];
+  if(sub==='significators'){
+    body=`<div class="cols cw">${card('House view <span class="note">which planets signify each house</span>',T(['House',...AF],D.sigHouse.map(r=>[`<span class="rom">${ROM[r[0]-1]}</span>`,...r.slice(1).map(PL)])))}
+      ${card('Planet view <span class="note">which houses each planet signifies</span>',T(['Planet',...AF],D.sigPlanet.map(r=>[P(r[0]),...r.slice(1).map(HN)])))}</div>
+      <p class="note">Strength runs A (strongest) to E (weakest). F is the cuspal sub lord. Self-strong planet (no planet in its stars): ${P(D.selfStrong)}.</p>`;
+  } else if(sub==='sig2'){
+    body=card('Effective significators',T(['Planet (A)','Sub lord (B)','Significators of A','Significators of B'],D.sig2.map(r=>[P(r[0])+' '+r[0],P(r[1])+' '+r[1],HN(r[2]),HN(r[3])])))+
+      `<p class="note">Columns A to D of the significators table only. A house shown in red means the sub lord does not favour that house's matters. “+” marks a self-strong planet.</p>`;
+  } else if(sub==='kb'){
+    const AD=[{h:'A',s:'in star/sub of B'},{h:'B',s:'sub lord of house'},{h:'C',s:'in star/sub of D'},{h:'D',s:'star lord of house'}];
+    body=`<div class="cols cw">${card('House view',`<div class="bd"><div class="banner">KP-Qt does not fill this table yet (the product's star/sub membership rule was not recovered). The web app shows the same empty state until the engine does.</div></div>`)}
+      ${card('Planet view',T(['Planet',...AD],D.sigPlanet.map(r=>[P(r[0]),...r.slice(1,5).map(HN)])))}</div>`;
+  } else if(sub==='cuspal'){
+    body=`<div class="cols cw">${card('Cuspal links',T(['Cusp','Sub lord (A)','Star lord of A','Sub lord of A',{h:'Effective links',c:'num'}],D.cuspLinks.map(r=>[r[0],P(r[1])+' '+r[1],P(r[2]),P(r[3]),r[4]]),{num:[4]}))}
+      ${card('Planet links',T(['Planet','Star lord','Sub lord',{h:'Effective links',c:'num'}],D.planetLinks.map(r=>[P(r[0])+' '+r[0],P(r[1]),P(r[2]),r[3]]),{num:[3]}))}</div>
+      <p class="note">+ planets with no planets in their stars · $ located in house.</p>`;
+  } else if(sub==='fourstep'){
+    body=`<div class="info" style="margin-bottom:12px">${D.fourStepInfo}</div>`+card('Step chain',T(['Step','Significator'],D.fourStep.map(r=>[r[0],P(r[1])+' '+r[1]])));
+  } else {
+    const H=['A','F1 · B','F2 · B','F2 · C','F3 · B','F3 · C','DF3 · B','DF3 · C','DF3 · D','F4 · B','F4 · C','F4 · D','DF4 · B','DF4 · C','DF4 · D','DF4 · E'];
+    body=card('MST details',T(['Column','Value'],H.map((h,i)=>[h,D.mst[0][i]]),{wrap:[1]}))+
+      `<p class="note">MST (Multi Stellar Theory, K. R. Kar). F1: A in the star of B. F2: A in the star of B, B in the star of C. F3: A in the sub-sub of B, B in the star of C. F4 adds C in the star of D. DF3/DF4 chain two sub-sub steps. The summary table keeps columns F1 B, F2 C, F3 C, DF3 D, F4 D, DF4 E.</p>`;
+  }
+  return `<div class="pills">${SIGT.map(([id,l])=>`<a href="#chart/sig/${id}" class="${sub===id?'on':''}">${l}</a>`).join('')}</div>${body}`;
+}
+const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+const dt=s=>{const [d,m,y]=s.split('/');return new Date(+y,MON[m],+d)};
+const nice=s=>{const [d,m,y]=s.split('/');return `${d} ${m} ${y}`};
+function tabDasa(){
+  const t0=dt(D.dasa[0].from),t1=dt(D.dasa[Math.min(8,D.dasa.length-1)].to),span=t1-t0; const pc=d=>((d-t0)/span*100).toFixed(2);
+  const now0=new Date(),today=new Date(now0.getFullYear(),now0.getMonth(),now0.getDate());
+  const bd0=S.input.date.split('-').map(Number),birth=new Date(bd0[0],bd0[1]-1,bd0[2]);
+  const col={Venus:'#fbdfee',Sun:'#fdebc8',Moon:'#e3e8ef',Mars:'#fde0de',Rahu:'#d5dae2',Jupiter:'#fbf0b4',Saturn:'#e1e4fb',Mercury:'#d9f2e1',Ketu:'#f3ddc9'};
+  const tc=D.todayChain, names=['Dasa','Bhukti','Antara','Sookshma'];
+  const chain=tc.map((c,i)=>`<div class="lv"><small>${names[i]}</small><b>${P(c.p)} ${c.p}</b><span class="note">${nice(c.from)} – ${nice(c.to)}</span></div>`).join('');
+  const md=tc[0]?tc[0].p:'',bh=tc[1]?tc[1].p:'',an=tc[2]?tc[2].p:'',so=tc[3]?tc[3].p:'';
+  let tree='';
+  D.dasa.forEach(m=>{ const open=m.p===md;
+    tree+=`<div class="r ${open?'cur':''}"><span><span class="tg">${open?'▾':'▸'}</span>${P(m.p)} <b>${m.p}</b></span><span class="d">${nice(m.from)} – ${nice(m.to)}</span></div>`;
+    if(open) m.kids.forEach(k=>{ const o2=k[0]===bh;
+      tree+=`<div class="r l1 ${o2?'cur':''}"><span><span class="tg">${o2?'▾':'▸'}</span>${P(k[0])} ${k[0]}</span><span class="d">${nice(k[1])} – ${nice(k[2])}</span></div>`;
+      if(o2) D.antara.forEach(a=>{ const o3=a[0]===an&&dt(a[1])<=today&&today<dt(a[2]);
+        tree+=`<div class="r l2 ${o3?'cur':''}"><span><span class="tg">${o3?'▾':'▸'}</span>${P(a[0])} ${a[0]}</span><span class="d">${nice(a[1])} – ${nice(a[2])}</span></div>`;
+        if(o3) D.sook.forEach(s=>{const o4=dt(s[1])<=today&&today<dt(s[2]); tree+=`<div class="r l3 ${o4?'cur':''}"><span><span class="tg"></span>${P(s[0])} ${s[0]}</span><span class="d">${nice(s[1])} – ${nice(s[2])}</span></div>`;});
+      });
+    });
+  });
+  const bc=D.birthChain;
+  return `<div class="stack">
+   <section class="card"><div class="hd"><h2>Running on <span class="tag now">Today · ${today.getDate()} ${Object.keys(MON)[today.getMonth()]} ${today.getFullYear()}</span></h2><div class="seg"><button class="on">Today</button><button>At birth</button><button>Pick a date</button></div></div>
+     <div class="bd stack"><div class="chain">${chain}</div>
+     <div class="tlwrap"><div class="tl">${D.dasa.map(m=>`<div style="width:${((dt(m.to)-dt(m.from))/span*100).toFixed(2)}%;background:${col[m.p]}" title="${m.p}: ${nice(m.from)} – ${nice(m.to)}">${AB[m.p]}<small>${m.from.slice(-4)}</small></div>`).join('')}</div>
+       <div class="mark" style="left:${pc(today)}%"><span>Today</span></div><div class="mark b" style="left:${pc(birth)}%"><span>Birth</span></div></div></div></section>
+   <div class="cols" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+     ${card('Vimshottari tree <span class="note">dasa › bhukti › antara › sookshma</span>',`<div class="tree">${tree}</div>`,'<button class="btn sm ghost">Collapse all</button>')}
+     <div class="stack">${card('Locate Dasa',`<div class="bd stack"><div style="display:flex;gap:10px;flex-wrap:wrap">${sel('Dasa element',['Moon','Sun','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu',...ROM.map((r,i)=>'Cusp '+(i+1))],'Moon',130)}${fld('Date',`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`,150,'date')}</div>
+        <dl class="kv"><dt>Current</dt><dd>${tc.length?tc.map(c=>P(c.p)).join(' › '):'—'}</dd><dt>Period</dt><dd>${tc.length?nice(tc[tc.length-1].from)+' – '+nice(tc[tc.length-1].to):'—'}</dd></dl>
+        <p class="note">Any planet or cusp can be the dasa basis, as in KP-Qt's Locate Dasa panel. In the desktop app this hides behind a right-click; here it is always visible.</p></div>`)}
+      ${card('At birth',`<div class="bd"><dl class="kv"><dt>Chain</dt><dd>${bc.map(c=>P(c.p)).join(' › ')}</dd><dt>Dasa</dt><dd>${D.dasaCurrent}</dd><dt>Year length</dt><dd>365.25 days · 120 years <a href="#settings" class="note">change</a></dd></dl></div>`)}</div>
+   </div></div>`;
+}
+function aspCell(c){ if(!c) return ''; const [a,b]=c.split('\n'); return b?`<b>${a}</b><span>${b}°</span>`:`<b>${a}</b>`; }
+function tabAspects(){
+  const sub=S.sub||'western';
+  const pill=`<div class="pills"><a href="#chart/aspects/western" class="${sub==='western'?'on':''}">Western Aspects</a><a href="#chart/aspects/vedic" class="${sub==='vedic'?'on':''}">Vedic Aspects</a></div>`;
+  const PH=['Su','Mo','Ma','Me','Ju','Ve','Sa','Ra','Ke','Fo'];
+  if(sub==='western') return pill+`<div class="stack"><div class="info">Orbs follow KSK's First Reader, as in KP-Qt. Each cell: aspect, (S)/(A)/(R) marker and the exact angle.</div>
+    ${card('Planetary aspects',T(['Planet',...PH],D.wpa.map(r=>[P(r[0]),...r.slice(1).map(aspCell)]),{cls:'mx'}))}
+    ${card('House aspects',T(['Planet',...ROM],D.wha.map(r=>[P(r[0]),...r.slice(1).map(aspCell)]),{cls:'mx'}))}</div>`;
+  const rowsP=D.vpa.map(r=>[P(r[0]),...r.slice(1)]); const names=['Su','Mo','Ma','Me','Ju','Ve','Sa','Ra','Ke'];
+  return pill+`<div class="stack"><div class="cols cw">${card('Planetary aspects (drishti)',T(['Planet',...PH],rowsP,{cls:'mx'}))}
+    ${card('House aspects',T(['Planet',...ROM],D.vha.map((r,i)=>[P(names[i]),...r]),{cls:'mx'}))}</div>
+    <p class="note">Some KP astrologers do not use Vedic aspects and rely on Western aspects only. “C” between a node (Rahu/Ketu) and a planet is a conjunction.</p></div>`;
+}
+function tabPoints(){
+  const sub=S.sub||'arabic';
+  const pill=`<div class="pills">${[['arabic','Arabic Parts'],['midpoints','MidPoints'],['elements','MidPoint Elements']].map(([id,l])=>`<a href="#chart/points/${id}" class="${sub===id?'on':''}">${l}</a>`).join('')}</div>`;
+  const loc=p=>`${+p.slice(0,2)}° ${p.slice(2,4).replace('Ca','Cn').replace('Cb','Cp')} ${p.slice(4)}′`;
+  if(sub==='arabic') return pill+card(`Arabic Parts <span class="note">40 parts, A to Z</span>`,T(['Part','Location','Sign lord','Star lord','Sub lord','A','B','C'],D.arabic.map(r=>[r[0],loc(r[1]),P(r[2]),P(r[3]),P(r[4]),r[5],r[6],r[7]]),{h:520}),'<input class="inp" placeholder="Filter parts…" style="width:170px;height:30px">');
+  if(sub==='midpoints') return pill+card(`MidPoints <span class="note">showing 12 of ${D.mppCount} pairs</span>`,T(['Pair','Location','Sign lord','Star lord','Sub lord','House',{h:'Hits',c:'num'},{h:'Sign metric',c:'num'},{h:'House metric',c:'num'},{h:'Weight',c:'num'}],D.mpp.map(r=>[r[0].split('/').map(P).join(' / '),loc(r[1]),P(r[2]),P(r[3]),P(r[4]),`<span class="rom">${ROM[r[6]-1]||r[6]}</span>`,r[8],r[9],r[10],r[11]]),{num:[6,7,8,9]}),'<input class="inp" placeholder="Filter pairs…" style="width:170px;height:30px">');
+  return pill+card(`MidPoint Elements <span class="note">showing 6 of ${D.mpelCount} rows</span>`,T(['1','2','3','4','5'],D.mpel))+`<p class="note">Ebertin-category list. KP-Qt marks the product's exact grouping as an open gap, so the web app keeps the same five-column list.</p>`;
+}
+function tabStrength(){
+  const sub=S.sub||'metrics';
+  const pill=`<div class="pills">${[['metrics','Metrics'],['relationships','Relationships'],['bav','BAV']].map(([id,l])=>`<a href="#chart/strength/${id}" class="${sub===id?'on':''}">${l}</a>`).join('')}</div>`;
+  const acad=`<div class="banner">Not part of Krishnamurti Paddhati. Shown for academic purposes only, as in KP-Qt.</div>`;
+  const PH=['Su','Mo','Ma','Me','Ju','Ve','Sa'].map(P);
+  if(sub==='metrics'){
+    const pc=['Movable','Common','Fixed','Male','Female','Fiery','Earthy','Airy','Water','Dual','Barren'];
+    return pill+`<div class="stack">${acad}<div class="cols cw m">
+      ${card('Strengths of planets (Shadbala)',T(['Bala',...PH.map(h=>({h,c:'num'}))],D.shadbala.map(r=>{const x=[...r];if(/TOTAL/.test(r[0])) x.cls='tot';return x}),{num:[1,2,3,4,5,6,7]}))}
+      ${card('Signification strength',T(['House',{h:'Value',c:'num'},'House',{h:'Value',c:'num'}],D.sigStrength.map(r=>[`<span class="rom">${r[0]}</span>`,r[1],`<span class="rom">${r[2]}</span>`,r[3]]),{num:[1,3]}))}</div>
+      ${card('Planet count in signs',`<div class="bd" style="display:flex;gap:18px;flex-wrap:wrap">${pc.map((l,i)=>`<div><div class="lbl">${l}</div><b style="font-size:18px">${D.planetCount[i]}</b></div>`).join('')}</div>`)}</div>`;
+  }
+  if(sub==='bav'){
+    const head=D.bav[0]; return pill+card('Bhinna Ashtakavarga',T(['Planets',...head.slice(1).map((s,i)=>({h:ROM[i],s:s.slice(0,3),c:'num'}))],D.bav.slice(1).map(r=>{const x=[...r];if(/Total|With/.test(r[0])) x.cls='tot';return x}),{num:[1,2,3,4,5,6,7,8,9,10,11,12]}));
+  }
+  return pill+`<div class="stack">${acad}<div class="card"><div class="bd"><p style="margin:0">Three 7 × 7 matrices, Sun to Saturn, row = from, column = to: <b>Natural</b>, <b>Temporary</b> and <b>Effective</b> relationships (Good friend, Friend, Neutral, Enemy, Bad enemy).</p>
+    <p class="note" style="margin-bottom:0">Same layout as the Western aspect matrix; cells are colour-and-word coded. Not drawn in this mock: the three tables are fixed reference data plus one derived table.</p></div></div></div>`;
+}
+function screenChart(){
+  const tab=S.tab||'overview';
+  const body={overview:tabOverview,sig:tabSig,dasa:tabDasa,aspects:tabAspects,points:tabPoints,strength:tabStrength}[tab]();
+  return `<div class="ws"><div class="stack lcol">${chartCard()}${momentCard()}</div>
+    <div><nav class="tabs" aria-label="Chart analysis">${WT.map(([id,l,s])=>`<a href="#chart/${id}" class="${tab===id?'on':''}">${l}${s?`<small>${s}</small>`:''}</a>`).join('')}</nav>${body}</div></div>`;
+}
+
+/* ------------------------------------------------------------------ tools */
+const head=(t,p,a='')=>`<div class="ph"><div><h1>${t}</h1><p>${p}</p></div><div class="acts">${a}</div></div>`;
+function dmsLon(l){const s=Math.floor(l/30),d=l-s*30,dd=Math.floor(d),m=Math.floor((d-dd)*60),ss=Math.round(((d-dd)*60-m)*60);return `${dd}° ${String(m).padStart(2,'0')}′ ${String(ss).padStart(2,'0')}″ ${SIGNS[s]}`}
+function rpWhenText(w){
+  if(!w) return '';
+  const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const h=Math.floor(w.hour),mi=Math.floor((w.hour-h)*60),s=Math.round(((w.hour-h)*60-mi)*60);
+  const p=n=>String(n).padStart(2,'0');
+  return `Ruling Planets for ${p(w.d)} ${MONS[w.m-1]} ${w.y} at ${p(h)}:${p(mi)}:${p(s)} (${tzStr(w.tz).replace('UTC','GMT ')})`;
+}
+async function fetchRp(when){
+  S.rp.loading=true; S.rp.err=''; render();
+  try{
+    const data=await api('/api/rp', rpBody(S.input, when));
+    S.rp.data=data; S.rp.when=when;
+  }catch(err){ S.rp.err=err.message||String(err); }
+  S.rp.loading=false; render();
+}
+function rpFromInputs(){
+  const dEl=document.querySelector('[data-rp-field="date"]'), tEl=document.querySelector('[data-rp-field="time"]');
+  if(!dEl||!tEl) return null;
+  const [y,m,d]=dEl.value.split('-').map(Number);
+  const [h,mi,s]=(tEl.value||'0:0').split(':').map(Number);
+  if(!y||!m||!d) return null;
+  return {y:y,m:m,d:d,hour:h+mi/60+(s||0)/3600,tz:S.input.tz};
+}
+function screenRP(){
+  const r=S.rp.data||D.rpNow, src=['Lagna','Moon','Sun','Rahu','Ketu'];
+  const rows=r.rows.map((x,i)=>[`<b>${src[i]}</b>`,dmsLon(x[0]),P(x[1])+' '+x[1],P(x[2])+' '+x[2],P(x[3])+' '+x[3],P(x[4])+' '+x[4],i===1?P(r.ssslMoon)+' '+r.ssslMoon:'']);
+  const w=S.rp.when||nowInTz(S.input.tz);
+  const p=n=>String(n).padStart(2,'0');
+  const dateVal=`${w.y}-${p(w.m)}-${p(w.d)}`;
+  const hh=Math.floor(w.hour),mi=Math.floor((w.hour-hh)*60),ss=Math.round(((w.hour-hh)*60-mi)*60);
+  const timeVal=`${p(hh)}:${p(mi)}:${p(ss)}`;
+  return head('Ruling Planets','Lords of the Lagna, Moon, Sun and nodes at a moment you choose. Recomputes on every change; \u201cNow\u201d snaps to the current time.',exportBtns())+
+  `<div class="stack"><div class="card"><div class="params">${placeCtl()}${fld('Date',dateVal,150,'date').replace('<input','<input data-rp-field="date"')}${fld('Time',timeVal,120,'time').replace('<input','<input data-rp-field="time"')}<button class="btn pri" data-rp-now>Now</button>${usingLine()}</div></div>
+   ${S.rp.err?`<div class="banner">Engine error: ${S.rp.err}</div>`:''}
+   <div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+    ${card('Sources',T(['Source','Position','Sign lord','Star lord','Sub lord','Sub-sub lord','Sub-sub-sub lord'],rows)+`<div class="status"><span>${rpWhenText(S.rp.when||w)}${S.rp.loading?' \u00b7 computing\u2026':''}</span><span>Sub-sub-sub lord is shown for the Moon only</span></div>`)}
+    <div class="stack"><div class="card"><div class="bd stack"><div><div class="lbl">Ruling planets (each lord once)</div><div style="font-size:18px;margin-top:4px">${r.unique.map(P).join(' ')}</div><div class="note" style="margin-top:4px">${r.unique.join(', ')}</div></div>
+      <dl class="kv"><dt>Day lord</dt><dd>${P(r.dayLord)} ${r.dayLord} <span class="note">${r.vedicDay}, sunrise to sunrise</span></dd><dt>Moon star</dt><dd>${r.moonStar}</dd><dt>Node agency</dt><dd>${r.nodeAgents.map(P).join(' ')||'none'}</dd></dl>
+      <div class="acts"><button class="btn sm">Copy list</button><a class="btn sm" href="#timechart" style="text-decoration:none;color:inherit">Open chart at this time</a></div></div></div></div>
+       <a class="card" href="#rpm" style="text-decoration:none;color:inherit;display:block"><div class="bd"><b>Ruling Planets Motion \u2192</b><div class="note">Follow the Lagna and Moon lords across a time range.</div></div></a></div></div></div>`;
+}
+function screenRPM(){
+  const cols=['Date','Time',{h:'Sign lord',s:'Lagna'},{h:'Star lord',s:'Lagna'},{h:'Sub lord',s:'Lagna'},{h:'Sub-sub lord',s:'Lagna'},{h:'Sign lord',s:'Moon'},{h:'Star lord',s:'Moon'},{h:'Sub lord',s:'Moon'},{h:'Sub-sub lord',s:'Moon'}];
+  return head('Ruling Planets Motion','Sign, star, sub and sub-sub lords of the sidereal Lagna and the Moon at each step of a time range.',exportBtns())+
+  `<div class="card"><div class="params">${placeCtl()}${fld('Start','2026-11-21T05:00',200,'datetime-local')}${fld('End','2026-11-21T22:00',200,'datetime-local')}
+     <label class="f"><span>Step</span><span style="display:flex;gap:6px"><input value="15" style="width:60px"><select><option>Secs</option><option selected>Mins</option><option>Hours</option><option>Days</option></select></span></label>
+     <label class="f"><span>Rows</span><select style="width:250px"><option>Every step</option><option>Only when Lagna sign lord changes</option><option>Only when Lagna star lord changes</option><option>Only when Lagna sub lord changes</option><option>Only when Lagna sub-sub lord changes</option></select></label>
+     <button class="btn pri">Apply</button><span class="note"><span class="tag mut">Sample rows: Fagan Bradley</span></span></div>
+   ${T(cols,RPM.map(r=>[r[0],r[1],...r.slice(2).map(x=>P(x)+' '+x)]))}
+   <div class="status"><span>Showing 8 of 69 rows · step 15 Mins</span><span>“Only when … changes” lists the exact instants (to the millisecond) and ignores the step. This is KP-Qt's reading; the original manual does not document it.</span></div></div>`;
+}
+function screenTransition(){
+  const rows=D.transition.map((r,i)=>{const x=[r[0],...r.slice(1,6).map(v=>P(v)+' '+v),P(r[6])+' '+r[6]]; return x});
+  return head('Transition Information','When the lords of one body change during a time window. The first row is the state at the start; each later row is a change of the deepest level shown.',exportBtns('<button class="btn sm">View chart at row</button>'))+
+  `<div class="card"><div class="params">${placeCtl()}${fld('Date',S.input.date,150,'date')}${fld('Start',S.input.time.slice(0,5),110,'time')}${fld('End','18:30',110,'time')}${sel('Planet / Asc',['Asc','Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'],'Asc',110)}${chk('Consider SSSS lord',true)}<button class="btn pri">Apply</button></div>
+   ${T(['Time','Sign lord','Star lord','Sub lord','SS lord','SSS lord','SSSS lord'],rows)}
+   <div class="status"><span>Rows below are engine-computed for the open chart's cast day · the date and time controls are not wired in this prototype</span><span>Apparent longitude (nutation on) minus mean ayanamsa</span></div></div>`;
+}
+function screenLagna(){
+  const sub=S.tab||'signs';
+  const rows=D.lagnaTransit.map(r=>sub==='signs'?[r[0],r[1]]:[r[2],r[3]]);
+  return head('Lagna Transit in Signs & Stars','The times the Lagna enters each sidereal sign and each star during one local day.',exportBtns())+
+  `<div class="card"><div class="params">${placeCtl()}${fld('Date',S.input.date,150,'date')}<div class="f"><span>Day</span><b style="height:34px;display:flex;align-items:center">${D.vars.BirthDay||'—'}</b></div><div class="f"><span>Sunrise</span><b style="height:34px;display:flex;align-items:center">${D.vars.SunRise||'—'}</b></div></div>
+   <div style="padding:0 14px"><nav class="tabs" style="margin-bottom:0"><a href="#lagna/signs" class="${sub==='signs'?'on':''}">Transit in signs</a><a href="#lagna/stars" class="${sub==='stars'?'on':''}">Transit in stars</a></nav></div>
+   ${T([sub==='signs'?'Sign':'Star','Enters at (local)'],rows)}
+   <div class="status"><span>The Lagna transits in the following ${sub} at the indicated times.</span><span>Sunrise here is the upper limb with refraction</span></div></div>`;
+}
+function screenTimeChart(){
+  return head('Time Chart','Cast a chart for any date and time at the current chart\'s place. Other tools open it with “View chart”.','<button class="btn sm">Open as main chart</button><button class="btn sm">Print</button>')+
+  `<div class="stack"><div class="card"><div class="params">${placeCtl()}${fld('Date','2026-12-06',150,'date')}${fld('Time','18:40:00',120,'time')}<button class="btn">Now</button>${usingLine()}</div></div>
+   <div class="ws"><div>${chartCard()}</div><div class="stack">${card('House cusps',T(['House','Sign','Position','Star (pada)','Sign','Star','Sub'],D.cusps.slice(0,6).map(c=>[`<span class="rom">${c[0]}</span>`,SIGNS[SCODE[c[1]]],pos(c[2]).dms,c[3],P(c[4]),P(c[5]),P(c[6])])))}
+     <div class="info">This prototype shows the open chart's natal figure here; casting a chart for the chosen instant is not wired yet. In the product this panel is the chart for that instant, with the same tabs as the main Chart screen.</div></div></div></div>`;
+}
+function clockText(d){const p=n=>String(n).padStart(2,'0');return `${p(d.getDate())} ${Object.keys(MON)[d.getMonth()]} ${d.getFullYear()} · ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`}
+function screenAnimate(){
+  const sub=S.tab||'chart'; const r=D.rpBirth; const order=[0,2,1,3,4], src=['Lagna','Sun','Moon','Rahu','Ketu'];
+  let pane='';
+  if(sub==='chart') pane=`<div style="max-width:430px;margin:0 auto">${northChart()}</div>`;
+  else if(sub==='rp') pane=T(['','Position (deg.)','Sign lord','Star lord','Sub lord','Sub-sub lord'],order.map((k,i)=>[`<b>${src[i]}</b>`,dmsLon(r.rows[k][0]),...r.rows[k].slice(1).map(x=>P(x)+' '+x)]))+`<div class="status"><span>Day [${r.vedicDay}] · Day lord [${r.dayLord}] · Moon star [${r.moonStar}]</span><span>Day lord counts sunrise to sunrise</span></div>`;
+  else if(sub==='positions') pane=T(['Planet','Sign','Position','Speed (°/day)'],D.planets.slice(0,9).map(p=>[P(p[0]),SIGNS[SCODE[p[1]]],pos(p[2]).dms,p[12]]),{num:[3]});
+  else pane=T(['House','Sign','Sidereal cusp'],D.cusps.map(c=>[`<span class="rom">${c[0]}</span>`,SIGNS[SCODE[c[1]]],pos(c[2]).dms]));
+  return head('Animate Chart','Step the chart through time and watch the Lagna, the lords and the planets move.','<a class="btn sm" href="#timechart" style="text-decoration:none;color:inherit">View full chart</a>')+
+  `<div class="cols" style="grid-template-columns:minmax(0,360px) minmax(0,1fr);align-items:start">
+    <div class="stack"><div class="card"><div class="bd stack">
+      <div><div class="lbl">Current time</div><div class="big" id="clock" style="font-size:22px">${clockText(S.clock)}</div>
+        <div class="note">Sun rising time ${D.sunRise} · Run count <b id="rc">${S.runCount}</b></div></div>
+      <div class="transport"><button class="btn pri" data-run>${S.run?'Stop':'Run'}</button><button class="btn" data-restart>Restart</button><button class="btn" data-now>Now!</button></div>
+      <div id="astat" class="note" role="status">${S.run?'Animating…':'Animation stopped'}</div></div></div>
+     <div class="card"><div class="hd"><h3>Step</h3></div><div class="bd stack">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">${fld('Increment','5',70)}${sel('Unit',['Seconds','Minutes','Hours','Days','Months','Years'],'Seconds',120)}</div>
+      <label class="f"><span>Update speed · 1000 ms per step</span><input type="range" min="0" max="100" value="80" style="height:auto;padding:0;border:0"></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">${fld('Start date',S.input.date,150,'date')}${fld('Start time',S.input.time,120,'time')}</div>
+      ${fld('Run limit (0 = unlimited)','0',110)}
+      ${chk('Do not update the main chart')}${chk('Open the full chart when the run ends')}${chk('Apply pattern filter (not available yet)',false,true)}</div></div></div>
+    <div class="card"><div style="padding:0 14px"><nav class="tabs" style="margin-bottom:0">${[['chart','Chart'],['rp','Ruling Planets'],['positions','Planetary Positions'],['cusps','Cusp Positions']].map(([id,l])=>`<a href="#animate/${id}" class="${sub===id?'on':''}">${l}</a>`).join('')}</nav></div>
+      <div ${sub==='chart'?'class="bd"':''}>${pane}</div><div class="status"><span>The clock and Run button are simulated; the tables show the open chart's engine data</span><span>${S.ayan} · ${S.hsys}</span></div></div></div>`;
+}
+function screenPanchang(){
+  const cell=a=>`<div style="display:grid;grid-template-columns:max-content max-content;gap:1px 12px">${a.map(([l,t])=>`<span>${l}</span><span style="color:${t==='--'?'var(--muted)':'var(--ink)'};font-weight:${t==='--'?400:650}">${t==='--'?'earlier':t}</span>`).join('')}</div>`;
+  return head('Panchang','For each sunrise-to-sunrise day: nakshatra, tithi, nithya yoga and karana with their start times, plus sunrise and sunset.',exportBtns())+
+  `<div class="card"><div class="params">${placeCtl()}${fld('Start date','2026-11-01',150,'date')}${fld('End date','2026-11-30',150,'date')}<button class="btn pri">Apply</button><span class="note">Uses the chart context's ayanamsa. <span class="tag mut">Sample rows: KP Straight Line (Adjusted)</span></span></div>
+   ${T(['Date','Day','Nakshatra','Tithi','Yoga','Karana',{h:'Rise',c:'num'},{h:'Set',c:'num'}],PANCH.map(r=>[`<b>${r[0]}</b>`,r[1],cell(r[2]),cell(r[3]),cell(r[4]),cell(r[5]),r[6],r[7]]),{num:[6,7]})}
+   <div class="status"><span>Showing 5 of 30 days · “earlier” = began before this sunrise</span><span>A time past 24:00 is still the same sunrise-to-sunrise day · (Sid) Siddha (Amr) Amrita (Mar) Marana · (K) Krishna (S) Shukla · Badr = Vishti</span></div></div>
+   <p class="note">Rise and set are the Sun's upper limb with refraction (1013.25 hPa, 25 °C). The day lord elsewhere uses disc-centre sunrise, about a minute different.</p>`;
+}
+function screenEclipse(){
+  return head('Eclipse Search','Every global solar and lunar eclipse between two dates, at greatest eclipse.',exportBtns('<button class="btn sm">View chart</button>'))+
+  `<div class="card"><div class="params">${placeCtl()}${fld('Start date','2025-01-01',150,'date')}${fld('End date','2027-12-31',150,'date')}${chk('Solar',true)}${chk('Lunar')}<button class="btn pri">Search</button>
+     <span class="note">Quick: <a href="#eclipse">chart's birth year</a> · <a href="#eclipse">this year</a></span></div>
+   ${T([{h:'No.',c:'num'},'Type','GMT','Time at Kuala Lumpur (UTC+8:00)'],ECL.map((r,i)=>[i+1,`<span class="tag ${r[0]==='Solar'?'now':''}">${r[0]}</span> ${r[1]}`,r[2],r[3]]),{num:[0]})}
+   <div class="status"><span>6 eclipses. Every global event is listed, not only those visible at this place.</span><span>Lunar rows and “View chart” are inferred: there is no reference capture for them.</span></div></div>`;
+}
+function screenMatch(){
+  const tot=MATCH.reduce((a,r)=>a+r[1],0);
+  const rows=MATCH.map((r,i)=>{const x=[i+1,r[0]+(r[2]?` <span class="tag warn" title="The source article does not fix this rule's table or definition">Unverified</span>`:''),`<div style="display:flex;align-items:center;gap:10px;justify-content:flex-end"><div class="bar"><i style="width:${r[1]}%"></i></div><b style="min-width:52px;text-align:right">${r[1].toFixed(2)}</b></div>`];return x});
+  const person=(t,n,l1,l2)=>`<div class="card"><div class="bd stack"><label class="f"><span>${t}</span><select><option>${n}</option><option>Current chart: Sri Vishnupaatha Sharma</option></select></label><dl class="kv"><dt>Born</dt><dd>${l1}</dd><dt>Zone at birth</dt><dd>${l2}</dd></dl></div></div>`;
+  return head('Match Horoscopes','The ten KP Dasavidha Porutham rules for a boy and a girl on a checking date.','<button class="btn sm">Preview</button><button class="btn sm">Print</button><button class="btn sm">Export PDF</button>')+
+  `<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:start">
+    <div class="stack">${person('Boy','Sample boy · Ref 10','1980 <span class="note">date, time and place as saved</span>','Asia/Kuala_Lumpur · UTC+7:30 in 1980')}${person('Girl','Sample girl · Ref 12','1983 <span class="note">date, time and place as saved</span>','Asia/Kuala_Lumpur · UTC+8:00 in 1983')}
+     <div class="card"><div class="bd stack"><div style="display:flex;gap:10px;flex-wrap:wrap">${fld('Checking date','2026-12-06',150,'date')}${fld('Rule 4 orb (°)','7.00',90)}</div>
+       ${sel('Reading',['Sourced reading (default)','Reference-compatible (fitted)'],'Sourced reading (default)',260)}
+       <p class="note">Birth offsets come from historical time-zone data at the nearest principal location, not from the chart's manual offset. Ayanamsa and house system follow the chart context (shown here under Fagan Bradley).</p></div></div></div>
+    <div class="stack"><div class="card"><div class="bd" style="display:flex;align-items:center;gap:22px;flex-wrap:wrap"><div><div class="lbl">Total marks</div><div class="big">${tot.toFixed(2)} <span style="font-size:16px;color:var(--muted);font-weight:500">/ 1000.00</span></div></div>
+       <div style="flex:1;min-width:180px"><div class="bar" style="height:12px"><i style="width:${tot/10}%"></i></div><div class="note" style="margin-top:4px">${(tot/10).toFixed(2)}% · Sourced reading · 3 of 10 rules unverified</div></div></div></div>
+     ${card('Analysis result',T([{h:'Rule',c:'num'},'Description',{h:'Marks %',c:'num'}],rows,{num:[0],wrap:[1]}))}
+     <p class="note">Source named by the reference program: K. P. Kuppu Ganapathi, “KP Dasavidha Porutham”, K.P. &amp; Astrology Year Book 1997, pp. 32–44. Rules 2, 5 and 9 are marked unverified; the fitted preset reproduces one screenshot and is not a sourced reading.</p></div></div>`;
+}
+function screenReports(){
+  const sub=S.tab||'print'; const on={0:1,2:2,5:3};
+  const tabs=`<nav class="tabs"><a href="#reports/print" class="${sub==='print'?'on':''}">Print Report</a><a href="#reports/index" class="${sub==='index'?'on':''}">Print Client Index</a></nav>`;
+  const paper=`<div class="paper"><h4><span>Sri Vishnupaatha Sharma</span><i>Ref.#.KP-1024</i></h4>
+     <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:10px"><div><div class="south" style="font-size:8px">${Array.from({length:12},(_,i)=>'<div class="cell" style="font-size:8px"></div>').join('')}<div class="mid" style="grid-column:2/4;grid-row:2/4;font-size:8px">Name · Date · Time<br>Star · Rasi · Lagna<br>Bal. dasa</div></div><div style="margin-top:8px;font-weight:700">Dasa Summary</div><div style="height:90px;background:repeating-linear-gradient(#f0efea 0 8px,#fff 8px 14px)"></div></div>
+     <div><b>Ruling Planets</b><div style="height:34px;background:#f0efea;margin:3px 0 8px"></div><b>Cuspal Positions</b><div style="height:88px;background:repeating-linear-gradient(#f0efea 0 8px,#fff 8px 14px);margin:3px 0 8px"></div><b>Planetary Positions</b><div style="height:74px;background:repeating-linear-gradient(#f0efea 0 8px,#fff 8px 14px);margin:3px 0 8px"></div><b>Significators</b><div style="height:60px;background:repeating-linear-gradient(#f0efea 0 8px,#fff 8px 14px);margin-top:3px"></div></div></div></div>`;
+  if(sub==='index') return head('Reports','Printable pages from the same data as the analysis tabs.')+tabs+
+   `<div class="cols" style="grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start"><div class="card"><div class="bd stack">${fld('Starting page number','1',90)}
+      <fieldset style="border:1px solid var(--line);border-radius:8px"><legend class="lbl">Show names</legend><label class="chk"><input type="radio" name="n" checked> First name followed by last name</label><label class="chk"><input type="radio" name="n"> Last name followed by first name</label></fieldset>
+      <fieldset style="border:1px solid var(--line);border-radius:8px"><legend class="lbl">Sort criteria</legend>${['Name','Date of birth','Place','Reference No'].map((l,i)=>`<label class="chk"><input type="radio" name="s"${i?'':' checked'}> ${l}</label>`).join('')}</fieldset>
+      ${chk('Include Reference No. in the report',true)}${chk('Show Horary entries separately')}
+      <div class="acts"><button class="btn">Preview</button><button class="btn">Print</button><button class="btn pri">Export PDF</button></div></div></div>
+      ${card('Client index preview',T(['Ref','Name','Gender','Date of birth','Time','Place'],[['KP-1024','Vishnupaatha','Male','15-Mar-1985','06:30:00','Kuala Lumpur'],['KP-1025','Lakshmi','Female','22-Aug-1987','04:12:00','Chennai']]))}</div>`;
+  return head('Reports','Pick pages, set their order, preview and export one PDF. Language and chart style stay your defaults until you change them.')+tabs+
+  `<div class="cols" style="grid-template-columns:minmax(0,460px) minmax(0,1fr);align-items:start">
+    <div class="card"><div class="hd" style="gap:14px"><div><div class="lbl">Language</div><div class="seg"><button class="on">English</button><button>Tamil</button></div></div><div><div class="lbl">Chart style</div><div class="seg"><button class="on">North</button><button>South</button></div></div><div><div class="lbl">Condensed report</div><div class="seg"><button class="on">KP</button><button>KB</button></div></div></div>
+      <div class="rl" style="background:#f7f6f2;font-size:11.5px;font-weight:650;color:var(--ink2)"><span></span><span>Report</span><span>Page no.</span></div>
+      ${REPORTS.map((r,i)=>`<label class="rl ${on[i]?'':'off'}"><input type="checkbox"${on[i]?' checked':''}><span>${r}${i===13?' <span class="tag mut">English only</span>':''}</span><span class="pg">${on[i]||'–'}</span></label>`).join('')}
+      <div class="status"><span>3 selected · your report will contain 3 pages</span><button class="btn sm ghost">Select all</button></div></div>
+    <div class="stack"><div class="card"><div class="hd"><h2>Preview · page 1 of 3 · Condensed report</h2><div class="acts"><button class="btn sm">‹</button><button class="btn sm">›</button><button class="btn sm">Print</button><button class="btn sm pri">Export PDF</button></div></div>
+      <div class="bd" style="background:#eceae4;display:grid;place-items:center"><div style="width:min(440px,100%)">${paper}</div></div></div>
+      <p class="note">Page numbers follow the order you tick the reports and stay editable, as in KP-Qt. The header and footer use Settings › Astrologer. The preview is a static sample — the KP-Qt report engine is not wired into this prototype.</p></div></div>`;
+}
+function screenReference(){
+  const sub=S.tab||'nakshatra'; const i=+(S.sub||0);
+  const tabs=`<nav class="tabs">${[['nakshatra','Nakshatras'],['signs','Signs'],['planets','Planets'],['house','House Matters'],['dasa','Vimshottari Periods']].map(([id,l])=>`<a href="#reference/${id}" class="${sub===id?'on':''}">${l}</a>`).join('')}</nav>`;
+  const span=x=>{const d=Math.floor(x+1e-9),m=Math.round((x-d)*60);return `${String(d).padStart(2,'0')}° ${String(m).padStart(2,'0')}′`};
+  let body='';
+  if(sub==='nakshatra'){
+    const a=i*360/27,b=a+360/27,si=Math.floor(a/30)%12,ei=Math.floor((b-1e-9)/30)%12, lord=VIM[i%9][0];
+    const sign=`${SIGNS[si]} ${span(a-30*si)} – ${ei!==si?SIGNS[ei]+' ':''}${span(b-30*ei)}`;
+    body=`<div class="cols" style="grid-template-columns:260px minmax(0,1fr);align-items:start"><div class="card list" style="max-height:560px;overflow:auto">${STARS.map((s,k)=>`<a href="#reference/nakshatra/${k}" class="${k===i?'on':''}"><span>${k+1}. ${s}</span>${P(VIM[k%9][0])}</a>`).join('')}</div>
+      <div class="card"><div class="hd"><h2>${STARS[i]}</h2><span class="note">Star ${i+1} of 27</span></div><div class="bd"><dl class="kv" style="font-size:15px;gap:10px 22px"><dt>Gender</dt><dd>${STARG[i]}</dd><dt>Longitude</dt><dd>${span(a)} – ${span(b)}</dd><dt>Sign</dt><dd>${sign}</dd><dt>Lord</dt><dd>${P(lord)} ${lord}</dd></dl></div></div></div>`;
+  } else if(sub==='house'){
+    body=`<div class="card"><div class="params">${fld('Topic','',280)}<button class="btn pri">Search</button><span class="note">Matches part of a topic, any case. All 15 topics are listed until you type.</span></div>${T(['Topic','Houses to judge'],HMAT.map(r=>[r[0],HN(r[1].replace(/ \(.*/,''))+(/\(/.test(r[1])?` <span class="note">${r[1].match(/\(.*\)/)[0]}</span>`:'')]))}</div>`;
+  } else if(sub==='dasa'){
+    body=card('Vimshottari Dasa periods',T(['Lord',{h:'Period (years)',c:'num'}],[...VIM.map(v=>[P(v[0])+' '+v[0],v[1]]),Object.assign(['Total','120'],{cls:'tot'})],{num:[1]}));
+  } else {
+    const rowsL=sub==='signs'?['Number','Lord','Odd/Even','Gender','Positive/Negative','Direction','Mobility','Manner of Rising','Body Parts','Colour','Stature','Element','Humour','Mute','Vocal','Fruitful/Barren']:['Gender','Lord of','Friends','Enemies','Neutral','Stars','Lord of Day','Element','Direction','Body Parts','Mooltrikona','Exaltation','Debilitation'];
+    const items=sub==='signs'?SIGNS:['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
+    body=`<div class="cols" style="grid-template-columns:260px minmax(0,1fr);align-items:start"><div class="card list">${items.map((s,k)=>`<a href="#reference/${sub}" class="${k===0?'on':''}"><span>${s}</span></a>`).join('')}</div>
+      ${card(items[0],T(['Characteristic','Description'],rowsL.map(r=>[r,'<span class="note">text from KP-Qt\'s reference table</span>'])))}</div>`;
+  }
+  return head('Reference','Lookup tables. Open them next to a chart without losing your place.')+tabs+body;
+}
+function screenAyanamsa(){
+  return head('Ayanamsa Calculator','The value of any supported ayanamsa at a date and time.')+
+  `<div class="card" style="max-width:720px"><div class="params">${sel('Ayanamsa',AYAN.filter(a=>!a[2]).map(a=>a[0]),'Lahiri',240)}${fld('Date','1985-03-15',150,'date')}${fld('Time','06:30:00',120,'time')}<button class="btn pri">Calculate</button></div>
+   <div class="bd"><div class="lbl">Ayanamsa</div><div class="big">23° 39′ 01″ <span class="tag mut">static example — calculator not wired</span></div><p class="note">The date and time are read as UT. The three KP systems are evaluated on the date as entered, as in KP-Qt. Defaults to the current date and time.</p></div></div>`;
+}
+function screenClients(){
+  return head('Clients','Saved people. Open one as the chart, or pick two for matching.','<button class="btn pri" data-drawer="new">New chart</button>')+
+  `<div class="stack"><div class="banner">KP-Qt reads saved persons from its database but cannot save new ones yet (catalog storage is not implemented). This screen needs that storage before “Save” can ship. The list below is sample data.</div>
+   <div class="card"><div class="params"><input class="inp" placeholder="Search name, reference or place…" style="width:320px">${sel('Sort',['Name','Date of birth','Place','Reference No'],'Name',160)}</div>
+   ${T(['Ref','Name','Gender','Date of birth','Time','Place',''],[['KP-1024','<b>Sri Vishnupaatha Sharma</b> <span class="tag">Open</span>','Male','15 Mar 1985','06:30:00','Kuala Lumpur, Malaysia','<a href="#chart">Open chart</a>'],['KP-1025','<b>Lakshmi R.</b>','Female','22 Aug 1987','04:12:00','Chennai, India','<a href="#chart">Open chart</a> · <a href="#match">Match with open chart</a>']])}</div></div>`;
+}
+function screenSettings(){
+  const sub=S.tab||'calc';
+  const tabs=`<nav class="tabs">${[['calc','Calculation'],['astrologer','Astrologer'],['locations','Default locations'],['display','Display & reports']].map(([id,l])=>`<a href="#settings/${id}" class="${sub===id?'on':''}">${l}</a>`).join('')}</nav>`;
+  let body='';
+  if(sub==='calc') body=`<div class="cols c2" style="align-items:start">
+    ${card('Defaults for new charts',`<div class="bd stack"><div style="display:flex;gap:12px;flex-wrap:wrap">${sel('Ayanamsa',AYAN.filter(a=>!a[2]).map(a=>a[0]),'Lahiri',240)}${sel('House system',HOUSES,'Placidus',170)}</div><p class="note">The open chart keeps its own choice in the top bar. “User Defined” ayanamsa is listed there but disabled: KP-Qt has no place to enter its epoch and rate yet.</p></div>`)}
+    ${card('Vimshottari Dasa',`<div class="bd stack"><div style="display:flex;gap:12px;flex-wrap:wrap">${fld('Number of days in a Vimshottari year','365.25',150)}${fld('Total duration (years)','120',110)}</div><p class="note">Changing either value recalculates the Dasa tab at once.</p></div>`)}
+    ${card('Fixed conventions <span class="note">read-only</span>',`<div class="bd"><dl class="kv"><dt>Node</dt><dd>Mean node · Ketu = Rahu + 180°</dd><dt>Day lord</dt><dd>Sunrise to sunrise, disc centre</dd><dt>Sidereal positions</dt><dd>Tropical − mean ayanamsa − nutation</dd><dt>Ephemeris</dt><dd>JPL DE440 (1550–2650)</dd></dl></div>`)}</div>`;
+  else if(sub==='astrologer') body=card('Astrologer information <span class="note">printed on report pages</span>',`<div class="bd"><div class="fgrid"><div class="s6">${fld('First line (top of the Summary page)','Aum Lokah Samasta Sukhino Bhavanthu','100%')}</div><div class="s3">${fld('Name','Sri Vishnupaatha Sharma','100%')}</div><div class="s3">${fld('Last line','','100%')}</div><div class="s4">${fld('Address','PO Box 12974, Kompleks Dayabumi','100%')}</div><div class="s2">${fld('City','Kuala Lumpur','100%')}</div><div class="s2">${fld('Pincode','50974','100%')}</div><div class="s2">${fld('Phone','','100%')}</div><div class="s2">${fld('Fax','','100%')}</div><div class="s3">${fld('Email','name@example.org','100%')}</div><div class="s3">${fld('Website','www.example.org','100%')}</div></div></div><div class="status"><span></span><span class="acts"><button class="btn">Cancel</button><button class="btn pri">Save</button></span></div>`);
+  else if(sub==='locations') body=`<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start">${card('Saved locations <span class="note">up to 5</span>',`<div class="list"><a class="on"><span>Kuala Lumpur, Kuala Lumpur, Malaysia</span><span class="tag">Default</span></a><a><span>Chennai, Tamil Nadu, India</span></a></div><div class="status"><span>2 of 5</span><button class="btn sm">Add location</button></div>`)}
+     ${card('Location',`<div class="bd stack"><label class="f"><span>Find a place</span><input class="inp" placeholder="City, state or country (64,054 places)" value="Kuala Lumpur"></label><div class="fgrid"><div class="s2">${fld('Country','Malaysia','100%')}</div><div class="s2">${fld('State','Kuala Lumpur','100%')}</div><div class="s2">${fld('City','Kuala Lumpur','100%')}</div><div class="s2">${fld('Locality','','100%')}</div><div class="s2">${fld('Latitude','3° 10′ N','100%')}</div><div class="s2">${fld('Longitude','101° 42′ E','100%')}</div><div class="s2">${fld('Time zone (UTC offset)','+8:00','100%')}</div><div class="s2">${sel('Correction',['Standard Time'],'Standard Time','100%')}</div><div class="s2">${fld('DST (hours)','0','100%')}</div></div><div class="acts"><button class="btn">Update</button><button class="btn">Set as default</button><button class="btn">Delete</button></div></div>`)}</div>`;
+  else body=`<div class="cols c2" style="align-items:start">${card('Analysis',`<div class="bd stack">${chk('Show the Birth Chart analysis tabs',true)}${chk('Longevity (not available yet)',false,true)}${chk('Open a Time Chart for “now” at startup')}</div>`)}
+     ${card('Reports',`<div class="bd stack"><div><div class="lbl">Language</div><div class="seg"><button class="on">English</button><button>Tamil</button></div></div><div><div class="lbl">Chart style</div><div class="seg"><button class="on">North</button><button>South</button></div></div></div>`)}</div>`;
+  return head('Settings','Defaults that follow you between charts.')+tabs+body;
+}
+function screenMap(){
+  const M=[['Main window: date, time, TZ, name, country, state, city, lat, lon, alt','New chart / Edit birth data drawer','chart'],['Houses and Ayanamsa combos; Settings › House System, Ayanamsa','Top bar pickers (one place)','chart'],['Calculate chart','Automatic on every change; no button','chart'],['Ruling planets label','Top bar “Ruling planets now”, and Birth moment card','rp'],['KP chart + rashi chart panes','Chart card: Rasi + cusps (South) / Bhava Chalit (North)','chart'],['Planet table, house table','Chart › Overview','chart/overview'],['View › Info Window','Birth moment card','chart'],['Tools › Move Lagna (Ctrl+M)','Stepper on the Bhava Chalit figure','chart'],['Tab: Basic Data, Basic Chart (F7 columns)','Chart › Overview','chart/overview'],['Tabs: Significators, Significators-2, KB Significators, Cuspal Links, 4 Step Theory, MST','Chart › Significators','chart/sig'],['Tab: Dasa + right-click Locate Dasa','Chart › Dasa','chart/dasa'],['Tabs: Western Aspects, Vedic Aspects','Chart › Aspects','chart/aspects'],['Tabs: Arabic Parts, MidPoints, MidPoint Elements','Chart › Points','chart/points'],['Tabs: Metrics, Relationships, BAV','Chart › Strength','chart/strength'],['Tools › Birth Data Entry (Ctrl+B)','New chart drawer','chart'],['Tools › Ruling Planets (Ctrl+R)','Ruling Planets','rp'],['Tools › Ruling Planets Motion','Ruling Planets Motion','rpm'],['Tools › Transition Information','Transition Information','transition'],['Tools › Lagna Transit in Signs & Stars','Lagna Transit','lagna'],['Tools › Time Chart (Ctrl+T); View Chart buttons','Time Chart','timechart'],['Tools › Animate Chart','Animate Chart','animate'],['Tools › Panchang','Panchang','panchang'],['Tools › Eclipse Search; “Eclipses in year…” button','Eclipse Search (quick links for birth year / this year)','eclipse'],['Tools › Match Horoscopes','Match Horoscopes','match'],['Reports › Print Report (Ctrl+G), Language, Chart Style; File › Print Report','Reports › Print Report','reports'],['Reports › Print Client Index','Reports › Print Client Index','reports/index'],['Reference › Nakshatra, Signs, Planets, House Matters, Vimshottari Dasa Periods','Reference','reference'],['Utilities › Ayanamsa Calculator','Ayanamsa Calculator','ayanamsa'],['Settings › Default Settings (Ctrl+L)','Settings › Astrologer, Default locations','settings/astrologer'],['Settings › Vimshottari Dasa','Settings › Calculation','settings'],['Settings › Analysis Options, View Time Chart At Startup','Settings › Display & reports','settings/display'],['Catalog › Refresh','Not needed: the page always shows the current calculation',''],['Help › About, License, credits','About','about'],['Saved persons (read from KPAstro.db)','Clients; pickers in Match Horoscopes','clients']];
+  const out=['Catalog files (New, Open, Close, Save)','Import, Save Imported Chart(s)','Horary Data Entry','Browse','Adjust Birth Time','Relocate','Change Dasa Element (as a chart setting)','Rectify Birth Time (Star, Gender, PNE, KB)','Transit Lookup','Inter-chart Analysis','Gender Analysis','View Conception Times','Day Analysis','Luminaries Rising & Setting','Planetary Positions Calculator and Graph','Retrogression of Planets','Ghati-Vighati, Date, Degrees, Sidereal Time calculators','Sensitive Point','Customize City Information, Atlas Search','Pattern, Rule, Script','User Defined Ayanamsa editor','ORB, Aspect, Prenatal Epoch, Progressed/Transit/Tertiary, Rahu/Ketu, Dignity Orb, Significators, Planets, Pars Fortuna, Rising/Setting, Tabs, KB and 4 Step settings','Geocentric correction','Find House, Midpoint Interpretation','Output Window','Help contents','Longevity analysis'];
+  return head('Function map','Every function that works in KP-Qt today, and where it lives in the web design. Click a row to go there.')+
+  `<div class="stack">${card(`Working in KP-Qt → place in KP Web <span class="note">${M.length} groups</span>`,T(['KP-Qt (desktop)','KP Web',''],M.map(r=>[r[0],`<b>${r[1]}</b>`,r[2]?`<a href="#${r[2]}">Open</a>`:'']),{wrap:[0,1]}))}
+   ${card('Left out on purpose <span class="note">menu items that only open a placeholder in KP-Qt</span>',`<div class="bd"><div style="display:flex;gap:6px;flex-wrap:wrap">${out.map(o=>`<span class="tag mut">${o}</span>`).join('')}</div><p class="note">Each one gets a place in the navigation when its calculation exists. Until then it is not shown, so nothing in the web app leads to a dead end.</p></div>`)}</div>`;
+}
+function screenAbout(){
+  return head('About','')+`<div class="card" style="max-width:720px"><div class="bd stack"><dl class="kv"><dt>Product</dt><dd>KP Web, built on the KP-Qt calculation core</dd><dt>Ephemeris</dt><dd>JPL DE440 (public domain)</dd><dt>Places</dt><dd>GeoNames, CC BY 4.0</dd><dt>License</dt><dd>Full: no dongle gating</dd></dl><p class="note">Replaces Help › About, the credits and disclaimer pages and the License menu.</p></div></div>`;
+}
+
+/* ------------------------------------------------------------------ drawer */
+let DRW=null;
+let drwPrevTimer=null, drwPlaceTimer=null;
+function closeDrawer(){ $('#drawer').className='drawer'; DRW=null; }
+function drwSet(key,val){ if(!DRW) return;
+  if(key==='time' && /^\d{1,2}:\d{2}$/.test(String(val))) val = val + ':00'; /* Chrome exposes hh:mm without seconds */
+  DRW.w[key]=val;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(String(DRW.w.date||'')) && /^\d{1,2}:\d{2}/.test(String(DRW.w.time||'')) && DRW.w.lat && DRW.w.lon) schedulePreview();
+  else { DRW.prev=null; DRW.prevErr=''; updateDrawerResult(); }
+}
+function schedulePreview(){
+  clearTimeout(drwPrevTimer);
+  drwPrevTimer=setTimeout(async()=>{
+    if(!DRW) return;
+    try{ DRW.prev=await api('/api/preview', DRW.w); DRW.prevErr=''; }
+    catch(e){ DRW.prevErr=e.message||String(e); }
+    updateDrawerResult();
+  },300);
+}
+function schedulePlaces(){
+  clearTimeout(drwPlaceTimer);
+  drwPlaceTimer=setTimeout(async()=>{
+    if(!DRW) return;
+    const q=DRW.placeQ.trim();
+    if(q.length<2){ DRW.places=null; updateDrawerPlaces(); return; }
+    try{
+      const r=await fetch('/api/places?q='+encodeURIComponent(q));
+      const j=await r.json();
+      if(DRW){ DRW.places=j.rows||[]; updateDrawerPlaces(); }
+    }catch(e){ /* keep old list */ }
+  },350);
+}
+function updateDrawerPlaces(){
+  const el=$('#drwPlaces'); if(!el||!DRW) return;
+  if(!DRW.places||!DRW.places.length){ el.innerHTML=''; return; }
+  el.innerHTML=`<div class="card list" style="position:absolute;z-index:5;background:var(--surface);max-height:260px;overflow:auto;margin-top:4px;width:100%">`+
+    DRW.places.map((r,i)=>`<a href="#" data-place="${i}"><span>${r.name}</span><span class="note">${r.country} · ${r.lat}, ${r.lon}</span></a>`).join('')+`</div>`;
+}
+function updateDrawerResult(){
+  const el=$('#drwResult'); if(!el||!DRW) return;
+  el.innerHTML=drawerResultBody();
+}
+function drawerResultBody(){
+  if(!DRW) return '';
+  if(DRW.prevErr) return `<div class="banner">Engine error: ${DRW.prevErr}</div>`;
+  const pv=DRW.prev;
+  if(!pv) return `<p class="note">Computing on the KP-Qt engine…</p>`;
+  const cuspLons=pv.cusps;
+  const houseOf2=lon=>{for(let i=0;i<12;i++){const a=cuspLons[i],b=cuspLons[(i+1)%12];if(a<=b?(lon>=a&&lon<b):(lon>=a||lon<b))return i+1;}return 12;};
+  const fmt=lon=>{const s=Math.floor(lon/30),d=lon-s*30,dd=Math.floor(d),mm=Math.floor((d-dd)*60);return {sign:SIGNS[s],pos:`${dd}° ${String(mm).padStart(2,'0')}′`};};
+  const asc=fmt(pv.angles.asc.deg);
+  const rows=pv.planets.map(pl=>{const f=fmt(pl.lon);const pada=Math.floor(((pl.lon-pl.star*360/27)/(360/108)))+1;
+    return [P(pl.name),`<span class="rom">${ROM[houseOf2(pl.lon)-1]}</span>`,f.sign,f.pos,`${STARS[pl.star]} (${pada})`,P(pl.lords[0]),P(pl.lords[1]),P(pl.lords[2])];});
+  const w=DRW.w;
+  const dm=(x,pos,neg)=>{const a=Math.abs(x);const d=Math.floor(a),m=Math.round((a-d)*60);return `${d}° ${String(m).padStart(2,'0')}′ 0″ ${x>=0?pos:neg}`;};
+  return `<div class="bd" style="display:flex;gap:18px;flex-wrap:wrap"><div><div class="lbl">Time</div><b>${w.time}</b></div><div><div class="lbl">Latitude</div><b>${dm(w.lat,'North','South')}</b></div><div><div class="lbl">Longitude</div><b>${dm(w.lon,'East','West')}</b></div><div><div class="lbl">Lagna</div><b>${pv.angles.asc.text.replace(/'/g,'\u2032').replace(/"/g,'\u2033')}</b></div></div>
+   ${T(['Body','House','Sign','Position','Star (pada)','Sign','Star','Sub'],rows)}`;
+}
+async function drwApply(){
+  if(!DRW||DRW.applying) return;
+  DRW.applying=true; DRW.applyErr='';
+  const btn=document.querySelector('[data-drw-apply]'); if(btn){btn.textContent='Computing…';btn.disabled=true;}
+  try{
+    D=await loadChart(DRW.w);
+    S.input={...DRW.w};
+    S.ayan=S.input.ayanamsa; S.hsys=S.input.hsys;
+    S.rp.when=nowInTz(S.input.tz); S.rp.data=D.rpNow; S.rp.err='';
+    S.err='';
+    clearInterval(timer); S.run=false; S.clock=birthClock(); S.runCount=0;
+    closeDrawer(); render();
+  }catch(err){
+    DRW.applyErr=err.message||String(err); DRW.applying=false;
+    const b2=document.querySelector('[data-drw-apply]'); if(b2){b2.textContent=DRW.kind==='edit'?'Apply changes':'Open chart';b2.disabled=false;}
+    const el=$('#drwApplyErr'); if(el) el.innerHTML=`<div class="banner">Engine error: ${DRW.applyErr}</div>`;
+  }
+}
+function drawer(kind){
+  const edit=kind==='edit';
+  DRW={kind, w:{...S.input}, prev:null, prevErr:'', places:null, placeQ:'', applying:false, applyErr:''};
+  $('#drawer').className='drawer open';
+  renderDrawer();
+  schedulePreview();
+}
+function renderDrawer(){
+  if(!DRW) return;
+  const edit=DRW.kind==='edit', w=DRW.w;
+  const klCheck=(w.city==='Kuala Lumpur'&&w.date==='1985-03-15')?` For 15 Mar 1985 at this place, historical data says UTC+8:00. <b>Matches.</b>`:'';
+  $('#drawer').innerHTML=`<div class="scrim" data-close></div><div class="panel" role="dialog" aria-modal="true" aria-label="${edit?'Edit birth data':'New chart'}">
+   <header><div><h2 style="font-size:17px">${edit?'Edit birth data':'New chart'}</h2><span class="note">Birth Data Entry · the chart on the right updates as you type (KP-Qt engine)</span></div><button class="btn" data-close aria-label="Close">Close</button></header>
+   <div class="body"><div class="cols dcols" style="align-items:start">
+    <div class="stack">
+     ${card('Person',`<div class="bd"><div class="fgrid"><div class="s2">${fld('Reference (automatic)',w.clientID||'—','100%')}</div><div class="s2">${sel('Group',['Default'],'Default','100%')}</div><div class="s2"><div class="f"><span>Gender</span><div class="seg" style="align-self:flex-start"><button class="on">Male</button><button>Female</button></div></div></div><div class="s3">${fld('First name',w.firstName,'100%').replace('<input','<input data-drw="firstName"')}</div><div class="s3">${fld('Last name',w.lastName,'100%').replace('<input','<input data-drw="lastName"')}</div></div><p class="note" style="margin-bottom:0">Give a first name or a last name.</p></div>`)}
+     ${card('Birth',`<div class="bd"><div class="fgrid"><div class="s3">${fld('Date',w.date,'100%','date').replace('<input','<input data-drw="date"')}</div><div class="s3">${fld('Time (local)',w.time,'100%','time').replace('<input','<input data-drw="time"')}</div>
+        <div class="s6" style="position:relative"><label class="f"><span>Place of birth</span><input class="inp" id="drwPlace" value="${(w.city+(w.country?', '+w.country:''))||''}" placeholder="Type a city, state or country"></label><span class="note">One search over the GeoNames city list (64,054 places). Picking a city fills the town centre: correct the coordinates when you know the exact place.</span><div id="drwPlaces"></div></div>
+        <div class="s2">${fld('Latitude (N +)',w.lat,'100%').replace('<input','<input data-drw="lat"')}</div><div class="s2">${fld('Longitude (E +)',w.lon,'100%').replace('<input','<input data-drw="lon"')}</div><div class="s2">${fld('Altitude (m)',w.alt,'100%').replace('<input','<input data-drw="alt"')}</div>
+        <div class="s2">${fld('Time zone (UTC offset)',w.tz,'100%').replace('<input','<input data-drw="tz"')}</div><div class="s2">${sel('Correction',['Standard Time'],'Standard Time','100%')}</div><div class="s2">${fld('DST (hours)','0','100%')}</div></div>
+        <div class="banner" style="margin-top:10px">The place list has no time zones, so the offset is yours to check.${klCheck}</div></div>`)}
+    </div>
+    ${card(`Live result <span class="note">${S.ayan} · ${S.hsys}</span>`,`<div id="drwResult">${drawerResultBody()}</div>`)}
+   </div></div>
+   <footer><span class="note">Esc closes without changing the open chart.</span><span class="acts"><span id="drwApplyErr"></span><button class="btn" data-close>Cancel</button><button class="btn pri" data-drw-apply>${edit?'Apply changes':'Open chart'}</button></span></footer></div>`;
+  const pl=document.getElementById('drwPlace');
+  if(pl) pl.addEventListener('input',()=>{ if(!DRW) return; DRW.placeQ=pl.value; schedulePlaces(); });
+}
+
+/* ------------------------------------------------------------------ render + events */
+const SCREENS={chart:screenChart,rp:screenRP,rpm:screenRPM,transition:screenTransition,lagna:screenLagna,timechart:screenTimeChart,animate:screenAnimate,panchang:screenPanchang,eclipse:screenEclipse,match:screenMatch,reports:screenReports,reference:screenReference,ayanamsa:screenAyanamsa,clients:screenClients,settings:screenSettings,map:screenMap,about:screenAbout};
+function render(){
+  if(!D){
+    $('#nav').innerHTML=''; $('#navfoot').innerHTML='';
+    $('#ctx').innerHTML=`<div class="who"><div class="nm">KP Web</div><div class="meta">Live prototype · KP-Qt engine</div></div>`;
+    $('#view').innerHTML=`<div style="padding:40px 20px;max-width:720px"><div class="card"><div class="bd stack">
+      <h1>KP Web</h1>
+      ${S.err?`<div class="banner">KP-Qt engine server unreachable: ${S.err}. Start kp-server and reload the page.</div>`
+             :`<p class="note">Computing the chart on the KP-Qt engine…</p>`}
+    </div></div></div>`;
+    document.title='KP Web — '+(S.err?'server unreachable':'loading');
+    return;
+  }
+  shell();
+  const off=S.offline?`<div class="banner" style="margin-bottom:14px">Showing the sample chart — KP-Qt engine output for 15 Mar 1985, Kuala Lumpur (Lahiri · Placidus). The engine server is not reachable here; birth-data entry, the ayanamsa/house pickers and Ruling Planets recompute need the local kp-server (see README).</div>`:'';
+  $('#view').innerHTML=off+((SCREENS[S.screen]||screenChart)())+(S.busy?`<div class="banner" style="position:fixed;right:16px;bottom:40px;z-index:50;max-width:340px;box-shadow:0 8px 24px rgba(20,26,40,.18)">${S.busy}</div>`:'');
+  document.title='KP Web — '+S.screen;
+}
+let timer=null;
+function tick(){ S.clock=new Date(S.clock.getTime()+5000); S.runCount++; const c=$('#clock'); if(c){c.textContent=clockText(S.clock); $('#rc').textContent=S.runCount;} }
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-menu],[data-ayan],[data-hsys],[data-mode],[data-shift],[data-drawer],[data-close],[data-run],[data-restart],[data-now],[data-drw-apply],[data-place],[data-rp-now]');
+  if(!t){ if(S.menu){S.menu='';shell();} return; }
+  const d=t.dataset;
+  if('menu' in d){ S.menu=S.menu===d.menu?'':d.menu; shell(); return; }
+  if('ayan' in d){ if(d.ayan){S.ayan=d.ayan;S.input.ayanamsa=d.ayan;} S.menu=''; reloadChart(); return; }
+  if('hsys' in d){ S.hsys=d.hsys;S.input.hsys=d.hsys; S.menu=''; reloadChart(); return; }
+  if('mode' in d){ S.mode=d.mode; render(); return; }
+  if('shift' in d){ S.shift=(S.shift+ +d.shift+12)%12; render(); return; }
+  if('drawer' in d){ drawer(d.drawer); return; }
+  if('close' in d){ closeDrawer(); return; }
+  if('drwApply' in d){ drwApply(); return; }
+  if('place' in d){ e.preventDefault(); if(DRW&&DRW.places){ const r=DRW.places[+d.place]; if(r){ DRW.w.lat=r.lat; DRW.w.lon=r.lon; DRW.w.city=r.name; DRW.w.country=r.country; DRW.places=null; renderDrawer(); schedulePreview(); } } return; }
+  if('rpNow' in d){ fetchRp(nowInTz(S.input.tz)); return; }
+  if('run' in d){ S.run=!S.run; clearInterval(timer); if(S.run){ if(!S.runCount) S.runCount=0; timer=setInterval(tick,1000);} render(); return; }
+  if('restart' in d){ S.clock=birthClock(); S.runCount=0; render(); return; }
+  if('now' in d){ S.clock=new Date(2026,11,6,18,40,0); render(); return; }
+});
+let rpTimer=null;
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.matches('[data-drw]')&&DRW){
+    const k=t.dataset.drw;
+    let v=t.value;
+    if(k==='lat'||k==='lon'||k==='alt'||k==='tz') v=parseFloat(v)||0;
+    drwSet(k,v);
+  }
+  if(t.matches('[data-rp-field]')){
+    clearTimeout(rpTimer);
+    rpTimer=setTimeout(()=>{ const w=rpFromInputs(); if(w) fetchRp(w); },500);
+  }
+});
+document.addEventListener('change',e=>{ if(e.target.matches('[data-more]')){ S.more=e.target.checked; render(); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeDrawer(); if(e.key==='F7'&&S.screen==='chart'){e.preventDefault();S.more=!S.more;render();} });
+boot();
+</script>
+</body>
+</html>
