@@ -401,7 +401,7 @@ describe.each(SWEEPS)('minute sweep: $name', (cfg) => {
     // differ by up to 99 ms (astronomy-engine's rise/set root finder); pinned at 250 ms.
     expect(Math.abs(day[0].t - Date.parse(rows[0].sunriseUtc!))).toBeLessThanOrEqual(250);
     // On the classifier itself, the day lord flips at the change instant (half-open: the new lord at c, the old one 1 ms before).
-    const co = { latitude: cfg.place.latitude, longitude: cfg.place.longitude };
+    const co = { latitude: cfg.place.latitude, longitude: cfg.place.longitude, utcOffsetHours: cfg.place.utcOffsetHours };
     expect(calculateDayLord(new Date(day[0].t - 1), co).dayLord).toBe(CODE[fx.day_lord[0]]);
     expect(calculateDayLord(new Date(day[0].t), co).dayLord).toBe(CODE[fx.day_lord[n - 1]]);
     expect(day[0].from).toBe(CODE[fx.day_lord[0]]);
