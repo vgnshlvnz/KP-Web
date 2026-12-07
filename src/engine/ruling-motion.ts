@@ -14,8 +14,8 @@
  *    own predicate (the segment `getPositionLords` puts the longitude in) to the millisecond. Nothing is sampled
  *    at a fixed step, so no short segment can be skipped.
  *  - `dayLordOf` ~467: the day lord changes at sunrise. KP-Web keeps its own rule (`calculateDayLord`: upper
- *    limb, weekday of the most recent sunrise in local mean time, 48 h look-back); KP-Qt's disc-centre sunrise
- *    and civil-weekday rule are NOT used. Day-lord changes are found by bisecting `calculateDayLord` itself
+ *    limb, civil-date weekday of the most recent sunrise at the place's UTC offset (#154), 48 h look-back);
+ *    KP-Qt's disc-centre sunrise is NOT used. Day-lord changes are found by bisecting `calculateDayLord` itself
  *    around each forward `SearchRiseSet` sunrise, so a row's day lord always equals what the chart gives.
  *  - KP-Qt README :164-166 is the "lagna lord changes" checkbox: Lagna only. This module also reports the Moon
  *    and the day lord (superset, Q6 on #147); every row says which `body` changed.
@@ -74,7 +74,7 @@ import { NEAR_BOUNDARY_THRESHOLD_ARCSEC } from './conventions.js';
 import { isKpQtTableAyanamsa } from './kpqt-precession.js';
 import { getPositionLords, NAKSHATRA_SPAN_DEG, VIMSHOTTARI_LORDS } from './kp-lords.js';
 import { asc1, isPolarLatitude, PolarLatitudeError } from './placidus.js';
-import { calculateDayLord, calculateRulingPlanets } from './ruling-planets.js';
+import { calculateDayLord, calculateRulingPlanets, type DayLordPlace } from './ruling-planets.js';
 import { calculateChart } from './index.js';
 import type {
   ChartCalculationOptions,
@@ -596,9 +596,14 @@ function civilDiscontinuities(
  * `SearchRiseSet` sunrises and each sunrise + 48 h; each is then bisected on `calculateDayLord` itself, so the
  * answer is the first millisecond at which the function the chart uses gives the new lord.
  */
+/** The place with the UTC offset in force at `ms`, as `calculateDayLord` needs it (#154). */
+function dayLordPlace(place: RulingMotionPlace, ms: number): DayLordPlace {
+  return { latitude: place.latitude, longitude: place.longitude, utcOffsetHours: place.utcOffsetSecondsAt(ms) / 3600 };
+}
+
 function dayLordEvents(place: RulingMotionPlace, startMs: number, endMs: number): MotionEvent[] {
-  const coordinates = { latitude: place.latitude, longitude: place.longitude };
-  const lordAt = (ms: number): KPPlanetLord | null => calculateDayLord(new Date(ms), coordinates).dayLord;
+  const lordAt = (ms: number): KPPlanetLord | null =>
+    calculateDayLord(new Date(ms), dayLordPlace(place, ms)).dayLord;
   const observer = new Astronomy.Observer(place.latitude, place.longitude, 0);
 
   const seeds: number[] = [];
@@ -649,7 +654,7 @@ interface StateContext {
 
 function stateAt(ctx: StateContext, epochMs: number): RulingMotionState {
   const date = new Date(epochMs);
-  const coordinates = { latitude: ctx.place.latitude, longitude: ctx.place.longitude };
+  const coordinates = dayLordPlace(ctx.place, epochMs);
   const moon = lordsAtLongitude(ctx.sampler.moonLon(epochMs));
   const lagna = ctx.lagnaAvailable ? lordsAtLongitude(ctx.sampler.lagnaLon(epochMs)) : null;
   const common = {

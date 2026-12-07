@@ -529,7 +529,7 @@ describe('edge cases', () => {
       expect(r.nextSunriseUtc).toBeNull();
       expect(r.sunriseStatus).toMatch(/^no_sunrise_polar_/);
       for (const key of ELEMENTS) expect(r[key]).toEqual([]);
-      const rp = calculateDayLord(new Date(ms(r.sunriseUtc!) + 3_600_000), TROMSO);
+      const rp = calculateDayLord(new Date(ms(r.sunriseUtc!) + 3_600_000), { ...TROMSO, utcOffsetHours: off });
       expect(rp.dayLord).toBe(lord); // source: ruling-planets.ts, the most recent sunrise's weekday
       expect(r.dayLord).toBe(rp.dayLord);
     }

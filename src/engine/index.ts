@@ -373,7 +373,8 @@ export function calculateChartWithArmc(
   resolveArmc?: (context: ArmcContext) => number
 ): FullChartCalculationResult {
   assertChartOptions(options);
-  const birthUtc = chartInstantUtc(input);
+  const birthUtc = chartInstantUtc(input); // throws when utcOffsetHours is missing
+  const utcOffsetHours = input.utcOffsetHours as number; // present: chartInstantUtc requires it
   const coordinates = { latitude: input.latitude, longitude: input.longitude };
   const threshold = { nearBoundaryThresholdArcsec: NEAR_BOUNDARY_THRESHOLD_ARCSEC };
 
@@ -480,7 +481,7 @@ export function calculateChartWithArmc(
     throw new Error('Ephemeris returned no Moon'); // cannot happen: the Moon is always computed
   }
   const dashaBalance = calculateVimshottariDasha(moon.longitude, birthUtc);
-  const rulingPlanets = calculateRulingPlanets(cusps[0], moon, birthUtc, coordinates, {
+  const rulingPlanets = calculateRulingPlanets(cusps[0], moon, birthUtc, { ...coordinates, utcOffsetHours }, {
     rulingPlanetSet: options.rulingPlanetSet,
   });
 

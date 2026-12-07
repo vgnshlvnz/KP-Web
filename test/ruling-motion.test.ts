@@ -390,7 +390,7 @@ describe('day lord changes', () => {
     const r = calculateRulingMotionChanges({ startMs: start, endMs: end, levels: ['sign'], bodies: ['moon'] }, KL, opts('kp_new'));
     const days = changesIn(r, 'day_lord');
     expect(days).toHaveLength(3);
-    const coords = { latitude: KL.latitude, longitude: KL.longitude };
+    const coords = { latitude: KL.latitude, longitude: KL.longitude, utcOffsetHours: 8 };
     for (const [i, d] of days.entries()) {
       expect(calculateDayLord(new Date(d.ms - 1000), coords).dayLord).toBe(d.from);
       const after = calculateDayLord(new Date(d.ms + 1000), coords);
@@ -407,7 +407,7 @@ describe('day lord changes', () => {
   it('Oslo around the midnight sun: day-lord changes follow calculateDayLord (every row, 1 s either side)', () => {
     const start = T('2026-05-10T00:00:00Z');
     const r = calculateRulingMotionChanges({ startMs: start, endMs: start + 6 * 86400e3, levels: ['sign'], bodies: ['moon'] }, OSLO, opts('kp_new'));
-    const coords = { latitude: OSLO.latitude, longitude: OSLO.longitude };
+    const coords = { latitude: OSLO.latitude, longitude: OSLO.longitude, utcOffsetHours: 1 };
     const days = changesIn(r, 'day_lord');
     expect(days).toHaveLength(6);
     for (const d of days) {
@@ -419,7 +419,7 @@ describe('day lord changes', () => {
   it('Tromso into the polar night: the day lord becomes null 48 h after the last sunrise, with the status calculateDayLord gives', () => {
     const start = T('2026-11-15T00:00:00Z');
     const r = calculateRulingMotionChanges({ startMs: start, endMs: start + 31 * 86400e3, levels: ['sign'], bodies: ['moon'] }, TROMSO, opts('kp_new'));
-    const coords = { latitude: TROMSO.latitude, longitude: TROMSO.longitude };
+    const coords = { latitude: TROMSO.latitude, longitude: TROMSO.longitude, utcOffsetHours: 1 };
     const days = changesIn(r, 'day_lord');
     const toNull = days.filter((d) => d.to === null);
     expect(toNull).toHaveLength(1);

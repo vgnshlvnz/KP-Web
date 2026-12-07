@@ -590,7 +590,7 @@ describe('internal consistency', () => {
   it(`the engine sunrise is the instant ruling-planets.ts uses for the day lord, within ${SEARCH_RISE_SET_S} s (the search tolerance)`, () => {
     for (const c of sample) {
       const r = calculatePanchang(inputOf(c), { ayanamsa: 'kp_new' });
-      const dl = calculateDayLord(new Date(ms(r.sunriseUtc!) + 3_600_000), { latitude: c.latitude, longitude: c.longitude });
+      const dl = calculateDayLord(new Date(ms(r.sunriseUtc!) + 3_600_000), { latitude: c.latitude, longitude: c.longitude, utcOffsetHours: c.utcOffsetHours });
       expect(secs(dl.sunriseUtc!, r.sunriseUtc!), c.id).toBeLessThanOrEqual(SEARCH_RISE_SET_S);
       expect(r.dayLord, c.id).toBe(DAY_LORDS[r.weekday]);
     }
